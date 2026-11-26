@@ -15,11 +15,32 @@ Juego web: funciona en el móvil y en el ordenador (en pantalla ancha, pista a l
 - Opcional: **TypeScript** (`npm install -g typescript`) para `npm run check`.
 - Editor recomendado: **VS Code**. Gracias a los comentarios de tipos verás los errores mientras escribes.
 
+## Trabajar en local (Windows, Mac o Linux)
+
+1. Instala **Git** y **Node.js 22 LTS** desde sus webs oficiales, y **Claude Code** con la guía oficial (<https://code.claude.com/docs>).
+2. Clona el proyecto y entra en la carpeta:
+   ```
+   git clone https://github.com/sergi17caballero-lang/mi-carrera-sc.git
+   cd mi-carrera-sc
+   ```
+3. Comprueba que todo funciona: `npm install -g typescript` (una sola vez) y después `npm run all`.
+4. Para jugar mientras programas: `npm run dev`. Muestra dos direcciones: una para el ordenador y otra para el **móvil** (con el móvil en la misma wifi). Recarga la página para ver cada cambio.
+5. En otra terminal, dentro de la carpeta, escribe `claude`. Leerá `CLAUDE.md`, que explica cómo trabajamos y por dónde vamos.
+6. Para subir los cambios: `git add -A`, `git commit -m "…"` y `git push`. GitHub pasa las pruebas y publica la web.
+
+**Etiquetas de versión pendientes** (desde la nube no se podían subir). Se crean una sola vez:
+```
+git tag -a v1.0 afcf571 -m "v1: 3ª FEB con base y pívot"
+git tag -a v2.0 1ccbf4c -m "v2: árbol de movimientos y maestría"
+git tag -a v3.0 e4809ec -m "v3: 2ª FEB"
+git push --tags
+```
+
 ## Comandos
 
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | Servidor local. Abre <http://localhost:8000> y juega con el código tal cual (recarga para ver cambios). |
+| `npm run dev` | Servidor local (`tools/serve.mjs`, sin Python ni dependencias). Muestra la dirección del ordenador (<http://localhost:8000>) y la del móvil. Recarga para ver cambios. |
 | `npm test` | Pruebas automáticas: datos, motor, temporadas completas, equilibrio y copia de seguridad. |
 | `npm run check` | Comprobación de tipos (errores de nombres, campos mal escritos…). |
 | `npm run build` | Genera `dist/index.html`: un único archivo con todo dentro. Se abre con doble clic. |
