@@ -2,7 +2,8 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Sin publicar]
+## [1.0] · 26/11/2026 · v1 cerrada
+Todos los criterios de la v1 comprobados con el primer tester: acabó la temporada sin ayuda, empezó otra por su cuenta, entendió usos y % sin preguntar, partidos de 5 minutos o menos y victorias equilibradas.
 
 ### Fase 0: poner orden
 - El proyecto pasa a estar en Git. La versión publicada como artifact queda heredada y no se vuelve a tocar.
