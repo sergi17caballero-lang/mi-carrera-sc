@@ -14,6 +14,7 @@ import { progressHTML, jornadaHTML, resLine } from './parts.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
 import { app, career } from './state.js';
 import { liveOf } from '../core/live.js';
+import { FEATURES } from '../data/features.js';
 import { resumeMatch } from './matchView.js';
 
 /** @typedef {import('../types').Career} Career */
@@ -31,7 +32,7 @@ export function showSlots() {
     : `<button class="opt" data-new="${i}"><b>Ranura ${i + 1} · vacía</b><small>Empezar una carrera nueva</small></button>`).join('')}</div>
    ${app.newForm !== false ? `<div class="opt mt10"><b>Nueva carrera · ranura ${app.newForm + 1}</b><div class="row"><div><label for="fN">Nombre</label><input id="fN" value="Sergi" maxlength="16"></div>
      <div style="flex:.5"><label for="fD">Dorsal</label><input id="fD" type="number" min="0" max="99" value="7"></div></div>
-     <label>Posición</label><div class="pick">${Object.keys(POS).map(p => `<button class="opt" data-npos="${p}" aria-pressed="${p === app.newPos}"><b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
+     <label>Posición</label><div class="pick">${FEATURES.positions.map(p => `<button class="opt" data-npos="${p}" aria-pressed="${p === app.newPos}"><b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
      <button class="btn main full" data-go="create">Crear jugador</button></div>` : ''}
    <button class="btn wide full" data-go="import">Restaurar desde una copia de seguridad</button>
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar partidas aquí: puedes jugar, pero el progreso no se conservará.</p>'}`);
@@ -66,7 +67,9 @@ export function showHub() {
   if (s.phase === 'end') return showOffseason();
   app.S = null;
   const tab = app.tab;
-  const tabs = /** @type {const} */ ([['mapa', 'Temporada'], ['jugador', 'Jugador'], ['tienda', 'Tienda'], ['liga', 'Liga']]);
+  const tabs = /** @type {[import('./state.js').Tab, string][]} */ ([['mapa', 'Temporada'], ['jugador', 'Jugador'], ['tienda', 'Tienda'], ['liga', 'Liga']])
+    .filter(([k]) => k !== 'tienda' || FEATURES.shop);
+  if (app.tab === 'tienda' && !FEATURES.shop) app.tab = 'mapa';
   const body = tab === 'jugador' ? playerTab(C) : tab === 'liga' ? leagueTab(C) : tab === 'tienda' ? shopTab(C) : seasonTab(C);
   const w = SH.wallet(C);
   modal(`<div class="hub">
@@ -107,11 +110,11 @@ function playerTab(C) {
    <label>Ataques · equipados ${C.eq.length}/4</label>
    <div class="pick atkgrid">${K.availableAtks(C).map(a => {
     const u = K.unlocked(C, a), on = C.eq.includes(a.id);
-    return `<button class="opt${u ? '' : ' locked'}" data-eq="${a.id}" aria-pressed="${on}" ${u ? '' : 'disabled'}><b>${on ? '✓ ' : ''}${esc(a.name)}${a.br ? ` · <span class="soft">${esc(a.br)}</span>` : ''}</b>
+    return `<button class="opt${u ? '' : ' locked'}" data-eq="${a.id}" aria-pressed="${on}" ${u ? '' : 'disabled'}><b>${on ? '✓ ' : ''}${esc(a.name)}${a.br && FEATURES.branches ? ` · <span class="soft">${esc(a.br)}</span>` : ''}</b>
      <small>${u ? `${esc(a.desc)} ${a.pts} pts · ${usesFor(C, a.id)} usos.` : `Bloqueado: requiere ${a.req ? ANAMES[a.req[0]] + ' ' + a.req[1] + ' (tienes ' + C.attr[a.req[0]] + ')' : ''}.`}</small></button>`;
   }).join('')}</div>
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
-   <p class="note">El tiro básico va siempre incluido.${C.branch ? '' : ` Al final de esta temporada eliges rama (${POS[C.pos].br.map(b => b[0]).join(' o ')}) y pierdes los ataques de la otra.`}</p>`;
+   <p class="note">El tiro básico va siempre incluido.${C.branch || !FEATURES.branches ? '' : ` Al final de esta temporada eliges rama (${POS[C.pos].br.map(b => b[0]).join(' o ')}) y pierdes los ataques de la otra.`}</p>`;
 }
 
 /** @param {Career} C */
@@ -165,7 +168,7 @@ export function showOffseason() {
    <label>Premios</label><table><tr><td>MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td>Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1)} ppp</td></tr></table>
    ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}
    <label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight">${esc(n)}</p>`).join('')}
-   ${!C.branch ? `<label>Elige tu rama (definitiva)</label><div class="pick">
+   ${!C.branch && FEATURES.branches ? `<label>Elige tu rama (definitiva)</label><div class="pick">
      ${POS[C.pos].br.map(([n, t]) => `<button class="opt" data-branch="${esc(n)}"><b>${esc(n)}</b><small>${esc(t)}</small></button>`).join('')}</div>`
     : `<button class="btn main wide full" data-go="nextsea">Empezar temporada ${s.n + 1}</button>`}`);
 }

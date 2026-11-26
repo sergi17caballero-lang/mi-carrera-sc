@@ -13,6 +13,7 @@ import { starsTxt } from './seasonMap.js';
 import { BOOSTS, wallet } from '../core/shop.js';
 import { store } from '../storage.js';
 import { keep, liveOf, thaw, settle } from '../core/live.js';
+import { FEATURES } from '../data/features.js';
 
 /** @typedef {import('../types').Plan} Plan */
 
@@ -126,7 +127,7 @@ function endGame() {
   const goals = [['Ganar', n >= 1], ['Ganar de 10+', n >= 2], [`…y ${S.T.star.name}, 0 puntos con su firma (anotó ${S.starPts})`, n >= 3]];
   modal(`<p class="bigstars">${starsTxt(n)}</p>
    <h2>${res.win ? '¡Victoria!' : 'Derrota'} ${S.y}–${S.r}</h2>
-   ${n ? `<p class="sub">+${n} ★ · tienes ${wallet(C)} para gastar en la Tienda</p>` : ''}
+   ${n && FEATURES.shop ? `<p class="sub">+${n} ★ · tienes ${wallet(C)} para gastar en la Tienda</p>` : ''}
    <ul class="goals">${goals.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('')}</ul>
    <p class="sub">SESE vs ${esc(S.T.name)} · ${esc(res.rec.title)}</p>
    <table><tr><th>${esc(me)}</th><th></th></tr>

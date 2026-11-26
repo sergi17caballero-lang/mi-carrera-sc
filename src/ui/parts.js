@@ -4,6 +4,7 @@ import { ANAMES, ATTR_KEYS, PLANS, PLAN_TXT } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import { capOf, tName } from '../core/career.js';
 import { esc } from './dom.js';
+import { FEATURES } from '../data/features.js';
 
 /** @typedef {import('../types').Career} Career */
 
@@ -16,7 +17,7 @@ export function progressHTML(C, pr, free) {
   }).join('')}
    <p class="note">La barra es la experiencia hacia el siguiente punto (10 = +1). Techo en ${LEAGUES[C.lg].name}: ${capOf(C)}.</p>
    ${free ? `<p><b>+${free} punto${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}</b> para repartir en la ficha.</p>` : ''}
-   ${pr.newU.map(a => `<p>🔓 <b>Nuevo ataque: ${esc(a.name)}</b> (${esc(a.br)}). Equípalo en la ficha.</p>`).join('')}`;
+   ${pr.newU.map(a => `<p>🔓 <b>Nuevo ataque: ${esc(a.name)}</b> ${a.br && FEATURES.branches ? ` (${esc(a.br)})` : ''}. Equípalo en la ficha.</p>`).join('')}`;
 }
 
 /** Resultados de la jornada. @param {{title:string, lines: import('../types').Result[], rank:number, ended:boolean}} rec */

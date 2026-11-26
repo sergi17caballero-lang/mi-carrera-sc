@@ -10,6 +10,7 @@ import { app } from './state.js';
 import { boostPicker } from './shopView.js';
 import { wallet } from '../core/shop.js';
 import { liveOf } from '../core/live.js';
+import { FEATURES } from '../data/features.js';
 import { qName } from '../core/match.js';
 
 /** @typedef {import('../core/season.js').MapNode} MapNode */
@@ -70,7 +71,7 @@ export function seasonTab(C) {
       <svg viewBox="-26 -88 52 92" aria-hidden="true">${spr(SESE_KIT, C.dorsal, '#f1c9a5', true)}</svg></div>`;
   }
 
-  return `<div class="sbar"><b>Temporada ${s.n} · ${L.name}</b><span>${w}V–${games.length - w}D · ${SE.myRank(C)}º · <b class="gold">★ ${SE.seasonStars(C)}</b><span class="soft">/${games.length * 3}</span>${wallet(C) ? ` · <button class="link" data-tab="tienda">gastar ★ ${wallet(C)}</button>` : ''}</span></div>
+  return `<div class="sbar"><b>Temporada ${s.n} · ${L.name}</b><span>${w}V–${games.length - w}D · ${SE.myRank(C)}º · <b class="gold">★ ${SE.seasonStars(C)}</b><span class="soft">/${games.length * 3}</span>${wallet(C) && FEATURES.shop ? ` · <button class="link" data-tab="tienda">gastar ★ ${wallet(C)}</button>` : ''}</span></div>
    <div class="maptab"><div class="mapscroll"><div class="map" style="height:${H}px">
      <svg class="court" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
        <rect x="70" y="0" width="180" height="150" fill="#c0392b33" stroke="#fffc" stroke-width="3"/>
@@ -109,7 +110,7 @@ function detail(C, n, nodes) {
       ${objectives(0)}
       ${L ? `<p class="note">Partido a medias: ${esc(qName(L.S.q))} · SESE ${L.S.y}–${L.S.r}.</p>
       <div class="row"><button class="btn main wide full" data-go="start">Continuar el partido</button></div>`
-      : `${boostPicker(C)}
+      : `${FEATURES.shop ? boostPicker(C) : ''}
       <div class="row"><button class="btn main" data-go="start">Jugar</button><button class="btn center" data-go="sim">Simular</button></div>
       <p class="note wide-only">Simular da menos experiencia y como mucho 1 estrella.</p>`}`, 'next');
   }

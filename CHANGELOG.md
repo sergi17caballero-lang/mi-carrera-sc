@@ -17,5 +17,13 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Ritmo medido: 1,5 temporadas por ascenso; NBA hacia la temporada 8.
 - Prueba nueva: `tests/skill.test.mjs`.
 
+### Fase 1: lista para que juegue un amigo
+- **Partido a medias:** se guarda en cada jugada dentro de la carrera (`src/core/live.js`). Si cierras el navegador, al volver sigues donde lo dejaste. Recargar no sirve para repetir un tiro ni para borrar una derrota.
+- **Recorte de la v1** con interruptores en `src/data/features.js` (solo afectan a la interfaz):
+  - solo se pueden crear base y pívot (las carreras guardadas con otra posición se siguen abriendo);
+  - sin tienda: las estrellas quedan como puntuación;
+  - sin elegir rama: los ataques de las dos ramas se desbloquean entrenando atributos, como hasta ahora durante la 1ª temporada.
+- 32 pruebas (6 nuevas). El equilibrio no cambia.
+
 ## Heredado (antes de Git)
 - Partido, 5 posiciones con ramas, temporada completa, 6 ligas, mapa con estrellas, tienda y dificultad ajustada con el bot. Ver `docs/diseno.md`.

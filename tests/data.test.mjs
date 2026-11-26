@@ -39,3 +39,11 @@ test('ataques coherentes con posiciones y ramas', () => {
     if (a.mm) assert.ok(ATK.some(x => x.id === a.mm), `${a.id}: familia ${a.mm}`);
   }
 });
+
+test('las posiciones de la v1 existen y la de por defecto está entre ellas', async () => {
+  const { FEATURES } = await import('../src/data/features.js');
+  const { POS } = await import('../src/data/positions.js');
+  assert.ok(FEATURES.positions.length > 0);
+  for (const p of FEATURES.positions) assert.ok(POS[p], `posición ${p}`);
+  assert.ok(FEATURES.positions.includes('Base'), 'la carrera nueva empieza en Base');
+});

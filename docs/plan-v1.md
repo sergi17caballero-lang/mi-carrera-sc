@@ -96,6 +96,11 @@ Regla de trabajo: **una tarea a la vez** y cada sesión termina con un commit.
 - [ ] Un jugador nuevo en 3ª FEB gana entre el 50 y el 65 % de los partidos, según el bot y confirmado jugando.
 - [ ] Pasan `npm run all` y las pruebas, y la versión está publicada desde GitHub.
 
+## Estado (26/11/2026)
+- Fase 0 hecha. Ajuste de habilidad y tamaño hecho tras la primera partida.
+- **Fase 1 hecha**: partido a medias, solo base y pívot, sin tienda y sin elegir rama. Pendiente: publicar en GitHub Pages cuando el repositorio esté subido.
+- **Ahora:** Sergi acaba su temporada con la plantilla de notas (fase 2) y prepara al primer amigo (fase 3).
+
 ## Archivos clave
 - Nuevos: `src/data/features.js`, `IDEAS.md`, `CHANGELOG.md`, `docs/playtest-*.md`
 - Se tocan: la interfaz de selección de posición, la pestaña Tienda, la pretemporada (rama) en `src/ui`, y el `README.md`

@@ -31,7 +31,7 @@
 
 - Escolta, alero y ala-pívot
 - Tienda de estrellas
-- Elección de rama
+- Elección de rama (sin ella, los ataques de las dos ramas se desbloquean entrenando; decidir en la v2 si la elección definitiva aporta algo)
 - 2ª FEB → NBA (el código está, pero no se ajusta ni se prueba en la v1)
 
 ## Ampliaciones aparcadas
