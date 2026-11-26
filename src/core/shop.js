@@ -3,8 +3,10 @@
 //  · Para un partido: se compran, se guardan y se activan antes de jugar (no en partidos simulados).
 //  · Para la temporada: duran hasta la pretemporada.
 //  · Para siempre: caras, con precio que sube y con tope, para no romper el ritmo de ascensos.
-import { findAtk } from '../data/attacks.js';
-import { availableAtks, unlocked, xpMult } from './career.js';
+import { ATK, findAtk } from '../data/attacks.js';
+import { moveCost } from '../data/moves.js';
+import { ANAMES } from '../data/positions.js';
+import { availableAtks, unlocked, xpMult, reqMet, ownAtk } from './career.js';
 import { sea, seasonStars } from './season.js';
 
 /** @typedef {import('../types').Career} Career */
@@ -44,6 +46,20 @@ export const wallet = C => earned(C) - shop(C).spent;
 
 /** @param {Career} C @param {number} cost */
 function pay(C, cost) { if (wallet(C) < cost) return false; shop(C).spent += cost; return true; }
+
+/** Compra un movimiento disponible con estrellas (v2). Devuelve un aviso si no se puede, o '' si se compra.
+ * @param {Career} C @param {string} id */
+export function buyMove(C, id) {
+  const a = ATK.find(x => x.id === id);
+  if (!a || !a.req || !ownAtk(C, a)) return 'Ese movimiento no es de tu posición.';
+  if (!C.moves) C.moves = { owned: [] };
+  if (C.moves.owned.includes(id)) return 'Ya tienes ese movimiento.';
+  if (!reqMet(C, a)) return `Necesitas ${ANAMES[a.req[0]]} ${a.req[1]} (tienes ${C.attr[a.req[0]]}).`;
+  const cost = moveCost(a);
+  if (!pay(C, cost)) return `Necesitas ★${cost} y tienes ★${wallet(C)}.`;
+  C.moves.owned.push(id);
+  return '';
+}
 
 /** Compra una mejora para un partido (va al inventario). @param {Career} C @param {string} id */
 export function buyBoost(C, id) {

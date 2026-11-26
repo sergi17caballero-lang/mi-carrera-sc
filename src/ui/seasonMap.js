@@ -71,7 +71,7 @@ export function seasonTab(C) {
       <svg viewBox="-26 -88 52 92" aria-hidden="true">${spr(SESE_KIT, C.dorsal, '#f1c9a5', true)}</svg></div>`;
   }
 
-  return `<div class="sbar"><b>Temporada ${s.n} · ${L.name}</b><span>${w}V–${games.length - w}D · ${SE.myRank(C)}º · <b class="gold">★ ${SE.seasonStars(C)}</b><span class="soft">/${games.length * 3}</span>${wallet(C) && FEATURES.shop ? ` · <button class="link" data-tab="tienda">gastar ★ ${wallet(C)}</button>` : ''}</span></div>
+  return `<div class="sbar"><b>Temporada ${s.n} · ${L.name}</b><span>${w}V–${games.length - w}D · ${SE.myRank(C)}º · <b class="gold">★ ${SE.seasonStars(C)}</b><span class="soft">/${games.length * 3}</span>${wallet(C) ? ` · <button class="link" data-tab="${FEATURES.shop ? 'tienda' : 'jugador'}">gastar ★ ${wallet(C)}</button>` : ''}</span></div>
    <div class="maptab"><div class="mapscroll"><div class="map" style="height:${H}px">
      <svg class="court" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
        <rect x="70" y="0" width="180" height="150" fill="#c0392b33" stroke="#fffc" stroke-width="3"/>

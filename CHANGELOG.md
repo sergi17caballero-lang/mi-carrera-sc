@@ -12,6 +12,14 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Medido: con los mismos atributos, el mejor plan gana 5–15 puntos más que el peor contra casi todos los rivales. Base 57 %, pívot 62 % con los 4 iniciales.
 - Las posiciones ocultas siguen con la regla antigua del tamaño.
 
+### v2 · entrega 2: los movimientos se compran con estrellas
+- Llegar al requisito deja el movimiento **disponible**; para usarlo hay que **desbloquearlo con ★**, en la pestaña Jugador o en el mismo plan de partido.
+- Precio según el requisito (`src/data/moves.js`): hasta 60 → ★6, hasta 66 → ★9, más → ★12. Árbol completo: base ★42, pívot ★39.
+- Las estrellas que se ganan ya sirven para algo, aunque la tienda siga oculta; el enlace «gastar ★» del mapa lleva a la pestaña Jugador.
+- **Carreras guardadas:** se les regalan los movimientos a los que ya llegaban por nivel. Nadie pierde nada.
+- Medido con el bot: primera compra hacia la mitad de la 1ª temporada; árbol completo hacia la temporada 3–4. Un jugador nuevo no cambia (base 56 %, pívot 62 %); ritmo de 1,2–1,4 temporadas por ascenso.
+- 42 pruebas (6 nuevas en `tests/moves.test.mjs`).
+
 ### «Te lo esperan» explicado (duda de Sergi jugando)
 - El botón dice qué tipo de jugada te leen: «te esperan juego de poste −7 %». Los movimientos de la misma familia se penalizan juntos (poste bajo, juego de fuerza, cara al aro y reverso; continuación y mate; pick and roll y su lectura; triple tras bote y step-back; penetración y eurostep).
 - El Reverso pasa a la familia del juego de poste: antes se podía alternar con Poste bajo sin penalización.

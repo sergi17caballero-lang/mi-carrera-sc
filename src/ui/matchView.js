@@ -4,11 +4,10 @@ import { PLANS } from '../data/positions.js';
 import { findAtk } from '../data/attacks.js';
 import { sizeD } from '../core/career.js';
 import * as K from '../core/career.js';
-import { ANAMES } from '../data/positions.js';
 import * as M from '../core/match.js';
 import { $, esc, modal, closeModal } from './dom.js';
 import { buildScene, playFx } from './scene.js';
-import { progressHTML, jornadaHTML, planPick } from './parts.js';
+import { progressHTML, jornadaHTML, planPick, moveCard } from './parts.js';
 import { app, career, match } from './state.js';
 import { starsTxt } from './seasonMap.js';
 import { BOOSTS, wallet } from '../core/shop.js';
@@ -40,12 +39,8 @@ export function showPlan(teamId, home) {
   const moves = K.availableAtks(C);
   modal(`<h2>Plan de partido</h2><p class="sub">${home ? 'En casa' : 'Fuera'} vs ${esc(T.name)}</p>
    <div class="opt"><b>${esc(st.name)} · ${esc(st.pos)}</b><small>${sizeTxt(C, st.pos)} · Físico <b>${Math.round(st.fis ?? 50)}</b> · Defensa <b>${Math.round(st.def)}</b><br>${esc(T.tip)} Su equipo suele defender ${esc(often || 'individual')}.</small></div>
-   <label>Elige 4 movimientos · llevas ${C.eq.length}/4</label>
-   <div class="pick atkgrid">${moves.map(a => {
-     const u = K.unlocked(C, a), on = C.eq.includes(a.id), fx = traitChips(C, st, a, ' ');
-     return `<button class="opt${u ? '' : ' locked'}" data-pk="${a.id}" aria-pressed="${on}" ${u ? '' : 'disabled'}><b>${on ? '✓ ' : ''}${esc(a.name)}</b>
-       <small>${u ? (fx || '<span class="soft">sin ventaja ni debilidad contra él</span>') : `Bloqueado: ${a.req ? ANAMES[a.req[0]] + ' ' + a.req[1] + ' (tienes ' + C.attr[a.req[0]] + ')' : ''}`}</small></button>`;
-   }).join('')}</div>
+   <label>Elige 4 movimientos · llevas ${C.eq.length}/4 · <span class="gold">★ ${wallet(C)}</span></label>
+   <div class="pick atkgrid">${moves.map(a => moveCard(C, a, 'pk', traitChips(C, st, a, ' ') || '<span class="soft">sin ventaja ni debilidad contra él</span>')).join('')}</div>
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : '<p class="note">El tiro básico va siempre. Verde: te favorece contra este rival. Rojo: te perjudica.</p>'}
    <div class="row"><button class="btn main" data-go="kick">Empezar</button><button class="btn center" data-go="hub">Volver</button></div>`);
   app.hubMsg = '';
@@ -157,7 +152,7 @@ function endGame() {
   const goals = [['Ganar', n >= 1], ['Ganar de 10+', n >= 2], [`…y ${S.T.star.name}, 0 puntos con su firma (anotó ${S.starPts})`, n >= 3]];
   modal(`<p class="bigstars">${starsTxt(n)}</p>
    <h2>${res.win ? '¡Victoria!' : 'Derrota'} ${S.y}–${S.r}</h2>
-   ${n && FEATURES.shop ? `<p class="sub">+${n} ★ · tienes ${wallet(C)} para gastar en la Tienda</p>` : ''}
+   ${n ? `<p class="sub">+${n} ★ · tienes ★${wallet(C)} para ${FEATURES.shop ? 'gastar en la Tienda' : 'desbloquear movimientos'}</p>` : ''}
    <ul class="goals">${goals.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('')}</ul>
    <p class="sub">SESE vs ${esc(S.T.name)} · ${esc(res.rec.title)}</p>
    <table><tr><th>${esc(me)}</th><th></th></tr>

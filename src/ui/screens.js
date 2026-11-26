@@ -10,12 +10,12 @@ import * as SH from '../core/shop.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
-import { progressHTML, jornadaHTML, resLine } from './parts.js';
+import { progressHTML, jornadaHTML, resLine, moveCard } from './parts.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
 import { app, career } from './state.js';
 import { liveOf } from '../core/live.js';
 import { FEATURES } from '../data/features.js';
-import { resumeMatch } from './matchView.js';
+import { resumeMatch, showPlan } from './matchView.js';
 
 /** @typedef {import('../types').Career} Career */
 
@@ -107,12 +107,9 @@ function playerTab(C) {
    ${ATTR_KEYS.map(k => `<div class="xp up"><span>${ANAMES[k]}</span><div class="bar"><i style="width:${C.attr[k] / 99 * 100}%"></i></div><b>${C.attr[k]}</b>
      <button class="btn center" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}
    <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap}.</p>
-   <label>Ataques · equipados ${C.eq.length}/4</label>
-   <div class="pick atkgrid">${K.availableAtks(C).map(a => {
-    const u = K.unlocked(C, a), on = C.eq.includes(a.id);
-    return `<button class="opt${u ? '' : ' locked'}" data-eq="${a.id}" aria-pressed="${on}" ${u ? '' : 'disabled'}><b>${on ? '✓ ' : ''}${esc(a.name)}${a.br && FEATURES.branches ? ` · <span class="soft">${esc(a.br)}</span>` : ''}</b>
-     <small>${u ? `${esc(a.desc)} ${a.pts} pts · ${usesFor(C, a.id)} usos.` : `Bloqueado: requiere ${a.req ? ANAMES[a.req[0]] + ' ' + a.req[1] + ' (tienes ' + C.attr[a.req[0]] + ')' : ''}.`}</small></button>`;
-  }).join('')}</div>
+   <label>Movimientos · equipados ${C.eq.length}/4 · <span class="gold">★ ${SH.wallet(C)} para desbloquear</span></label>
+   <div class="pick atkgrid">${K.availableAtks(C).map(a => moveCard(C, a, 'eq', `${esc(a.desc || '')} ${a.pts} pts · ${usesFor(C, a.id)} usos.`)).join('')}</div>
+   <p class="note">Al llegar al nivel que pide un movimiento, se desbloquea con las estrellas que ganas en los partidos.</p>
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
    <p class="note">El tiro básico va siempre incluido.${C.branch || !FEATURES.branches ? '' : ` Al final de esta temporada eliges rama (${POS[C.pos].br.map(b => b[0]).join(' o ')}) y pierdes los ataques de la otra.`}</p>`;
 }
@@ -137,7 +134,14 @@ function leagueTab(C) {
 }
 
 /** @param {import('../types').AttrKey} k */
-export function addPoint(k) { const C = career(); if (K.spendPoint(C, k)) app.hubMsg = '¡Has desbloqueado un ataque nuevo!'; save(); showHub(); }
+export function addPoint(k) { const C = career(); if (K.spendPoint(C, k)) app.hubMsg = '¡Movimiento nuevo disponible! Desbloquéalo con estrellas aquí abajo.'; save(); showHub(); }
+/** Compra un movimiento con estrellas, desde la ficha o desde el plan de partido. @param {string} id */
+export function buyMoveAt(id) {
+  const C = career(), msg = SH.buyMove(C, id);
+  app.hubMsg = msg || '¡Movimiento desbloqueado! Ya lo puedes equipar.';
+  save();
+  if (app.plan) showPlan(app.plan.team, app.plan.home); else showHub();
+}
 /** @param {string} id */
 export function equip(id) { app.hubMsg = K.toggleEquip(career(), id); save(); showHub(); }
 /** Equipo y pista de tu próximo partido. */

@@ -1,7 +1,8 @@
 // Simula carreras enteras jugando todos los partidos (elección automática del mejor ataque).
 // Mide en qué temporada se llega a cada liga y cuántas estrellas se ganan.
 // Uso: node tools/career.mjs [carreras] [temporadas] [tienda: no|si]
-import { newCareer, chooseBranch, spendPoint, unlocked, ownAtk, capOf } from '../src/core/career.js';
+import { newCareer, chooseBranch, spendPoint, unlocked, buyable, ownAtk, capOf } from '../src/core/career.js';
+import { moveCost } from '../src/data/moves.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea, seasonStars } from '../src/core/season.js';
 import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
 import { ATK } from '../src/data/attacks.js';
@@ -10,8 +11,12 @@ import * as SHOP from '../src/core/shop.js';
 
 const ORDER = ['3feb', '2feb', '1feb', 'acb', 'euro', 'nba'];
 
-/** Equipa los ataques de rama en cuanto se desbloquean. @param {import('../src/types').Career} C */
+/** Compra (lo más barato primero) y equipa los ataques de rama en cuanto llega a su requisito.
+ * Desde la v2 hay que pagarlos con estrellas: así el ritmo medido tiene en cuenta el gasto.
+ * @param {import('../src/types').Career} C */
 function autoEquip(C) {
+  const want = ATK.filter(a => ownAtk(C, a) && a.br && a.br === C.branch && buyable(C, a)).sort((x, y) => moveCost(x) - moveCost(y));
+  for (const a of want) SHOP.buyMove(C, a.id);
   for (const a of ATK) if (ownAtk(C, a) && a.br && a.br === C.branch && unlocked(C, a) && !C.eq.includes(a.id)) {
     const drop = C.eq.findIndex(id => !ATK.find(x => x.id === id)?.br);
     if (drop >= 0) C.eq.splice(drop, 1); else if (C.eq.length >= 4) continue;

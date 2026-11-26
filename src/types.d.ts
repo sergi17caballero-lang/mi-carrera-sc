@@ -86,6 +86,8 @@ export interface Career {
   shop?: ShopState;
   /** partido a medias (se guarda en cada jugada) */
   live?: LiveMatch | null;
+  /** movimientos comprados con estrellas (v2) */
+  moves?: { owned: string[] };
 }
 
 /** Partido en curso guardado: el estado sin los ataques (van por id) ni el efecto visual. */

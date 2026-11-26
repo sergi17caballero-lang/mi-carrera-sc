@@ -42,6 +42,7 @@ document.addEventListener('click', e => {
   if (d.up) return SC.addPoint(/** @type {import('./types').AttrKey} */(d.up));
   if (d.eq) return SC.equip(d.eq);
   if (d.pk) return MV.planToggle(d.pk);
+  if (d.buymove) return SC.buyMoveAt(d.buymove);
   if (d.branch) return SC.pickBranch(d.branch);
   if (d.new !== undefined) return SC.newSlot(+d.new);
   if (d.del !== undefined) return SC.deleteSlot(+d.del);

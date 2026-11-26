@@ -2,7 +2,9 @@
 // Trozos de HTML que comparten varias pantallas.
 import { ANAMES, ATTR_KEYS, PLANS, PLAN_TXT } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
-import { capOf, tName } from '../core/career.js';
+import { capOf, tName, unlocked, buyable } from '../core/career.js';
+import { wallet } from '../core/shop.js';
+import { moveCost } from '../data/moves.js';
 import { esc } from './dom.js';
 import { FEATURES } from '../data/features.js';
 
@@ -17,7 +19,25 @@ export function progressHTML(C, pr, free) {
   }).join('')}
    <p class="note">La barra es la experiencia hacia el siguiente punto (10 = +1). Techo en ${LEAGUES[C.lg].name}: ${capOf(C)}.</p>
    ${free ? `<p><b>+${free} punto${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}</b> para repartir en la ficha.</p>` : ''}
-   ${pr.newU.map(a => `<p>🔓 <b>Nuevo ataque: ${esc(a.name)}</b> ${a.br && FEATURES.branches ? ` (${esc(a.br)})` : ''}. Equípalo en la ficha.</p>`).join('')}`;
+   ${pr.newU.map(a => `<p>🔓 <b>Disponible: ${esc(a.name)}</b> (★${moveCost(a)})${a.br && FEATURES.branches ? ` · ${esc(a.br)}` : ''}. Desbloquéalo en Jugador o en el plan de partido.</p>`).join('')}`;
+}
+
+/** Tarjeta de un movimiento con sus tres estados: tuyo (se equipa), disponible (se compra con ★) o bloqueado.
+ * @param {Career} C @param {import('../types').Attack} a
+ * @param {'eq'|'pk'} toggle atributo data- que equipa (ficha o plan de partido) @param {string} info texto si es tuyo o disponible */
+export function moveCard(C, a, toggle, info) {
+  const name = `${esc(a.name)}${a.br && FEATURES.branches ? ` · <span class="soft">${esc(a.br)}</span>` : ''}`;
+  if (unlocked(C, a)) {
+    const on = C.eq.includes(a.id);
+    return `<button class="opt" data-${toggle}="${a.id}" aria-pressed="${on}"><b>${on ? '✓ ' : ''}${name}</b><small>${info}</small></button>`;
+  }
+  if (buyable(C, a)) {
+    const cost = moveCost(a), can = wallet(C) >= cost;
+    return `<div class="opt avail"><b>🔓 ${name}</b><small>Disponible · ${info}</small>
+      <button class="btn main" data-buymove="${a.id}" ${can ? '' : 'disabled'}>Desbloquear ★${cost}</button>${can ? '' : `<small class="soft">Te faltan ★${cost - wallet(C)}</small>`}</div>`;
+  }
+  const r = /** @type {[import('../types').AttrKey, number]} */ (a.req);
+  return `<button class="opt locked" disabled><b>${name}</b><small>Bloqueado: ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}) · después ★${moveCost(a)}</small></button>`;
 }
 
 /** Resultados de la jornada. @param {{title:string, lines: import('../types').Result[], rank:number, ended:boolean}} rec */

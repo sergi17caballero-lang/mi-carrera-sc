@@ -133,6 +133,19 @@ Con los 4 iniciales, cada posición tiene **9 movimientos y lleva 4**: por eso e
 
 Después de cada entrega: pruebas, medir el % de victorias y el ritmo con el bot, publicar, y que lo pruebe el tester.
 
+## Estado de los criterios de la v2
+- [ ] Un tester desbloquea un movimiento **eligiéndolo** él. *(Entrega 1: un chico de 14 años desbloqueó uno, pero entonces bastaba con llegar al nivel. Con la entrega 2 hay que volver a mirarlo: ahora elegir qué comprar sí es una decisión.)*
+- [ ] El tester **cambia su plan según el rival** sin que se lo digan. *(Sin comprobar.)*
+- [x] Un partido sigue durando 5 minutos o menos. *(Testers: «rápidos».)*
+- [x] Un jugador nuevo gana el 50–65 % (bot: base 56 %, pívot 62 %).
+- [x] Tener todo el árbol cuesta 2 temporadas o más (bot: temporada 3–4).
+
+## Entrega 2: hecha (26/11/2026)
+- Llegar al requisito deja el movimiento disponible; se desbloquea con ★ en Jugador o en el plan de partido. Precios por tramos en `src/data/moves.js`.
+- Las carreras guardadas conservan gratis lo que ya tenían.
+- Medido: primera compra hacia la mitad de la 1ª temporada; árbol completo hacia la temporada 3–4.
+- Siguiente: **entrega 3, maestría**.
+
 ## Entrega 1: hecha (26/11/2026)
 - Ventajas y debilidades, perfiles de las estrellas, plan de partido y los 2 movimientos nuevos.
 - **Cambios respecto al borrador:**
