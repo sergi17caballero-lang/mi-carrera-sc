@@ -4,6 +4,7 @@
 // Cada jugada deja el texto en S.log y el efecto visual pendiente en S.fx.
 import { ATK } from '../data/attacks.js';
 import { PLANS } from '../data/positions.js';
+import { DIFF } from '../data/difficulty.js';
 import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats } from './career.js';
 import { recordMine } from './season.js';
 import { shop, consumeBoosts, usesFor } from './shop.js';
@@ -59,14 +60,19 @@ export const readPen = (S, a) => Math.round(7 * ((S.heat || {})[a.mm || a.id] ||
 /** @param {Match} S @param {Attack} a */
 const myTO = (S, a) => { let t = a.to; if (S.rp === 'pres') t += Math.max(2, 10 - (S.P.pase - 50) * .2); return t; };
 
+/** Ventaja o desventaja por tamaño contra la estrella rival. @param {Match} S @param {Career} C @param {Attack} a */
+export const sizeB = (S, C, a) => {
+  const dz = sizeD(C, S.T.star.pos); let mm = DIFF.sizeW * dz * (a.sz || 0); if (a.big && dz >= 3) mm += a.big;
+  return Math.round(mm) || 0; // evita -0
+};
+
 /** Tu probabilidad de acierto con un ataque (8–88 %). @param {Match} S @param {Career} C @param {Attack} a */
 export function myProb(S, C, a) {
   const oppDef = S.T.def * .6 + S.T.star.def * .4;
-  let p = a.p + (attrVal(S, a) - 50) * .4 - (oppDef - 50) * .3;
+  let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * .3;
   if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
   p -= readPen(S, a);
-  const dz = sizeD(C, S.T.star.pos); let mm = 2 * dz * (a.sz || 0); if (a.big && dz >= 3) mm += a.big;
-  p += mm + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
+  p += sizeB(S, C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
   return Math.round(clamp(p, 8, 88));
 }
 
@@ -188,7 +194,7 @@ export function rivalTurn(S, C) {
   if (S.plan === 'pres') { to += 10; eff = 4; }
   if (firma && star.hard) eff *= .4;
   if (firma) {
-    const dz = sizeD(C, star.pos); if (near) eff += 2 * dz; else if (dz < 0) eff -= 2 * dz;
+    const dz = sizeD(C, star.pos); if (near) eff += DIFF.sizeW * dz; else if (dz < 0) eff -= DIFF.sizeW * dz;
     eff -= S.firmaPen;
     if (C.pos === 'Escolta') eff -= 6; if (C.branch === 'Especialista defensivo') eff -= 6; if (C.branch === '3&D') eff -= 4;
   }

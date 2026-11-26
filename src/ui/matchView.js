@@ -2,6 +2,7 @@
 // Pantalla de partido: marcador, chips de contexto, narración, botones y el ritmo de las jugadas.
 import { PLANS } from '../data/positions.js';
 import { findAtk } from '../data/attacks.js';
+import { DIFF } from '../data/difficulty.js';
 import { sizeD } from '../core/career.js';
 import * as M from '../core/match.js';
 import { $, esc, modal, closeModal } from './dom.js';
@@ -19,7 +20,7 @@ const PAUSE = { rival: 950, quarter: 1100 };
 
 /** Texto del emparejamiento por tamaño. @param {import('../types').Career} C @param {import('../types').PosName} sp */
 function matchTxt(C, sp) {
-  const d = sizeD(C, sp), x = 2 * Math.abs(d);
+  const d = sizeD(C, sp), x = DIFF.sizeW * Math.abs(d);
   if (!d) return 'mismo tamaño: duelo directo, sin ventajas';
   return d > 0 ? `es más grande que tú: tus tiros de fuera hasta +${x} %, tus ataques cerca del aro hasta −${x} %; cerca del aro te castiga (+${x} %)`
     : `es más pequeño que tú: tu juego interior hasta +${x} %, tus tiros de fuera hasta −${x} %; desde fuera te castiga (+${x} %)`;
@@ -147,7 +148,8 @@ export function render() {
   $('log').innerHTML = S.log.map(t => `<p>${esc(t)}</p>`).join('') || '<p>Elige tu primer ataque.</p>';
   const dis = !M.canAct(S);
   $('acts').innerHTML = S.atks.map((a, i) => {
-    const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
-    return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${rp ? `<br><b class="bad">te lo esperan −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
+    const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a), sb = M.sizeB(S, C, a);
+    const sbTxt = sb > 0 ? `<br><b class="good">${sb >= 6 ? 'ventaja de tamaño' : 'tamaño'} +${sb} %</b>` : sb < 0 ? `<br><b class="bad">tamaño −${-sb} %</b>` : '';
+    return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${sbTxt}${rp ? `<br><b class="bad">te lo esperan −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
   }).join('') + `<button class="btn wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd><b>Tiempo muerto</b><small>Quedan ${S.tm}</small></button>`;
 }

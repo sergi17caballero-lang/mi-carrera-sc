@@ -9,5 +9,13 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Comprobado: pasan los tipos y las 23 pruebas, se construye y abre en el móvil (emulado) sin errores.
 - Se añaden `IDEAS.md`, `docs/plan-v1.md`, `docs/playtest-plantilla.md` y este registro.
 
+### Ajuste: que la habilidad cuente más (tras la primera partida de Sergi)
+- El atributo pesa el doble en el acierto (`attrW` 0,4 → 0,8). Ejemplo: de Tiro 58 a 70, el triple sube +9,6 % (antes +4,8 %).
+- El emparejamiento por tamaño pesa ×1,5 (`sizeW` 2 → 3). Base contra pívot: triple +12 %, penetración −12 %. Afecta también al ataque firma rival.
+- Los botones de ataque muestran la ventaja o desventaja de tamaño («ventaja de tamaño +12 %»).
+- 3ª FEB un punto más difícil (−6 → −5) para compensar. Un jugador nuevo gana lo mismo que antes: base 59 %, pívot 65 %.
+- Ritmo medido: 1,5 temporadas por ascenso; NBA hacia la temporada 8.
+- Prueba nueva: `tests/skill.test.mjs`.
+
 ## Heredado (antes de Git)
 - Partido, 5 posiciones con ramas, temporada completa, 6 ligas, mapa con estrellas, tienda y dificultad ajustada con el bot. Ver `docs/diseno.md`.
