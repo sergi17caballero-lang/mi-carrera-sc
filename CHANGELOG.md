@@ -2,7 +2,10 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Sin publicar] · v2 en construcción
+## [Sin publicar] · v3: 2ª FEB
+
+## [2.0] · 26/11/2026 · v2 cerrada
+Árbol de movimientos: ventaja y debilidad contra cada rival, plan de partido, compra con estrellas y maestría. Criterios confirmados por Sergi con un tester: cambia su plan según el rival y elige qué movimiento comprar. Partidos de 5 minutos o menos; un jugador nuevo gana el 56–62 %; el árbol completo tarda 3–4 temporadas.
 
 ### v2 · entrega 1: ventaja y debilidad por movimiento, y plan de partido
 - Cada movimiento de base y pívot tiene **una ventaja y una debilidad** contra un rasgo de la estrella rival: Tamaño, Físico o Defensa (`good`/`bad` en `src/data/attacks.js`). Se ve en el botón: «+8 % Físico», «−6 % Defensa».

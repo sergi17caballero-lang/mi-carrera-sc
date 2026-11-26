@@ -1,6 +1,6 @@
 # v2: árbol de movimientos y maestría
 
-> Estado: **diseño, sin programar.** Una sola ampliación para la v2. La 2ª FEB pasa a la v3.
+> Estado: **v2 cerrada el 26/11/2026.** Las 3 entregas están programadas y Sergi confirmó los criterios con un tester. La 2ª FEB es la v3.
 > Idea de Sergi (26/11/2026): desbloquear recursos técnicos (p. ej. «parar y cruzar pierna») con nivel y estrellas, y masterizarlos usándolos.
 
 ## Objetivo de la v2 (comprobable)
@@ -134,8 +134,9 @@ Con los 4 iniciales, cada posición tiene **9 movimientos y lleva 4**: por eso e
 Después de cada entrega: pruebas, medir el % de victorias y el ritmo con el bot, publicar, y que lo pruebe el tester.
 
 ## Estado de los criterios de la v2
-- [ ] Un tester desbloquea un movimiento **eligiéndolo** él. *(Entrega 1: un chico de 14 años desbloqueó uno, pero entonces bastaba con llegar al nivel. Con la entrega 2 hay que volver a mirarlo: ahora elegir qué comprar sí es una decisión.)*
-- [ ] El tester **cambia su plan según el rival** sin que se lo digan. *(Sin comprobar.)*
+- [x] Un tester desbloquea un movimiento **eligiéndolo** él. *(Confirmado por Sergi con la entrega 2.)*
+- [x] El tester **cambia su plan según el rival** sin que se lo digan. *(Confirmado por Sergi.)*
+- [ ] El tester sabe decir qué movimiento domina más y por qué. *(Sin comprobar: la maestría se añadió al final. No bloquea el cierre; se mira en la v3.)*
 - [x] Un partido sigue durando 5 minutos o menos. *(Testers: «rápidos».)*
 - [x] Un jugador nuevo gana el 50–65 % (bot: base 56 %, pívot 62 %).
 - [x] Tener todo el árbol cuesta 2 temporadas o más (bot: temporada 3–4).

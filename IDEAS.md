@@ -12,9 +12,9 @@
 | Versión | Contenido | Se empieza cuando… |
 |---|---|---|
 | v1 ✅ | 3ª FEB, base y pívot | Cerrada el 26/11/2026 |
-| v2 | **Árbol de movimientos y maestría** (`docs/v2-arbol-movimientos.md`) | Programada entera; se cierra cuando un tester confirme 2 criterios |
-| v3 | **Por decidir** al cerrar la v2: + 2ª FEB, o gráficos y animaciones (ver abajo) | La v2 está cerrada y probada |
-| v4 | + 1ª FEB | La v3 está cerrada y probada |
+| v2 ✅ | Árbol de movimientos y maestría (`docs/v2-arbol-movimientos.md`) | Cerrada el 26/11/2026 |
+| v3 | **2ª FEB**: perfiles de las estrellas para el plan de partido, estilos y firmas revisados por Sergi, equilibrio de quien asciende | Ahora |
+| v4 | Por decidir: gráficos y animaciones (ver abajo) o + 1ª FEB | La v3 está cerrada y probada |
 | v5+ | ACB → Euroliga → NBA, y el resto de posiciones | … |
 
 ## Decisiones que se tomarán con lo que se vea jugando (fases 2–3)
