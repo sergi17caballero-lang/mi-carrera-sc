@@ -24,12 +24,15 @@ test('el árbol: 3 facetas × 6 niveles, y todos los movimientos de base y pívo
     const ids = [];
     for (const f of T) {
       assert.equal(f.moves.length, 6, `${pos} · ${f.name}`);
-      // Entrega 1: los niveles 1–2 son movimientos de verdad; los demás, aún por llegar.
-      for (const m of f.moves.slice(0, 2)) assert.equal(typeof m, 'string', `${f.name}: niveles 1–2 sin huecos`);
+      // Entregas 1–2: los niveles 1–4 son movimientos de verdad; la élite (5–6), aún por llegar.
+      for (const m of f.moves.slice(0, 4)) assert.equal(typeof m, 'string', `${f.name}: niveles 1–4 sin huecos`);
       for (const m of f.moves) if (typeof m === 'string') {
         const a = findAtk(m);
         assert.equal(a.pos, pos, m); assert.ok(a.req, `${m}: los del árbol tienen requisito`);
         assert.ok(a.good && a.bad && a.good !== a.bad, `${m}: ventaja y debilidad`);
+        // Nadie es más pequeño que un base ni más grande que un pívot: esos rasgos no se aplicarían nunca.
+        const never = pos === 'Base' ? 'small' : 'big';
+        assert.ok(a.good !== never && a.bad !== never, `${m}: rasgo que nunca se aplica`);
         ids.push(m);
       }
     }
@@ -91,4 +94,25 @@ test('migración: una carrera de la v3 conserva todo lo que tenía, aunque le fa
   assert.ok(unlocked(C, findAtk('euro')), 'el Eurostep sin Parar y cruzar pierna se queda');
   assert.ok(unlocked(C, findAtk('pnrl')));
   assert.equal(treeBlock(C, findAtk('nolook')), '', 'tiene el nivel 1 de Dirección: el 2 está abierto');
+});
+
+test('entrega 2: precios de los niveles 3–4 y total del árbol hasta ACB', async () => {
+  const { moveCost } = await import('../src/data/moves.js');
+  assert.equal(moveCost(findAtk('float')), 12, 'nivel 3');
+  assert.equal(moveCost(findAtk('hpc')), 15, 'nivel 4');
+  for (const pos of /** @type {const} */(['Base', 'Pívot'])) {
+    const total = ATK.filter(a => a.pos === pos && a.req).reduce((n, a) => n + moveCost(a), 0);
+    assert.equal(total, 3 * (6 + 9 + 12 + 15), pos);
+  }
+});
+
+test('entrega 2: los niveles 3 y 4 se abren en 1ª FEB y en ACB', () => {
+  const C = rich(100, 'Pívot', '1feb');
+  C.attr.fin = 80;
+  for (const id of ['spin', 'power']) assert.equal(buyMove(C, id), '', id);
+  assert.equal(buyMove(C, 'turn'), '', 'Gancho a la media vuelta: nivel 3 en 1ª FEB');
+  C.attr.fin = 86;
+  assert.match(buyMove(C, 'dream'), /Se abre en ACB/);
+  C.lg = 'acb';
+  assert.equal(buyMove(C, 'dream'), '');
 });

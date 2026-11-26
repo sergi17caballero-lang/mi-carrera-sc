@@ -16,6 +16,18 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
   - El bot de medición compra todo el árbol (lo más barato primero), no solo una rama.
   - Medido después: jugador nuevo en 3ª FEB, base 55,7–56,8 % y pívot 61,6–64 % (sin cambios: es azar, no tiene movimientos comprados). Quien llega a 2ª FEB: base 58 % (antes 59) y pívot 62 % (antes 65), con 2,5 movimientos comprados (antes 0,3–0,9). 1,1–1,4 temporadas por ascenso, NBA mediana T7. Todo dentro de los objetivos.
 
+- **Tester de la entrega 1 (27/11/2026):** todo bien; entiende el árbol perfectamente («juegazo»).
+- **Entrega 2 (27/11/2026):**
+  - 12 movimientos nuevos en los niveles 3–4 (1ª FEB y ACB), 6 por posición, aprobados por Sergi. Precio: ★12 y ★15.
+  - Pick and roll con lectura pasa a «− contra grandes» y Pase sin mirar a «− contra mucho Físico»: antes, su debilidad no se aplicaba nunca.
+  - **La ventaja y la debilidad se miden respecto a la media de las estrellas de tu liga**, no respecto a 50 (peso 0,5 → 1; máximo 10 %). Medido antes: en 1ª FEB, cada movimiento daba lo mismo contra las 5 estrellas.
+  - Perfiles propios (Físico y Defensa) para las estrellas de 1ª FEB y ACB, con la misma media que antes. Pendiente de que Sergi los revise.
+  - El plan de partido enseña la media de la liga junto al Físico y la Defensa de la estrella.
+  - Rivales: 1ª FEB de +1 a +2 y ACB de +1 a +3 (con los movimientos nuevos se ganaba demasiado).
+  - Variación de la ventaja y la debilidad de un rival a otro (puntos, por movimiento): 2ª FEB 8–19 (igual que antes); 1ª FEB de 0 a 8–18; ACB de 0–6 a 4–15.
+  - Medido antes → después (entry, semilla fija). Al llegar a: 3ª FEB, base 55 → 58 % y pívot 63 → 64 %; 2ª FEB, 58 → 59 % y 62 → 62 %; 1ª FEB, 60 → 61 % y 61 → 62 %; ACB, 65 → 61 % y 65 → 64 %. Jugador nuevo: base 56,8 % y pívot 61,3 %. 1,1–1,3 temporadas por ascenso, NBA mediana T7. Al llegar a la NBA, el bot tiene unos 11 de los 12 movimientos y casi ninguna ★ sin gastar.
+  - Fuera del objetivo, para la entrega 3: quien llega a Euroliga gana el 73–77 % y quien llega a la NBA, el 78 % (no se midió antes; ya se ganaba el título el primer año el 83–86 % de las veces).
+
 ## [3.0] · 26/11/2026 · v3 cerrada: 2ª FEB
 - Las 5 estrellas de la 2ª FEB tienen Físico propio y perfiles distintos para el plan de partido (aprobados por Sergi): Orrit (mucha Defensa), Kai Johnson (mucho de todo), Medor y Amabilino (mucho Físico), Zion Williams (poco de todo).
 - Estilos y ataques firma revisados por Sergi, sin cambios.

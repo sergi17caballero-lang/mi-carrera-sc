@@ -97,6 +97,16 @@ export function teamEff(C, id) {
   t.star.fis = t.star.fis === undefined ? t.fis : clamp(t.star.fis + m, 20, 95);
   return t;
 }
+/** Media del Físico o la Defensa de las estrellas de tu liga (con fichajes y ajuste de liga, como teamEff).
+ * Desde la v4 (entrega 2), «mucho Físico» y «mucha Defensa» se miden respecto a esta media, no respecto a 50.
+ * @param {Career} C @param {'fis'|'def'} k */
+export function starMean(C, k) {
+  const ts = LEAGUES[C.lg].teams;
+  return ts.reduce((n, t) => {
+    const m = ((C.mods && C.mods[t.id]) || 0) + (DIFF.leagueAdj[C.lg] || 0);
+    return n + clamp((k === 'fis' ? (t.star.fis ?? t.fis) : t.star.def) + m, 20, 95);
+  }, 0) / ts.length;
+}
 /** Favorito de la liga actual. @param {Career} C */
 export function favId(C) {
   const ts = LEAGUES[C.lg].teams.map(t => teamEff(C, t.id));

@@ -1,6 +1,6 @@
 # v4: árbol por facetas y especialización
 
-> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 programada (con «Tiro tras bloqueo» y «Palmeo», aprobados): pendiente de publicar y de que la pruebe un tester. Siguiente: entrega 2.
+> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 publicada y probada por un tester (todo bien, el árbol se entiende). Entrega 2 hecha (27/11/2026). Siguiente: entrega 3.
 > Ideas de Sergi (26/11/2026):
 > - una pestaña con todo el árbol a la vista;
 > - una progresión que se note mucho de la 2ª FEB a la NBA;
@@ -61,6 +61,60 @@ Ejemplo del final de una carrera de pívot con especialización en Poste: tiene 
 
 Si al medir el pívot pasa del 65 % al llegar a 2ª FEB, se baja el acierto del Palmeo, no se tocan los rivales.
 
+### Entrega 2: aprobada por Sergi y programada (27/11/2026)
+Aprobados tal cual: los 12 movimientos, el arreglo de las debilidades y la regla de «comparar con la liga». Precio: se mantienen ★12 y ★15, para que haya que elegir qué faceta mejorar en cada liga (se comprueba midiendo). Los números exactos se afinan con el bot, sin cambiar la ventaja ni la debilidad de ninguno.
+
+**Problema medido (27/11/2026):** a partir de la 1ª FEB, la ventaja y la debilidad ya no cambian de un rival a otro.
+- En 2ª FEB, un mismo movimiento varía entre 8 y 19 puntos según la estrella. En 1ª FEB, 0 (todos dan lo mismo contra las 5). En ACB, como mucho 6.
+- **Causa:** todas las estrellas tienen Físico y Defensa de 70 o más, y el efecto ya está al máximo desde 70. Además, las 5 de 1ª FEB son escoltas.
+- **Decisión de Sergi:** «mucho Físico» y «mucha Defensa» se miden **respecto a la media de las estrellas de su liga**, no respecto a 50. Se mantienen el peso (0,5 por punto) y el máximo (10 %).
+- Hay que volver a medir 3ª y 2ª FEB, porque sus números cambiarán algo.
+- **Al programar se vio que no bastaba**: las 5 estrellas de 1ª FEB tenían casi el mismo Físico y la misma Defensa. Por eso también:
+  - las estrellas de 1ª FEB y ACB tienen perfiles propios, con la misma media que antes (pendientes de que Sergi los revise):
+    - 1ª FEB: Teague F66 D78 · Littleson F70 D64 · Townes F80 D72 · Silverio F84 D66 · Jenkins F70 D80;
+    - ACB: Luwawu-Cabarrot F86 D84 · Shorts F74 D72 · Guy F72 D70 · Martin F90 D80 · Jaworski F82 D80;
+  - el peso sube de 0,5 a 1 por punto, porque ahora se compara entre estrellas parecidas.
+- **Resultado:** en 1ª FEB, un movimiento cambia 8–18 puntos de un rival a otro (antes, 0). En ACB, 4–15 (el base, solo 4–8: a revisar en la entrega 3).
+
+**Con qué llega el bot** (12 carreras, semilla 7):
+
+| Al llegar a | Base | Pívot |
+|---|---|---|
+| 1ª FEB | Tiro 78 · Pase 78 · Fin 70 · Fís 60 · Def 78 · 5,3 de 6 movimientos · ★11 sin gastar | Tiro 61 · Pase 72 · Fin 78 · Fís 78 · Def 77 · 5,0 de 6 · ★8 |
+| ACB | 84 · 84 · 76 · 66 · 84 · 5,8 de 6 · ★22 | 67 · 80 · 84 · 84 · 84 · 5,8 de 6 · ★16 |
+| Euroliga | 90 · 90 · 88 · 82 · 90 · 6 de 6 · ★53 | 82 · 90 · 90 · 90 · 90 · 6 de 6 · ★46 |
+
+**Arreglo de debilidades que nunca se aplicaban:**
+- **Pick and roll con lectura:** de «− contra pequeños» a «− contra grandes» (el grande cierra el carril de la continuación).
+- **Pase sin mirar:** de «− contra pequeños» a «− contra mucho Físico» (los físicos rápidos cortan la línea de pase).
+
+**12 movimientos nuevos** (requisito: en el nivel 3, un poco por encima de lo que se trae de la 2ª FEB; en el nivel 4, un poco por encima del techo de la 1ª FEB, 84):
+
+| Posición · faceta | Nivel | Movimiento | + / − | Números | Requisito · ★ |
+|---|---|---|---|---|---|
+| Base · Bote | 3 · 1ª FEB | Bombita (floater) | + grandes / − mucha Defensa | 2 pts · 58 % · 6 usos · zona +2 | Fin 76 · ★12 |
+| Base · Bote | 4 · ACB | Penetración y doble paso | + mucha Defensa / − grandes | 2 pts · 58 % · 6 usos · faltas 20 % · zona −6 | Fin 80 · ★15 |
+| Base · Tiro | 3 · 1ª FEB | Crossover y triple | + mucho Físico / − mucha Defensa | 3 pts · 37 % · 4 usos · zona +4 | Tiro 80 · ★12 |
+| Base · Tiro | 4 · ACB | Tiro tras finta | + mucha Defensa / − grandes | 2 pts · 52 % · 6 usos · faltas 10 % | Tiro 86 · ★15 |
+| Base · Dirección | 3 · 1ª FEB | Pase picado en el bote | + grandes / − mucho Físico | 2 pts · 64 % · 4 usos · pérdidas 10 % · asistencia | Pase 80 · ★12 |
+| Base · Dirección | 4 · ACB | Pick and roll de élite | + mucho Físico / − grandes | 2 pts · 64 % · 6 usos · con lectura | Pase 86 · ★15 |
+| Pívot · Poste | 3 · 1ª FEB | Gancho a la media vuelta | + pequeños / − mucha Defensa | 2 pts · 54 % · 6 usos | Fin 80 · ★12 |
+| Pívot · Poste | 4 · ACB | Finta en el poste (dream shake) | + mucha Defensa / − pequeños | 2 pts · 58 % · 4 usos · faltas 16 % | Fin 86 · ★15 |
+| Pívot · Aro | 3 · 1ª FEB | Mate con contacto | + mucha Defensa / − mucho Físico | 2 pts · 60 % · 4 usos · faltas 30 % | Fís 80 · ★12 |
+| Pívot · Aro | 4 · ACB | Alley-oop | + mucho Físico / − pequeños | 2 pts · 68 % · 4 usos · pérdidas 10 % | Fís 86 · ★15 |
+| Pívot · Tiro y pase | 3 · 1ª FEB | Pick and pop de 3 | + pequeños / − mucha Defensa | 3 pts · 34 % · 4 usos · zona +6 | Tiro 66 · ★12 |
+| Pívot · Tiro y pase | 4 · ACB | Poste alto creador | + mucho Físico / − pequeños | 2 pts · 64 % · 4 usos · asistencia | Pase 82 · ★15 |
+
+- **«Te lo esperan»:**
+  - la Penetración y doble paso cuenta como penetración;
+  - el Pick and roll de élite, como pick and roll;
+  - el Gancho a la media vuelta, como gancho;
+  - la Finta en el poste, como juego de poste;
+  - el Mate con contacto, como continuación (igual que el Mate);
+  - los demás, cada uno es su propia familia.
+- **Pick and pop de 3 pide solo Tiro 66** porque el pívot llega con poco tiro: es lo que le da «un tiro decente».
+- **Las ★:** el bot gana unas ★22 por liga, y los niveles 3–4 cuestan ★81 por posición, así que se compran 1–2 movimientos por liga. Decisión de Sergi: se mantiene, para que haya que elegir.
+
 ## Pestaña «Árbol» (nueva, entre Jugador y Liga)
 - Arriba, el progreso: «Especialización: Poste · 9/14 movimientos · media 78».
 - **3 columnas (facetas) × 6 filas (ligas)**, de abajo (3ª FEB) arriba (NBA), con líneas entre niveles. Las filas de élite van marcadas con ★ y una línea separadora.
@@ -83,9 +137,9 @@ Las carreras actuales conservan los movimientos que tienen. Como algunos requisi
 - Que la élite se note: con el mismo jugador, gana claramente más con sus 2 movimientos de élite que sin ellos.
 
 ## Criterios para cerrar la v4
-- [ ] Un tester entiende sin ayuda las facetas y que la élite solo se puede tener en una.
+- [ ] Un tester entiende sin ayuda las facetas (✅ entrega 1, 27/11/2026) y que la élite solo se puede tener en una.
 - [ ] En cada liga hay algo nuevo que desbloquear.
-- [ ] Quien llega a cada liga gana el 50–65 % (bot).
+- [ ] Quien llega a cada liga gana el 50–65 % (bot). Hoy: hasta ACB, sí; Euroliga 73–77 % y NBA 78 %, todavía no (entrega 3).
 - [ ] El tester nota que su jugador de la NBA es mucho mejor que el de la 2ª FEB, y que es especialista en algo.
 
 ## Entregas

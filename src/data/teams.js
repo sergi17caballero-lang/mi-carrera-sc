@@ -38,28 +38,28 @@ export const TEAMS2FEB=[
 /** @type {Team[]} */
 export const TEAMS1FEB=[
  {id:'ali',col:['#003da5','#fff'],sn:'31',name:'HLA Alicante',short:'Alicante',style:'Líder de 1ª FEB (8–1): mucho acierto exterior.',tiro:78,pase:74,fin:74,fis:74,def:74,ritmo:4,plan:{ind:.5,zona:.2,pres:.3},
-  star:{name:'Macio Teague',pos:'Escolta',def:72,firma:'Triple tras bote',pts:3,p:44,near:false,usos:2,ppg:17.3},tip:'Macio Teague: escolta, máximo anotador del equipo (17,3 ppp).'},
+  star:{name:'Macio Teague',pos:'Escolta',fis:66,def:78,firma:'Triple tras bote',pts:3,p:44,near:false,usos:2,ppg:17.3},tip:'Macio Teague: escolta, máximo anotador del equipo (17,3 ppp).'},
  {id:'pal',col:['#6b2d8f','#fff'],sn:'11',name:'Iberolea Palencia',short:'Palencia',style:'8–1: defensa sólida y juego exterior.',tiro:75,pase:72,fin:72,fis:74,def:78,ritmo:4,plan:{ind:.4,zona:.4,pres:.2},
-  star:{name:'Spencer Littleson',pos:'Escolta',def:72,firma:'Catch and shoot',pts:3,p:45,near:false,usos:2,ppg:15.7},tip:'Spencer Littleson: escolta tirador (15,7 ppp).'},
+  star:{name:'Spencer Littleson',pos:'Escolta',fis:70,def:64,firma:'Catch and shoot',pts:3,p:45,near:false,usos:2,ppg:15.7},tip:'Spencer Littleson: escolta tirador (15,7 ppp).'},
  {id:'gca',col:['#ffd100','#1d4f91'],sn:'3',name:'Cajasiete Gran Canaria',short:'Gran Canaria',style:'7–2: el ataque con más diferencia de puntos de la liga.',tiro:74,pase:76,fin:76,fis:74,def:74,ritmo:5,plan:{ind:.4,zona:.1,pres:.5},
-  star:{name:'Marques Townes',pos:'Escolta',def:70,firma:'Penetración y media',pts:2,p:55,near:false,usos:2,ppg:12.4},tip:'Marques Townes: escolta, máximo anotador de un equipo muy coral.'},
+  star:{name:'Marques Townes',pos:'Escolta',fis:80,def:72,firma:'Penetración y media',pts:2,p:55,near:false,usos:2,ppg:12.4},tip:'Marques Townes: escolta, máximo anotador de un equipo muy coral.'},
  {id:'est',col:['#00a0e1','#fff'],sn:'51',name:'Movistar Estudiantes',short:'Estudiantes',style:'7–2: equipo físico y agresivo.',tiro:72,pase:72,fin:76,fis:78,def:74,ritmo:4,plan:{ind:.4,zona:.1,pres:.5},
-  star:{name:'Omar Silverio',pos:'Escolta',def:70,firma:'Ataque al aro',pts:2,p:58,near:true,usos:2,ppg:14.9},tip:'Omar Silverio: escolta anotador (14,9 ppp).'},
+  star:{name:'Omar Silverio',pos:'Escolta',fis:84,def:66,firma:'Ataque al aro',pts:2,p:58,near:true,usos:2,ppg:14.9},tip:'Omar Silverio: escolta anotador (14,9 ppp).'},
  {id:'can',col:['#00573f','#fff'],sn:'',name:'Grupo Alega Cantabria',short:'Cantabria',style:'7–2: equilibrado, gana partidos ajustados.',tiro:74,pase:74,fin:74,fis:74,def:74,ritmo:4,plan:{ind:.5,zona:.2,pres:.3},
-  star:{name:'Kyler Jenkins',pos:'Escolta',def:70,firma:'Tiro tras bote',pts:2,p:54,near:false,usos:2,ppg:15.3},tip:'Kyler Jenkins: escolta, máximo anotador del equipo (15,3 ppp).'}
+  star:{name:'Kyler Jenkins',pos:'Escolta',fis:70,def:80,firma:'Tiro tras bote',pts:2,p:54,near:false,usos:2,ppg:15.3},tip:'Kyler Jenkins: escolta, máximo anotador del equipo (15,3 ppp).'}
 ];
 /** @type {Team[]} */
 export const TEAMSACB=[
  {id:'rma',col:['#fff','#6b2d8f'],sn:'',name:'Real Madrid',short:'Real Madrid',style:'Líder invicto de la ACB (9–0).',tiro:84,pase:82,fin:84,fis:84,def:84,ritmo:4,plan:{ind:.5,zona:.2,pres:.3},
-  star:{name:'Timothé Luwawu-Cabarrot',pos:'Alero',def:80,firma:'Triple',pts:3,p:45,near:false,usos:2,ppg:13.7},tip:'Luwawu-Cabarrot: alero tirador, máximo anotador del Madrid en la ACB.'},
+  star:{name:'Timothé Luwawu-Cabarrot',pos:'Alero',fis:86,def:84,firma:'Triple',pts:3,p:45,near:false,usos:2,ppg:13.7},tip:'Luwawu-Cabarrot: alero tirador, máximo anotador del Madrid en la ACB.'},
  {id:'vbc',col:['#ef7d00','#111'],sn:'',name:'Valencia Basket',short:'Valencia',style:'7–2: el ataque más anotador (unos 104 puntos por partido).',tiro:84,pase:84,fin:82,fis:80,def:78,ritmo:5,plan:{ind:.4,zona:.1,pres:.5},
-  star:{name:'TJ Shorts',pos:'Base',def:76,firma:'Penetración y asistencia',pts:2,p:58,near:true,usos:2,ppg:15.7},tip:'TJ Shorts: base, anota y reparte (≈15,7 puntos y 5,7 asistencias).'},
+  star:{name:'TJ Shorts',pos:'Base',fis:74,def:72,firma:'Penetración y asistencia',pts:2,p:58,near:true,usos:2,ppg:15.7},tip:'TJ Shorts: base, anota y reparte (≈15,7 puntos y 5,7 asistencias).'},
  {id:'llt',col:['#ffd100','#1d4f91'],sn:'',name:'La Laguna Tenerife',short:'Tenerife',style:'7–2: la mejor defensa de la zona alta.',tiro:82,pase:82,fin:78,fis:78,def:84,ritmo:3,plan:{ind:.4,zona:.4,pres:.2},
-  star:{name:'Kyle Guy',pos:'Escolta',def:76,firma:'Triple tras bloqueo',pts:3,p:46,near:false,usos:2,ppg:16.0},tip:'Kyle Guy: escolta tirador (≈16 puntos).'},
+  star:{name:'Kyle Guy',pos:'Escolta',fis:72,def:70,firma:'Triple tras bloqueo',pts:3,p:46,near:false,usos:2,ppg:16.0},tip:'Kyle Guy: escolta tirador (≈16 puntos).'},
  {id:'bar',col:['#a50044','#ffd100'],sn:'',name:'Barça',short:'Barça',style:'6–3: muy fuerte en casa (5–0).',tiro:80,pase:82,fin:80,fis:84,def:80,ritmo:4,plan:{ind:.5,zona:.2,pres:.3},
-  star:{name:'Tyrese Martin',pos:'Alero',def:80,firma:'Ataque al aro en transición',pts:2,p:58,near:true,usos:2,ppg:10.9},tip:'Tyrese Martin: alero, máximo anotador y reboteador del Barça.'},
+  star:{name:'Tyrese Martin',pos:'Alero',fis:90,def:80,firma:'Ataque al aro en transición',pts:2,p:58,near:true,usos:2,ppg:10.9},tip:'Tyrese Martin: alero, máximo anotador y reboteador del Barça.'},
  {id:'caz',col:['#c8102e','#fff'],sn:'',name:'Casademont Zaragoza',short:'Zaragoza',style:'6–3: sólido en defensa.',tiro:80,pase:78,fin:78,fis:80,def:82,ritmo:4,plan:{ind:.4,zona:.4,pres:.2},
-  star:{name:'Justin Jaworski',pos:'Escolta',def:74,firma:'Triple',pts:3,p:45,near:false,usos:2,ppg:13.7},tip:'Justin Jaworski: escolta tirador (≈13,7 puntos).'}
+  star:{name:'Justin Jaworski',pos:'Escolta',fis:82,def:80,firma:'Triple',pts:3,p:45,near:false,usos:2,ppg:13.7},tip:'Justin Jaworski: escolta tirador (≈13,7 puntos).'}
 ];
 /** @type {Team[]} */
 export const TEAMSEURO=[

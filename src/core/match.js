@@ -5,7 +5,7 @@
 import { ATK } from '../data/attacks.js';
 import { PLANS } from '../data/positions.js';
 import { DIFF } from '../data/difficulty.js';
-import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats, masteryB, masteryOf } from './career.js';
+import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats, masteryB, masteryOf, starMean } from './career.js';
 import { recordMine } from './season.js';
 import { shop, consumeBoosts, usesFor } from './shop.js';
 import { R, rnd, clamp } from './rng.js';
@@ -74,7 +74,7 @@ export function traitAmount(C, star, t) {
   if (t === 'big') return DIFF.sizeW * Math.max(0, dz);
   if (t === 'small') return DIFF.sizeW * Math.max(0, -dz);
   const v = t === 'fis' ? (star.fis ?? 50) : star.def;
-  return Math.min(DIFF.traitCap, DIFF.traitW * Math.max(0, v - 50));
+  return Math.min(DIFF.traitCap, DIFF.traitW * Math.max(0, v - starMean(C, t)));
 }
 
 /** Ventaja y debilidad de un movimiento contra esta estrella: [{t, v}] con v > 0 bueno y v < 0 malo.

@@ -14,8 +14,8 @@
 | v1 ✅ | 3ª FEB, base y pívot | Cerrada el 26/11/2026 |
 | v2 ✅ | Árbol de movimientos y maestría (`docs/v2-arbol-movimientos.md`) | Cerrada el 26/11/2026 |
 | v3 ✅ | 2ª FEB: perfiles de las estrellas, estilos y firmas revisados | Cerrada el 26/11/2026 (falta que un tester juegue una temporada entera) |
-| v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | Ahora: entrega 1 hecha (27/11/2026), falta que la pruebe un tester; después, entrega 2 |
-| v5 | Por decidir: gráficos y animaciones (ver abajo) o perfiles de 1ª FEB → NBA | La v4 está cerrada y probada |
+| v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | Ahora: entregas 1 (probada por un tester) y 2 hechas (27/11/2026); falta la entrega 3 |
+| v5 | Por decidir: **menú principal** (idea de Sergi, 27/11/2026: una pantalla de inicio desde la que entrar al modo carrera o a «Mi jugador» con sus estadísticas; se planifica antes de programarla), gráficos y animaciones (ver abajo) o perfiles de Euroliga y NBA | La v4 está cerrada y probada |
 | v6+ | El resto de posiciones (escolta, alero, ala-pívot) con su árbol | … |
 
 ## Decisiones que se tomarán con lo que se vea jugando (fases 2–3)
@@ -54,7 +54,7 @@ Ningún tester se ha quejado de los gráficos. Pasan a ser importantes si se pub
 |---|---|
 | Quinteto ideal como premio | Diseño (sin implementar) |
 | Revisar estilos y ataques firma de la 2ª FEB | Pendiente de Sergi |
-| Debilidades que nunca se aplican: «contra pequeños» en el base (nadie es más pequeño) y «contra grandes» en el pívot. Afecta a Pick and roll con lectura y Pase sin mirar, que en la práctica no tienen debilidad. Cambiarlas por Físico o Defensa y medir | Encontrado al diseñar la entrega 1 de la v4 (27/11/2026) |
+| Rasgos que nunca se aplican en los movimientos iniciales del base: la ventaja de Penetración («contra pequeños») y la debilidad de Triple tras bote («contra pequeños»). Los del árbol (Pick and roll con lectura y Pase sin mirar) se arreglan en la entrega 2 de la v4 | Encontrado al diseñar la entrega 1 de la v4 (27/11/2026) |
 | Compañeros de equipo con atributos y fichajes en el SESE | Diseño §13 |
 | Faltas personales del jugador | Diseño §13 |
 | Sonido (ver «Gráficos y animaciones») | Diseño §13 |

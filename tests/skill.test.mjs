@@ -42,9 +42,12 @@ test('cada movimiento de base y pívot tiene una ventaja y una debilidad distint
   }
 });
 
-test('parar y cruzar pierna: bien contra mucha Defensa, mal contra mucho Físico; el reverso al revés', () => {
+test('parar y cruzar pierna: bien contra mucha Defensa, mal contra mucho Físico; el reverso al revés', async () => {
+  const { starMean } = await import('../src/core/career.js');
   const C = newCareer('X', 7, 'Base'); newSeason(C);
-  const fisico = /** @type {any} */({ pos: 'Base', fis: 70, def: 50 }), defensor = /** @type {any} */({ pos: 'Base', fis: 50, def: 70 });
+  // «Mucho» es respecto a la media de las estrellas de tu liga (v4, entrega 2).
+  const f0 = starMean(C, 'fis'), d0 = starMean(C, 'def');
+  const fisico = /** @type {any} */({ pos: 'Base', fis: f0 + 20, def: d0 }), defensor = /** @type {any} */({ pos: 'Base', fis: f0, def: d0 + 20 });
   const cross = findAtk('cross'), spin = findAtk('spin');
   const sum = (star, a) => traitParts(C, star, a).reduce((n, x) => n + x.v, 0);
   assert.equal(sum(fisico, cross), -DIFF.traitCap);
@@ -76,4 +79,21 @@ test('«te lo esperan» va por familias: usar el poste penaliza también el reve
   assert.equal(readPen(S, findAtk('hook')), 0, 'el gancho no');
   assert.equal(familyName(findAtk('spin')), 'juego de poste');
   assert.equal(familyName(findAtk('dunk')), 'continuación');
+});
+
+test('v4 · entrega 2: en 1ª FEB y ACB la ventaja y la debilidad cambian según el rival', async () => {
+  const { teamEff } = await import('../src/core/career.js');
+  const { LEAGUES } = await import('../src/data/teams.js');
+  const { ATK } = await import('../src/data/attacks.js');
+  for (const lg of ['2feb', '1feb', 'acb']) for (const pos of /** @type {const} */(['Base', 'Pívot'])) {
+    const C = newCareer('X', 7, pos); C.lg = lg;
+    const stars = LEAGUES[lg].teams.map(t => teamEff(C, t.id).star);
+    for (const t of LEAGUES[lg].teams) assert.equal(typeof t.star.fis, 'number', `${t.star.name}: Físico propio`);
+    const ranges = ATK.filter(a => a.pos === pos).map(a => {
+      const v = stars.map(s => traitParts(C, s, a).reduce((n, x) => n + x.v, 0));
+      return Math.max(...v) - Math.min(...v);
+    });
+    const avg = ranges.reduce((n, x) => n + x, 0) / ranges.length;
+    assert.ok(avg >= 5, `${lg} · ${pos}: de media, un movimiento cambia ${avg.toFixed(1)} puntos de un rival a otro`);
+  }
 });

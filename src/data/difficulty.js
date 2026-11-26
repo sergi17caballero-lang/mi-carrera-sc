@@ -13,7 +13,7 @@ export const DIFF = {
   seseBonus: 5,
   /** Ajuste de los rivales por liga (se suma a todos sus atributos; negativo = más fáciles). */
   /** @type {Record<string, number>} */
-  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 2, nba: 2 },
+  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 2, acb: 3, euro: 2, nba: 2 },
   /** Peso de tu atributo en el acierto: (atributo − 50) × attrW. Antes 0,4; con 0,8 se nota ser especialista. */
   attrW: 0.8,
   /** % por cada punto de diferencia de tamaño con la estrella rival (× factor dentro/fuera del ataque). Antes 2. */
@@ -22,7 +22,8 @@ export const DIFF = {
    *  Con 1, el azar del equipo pesaba más del doble que tu duelo. Con 0,5: ganas tu duelo de 6+ → ganas el 85–100 %. */
   bgLuck: 0.5,
   /** Ventaja o debilidad de un movimiento contra el Físico o la Defensa de la estrella rival:
-   *  traitW × (rasgo − 50), solo si el rasgo pasa de 50, y como mucho traitCap. */
-  traitW: 0.5,
+   *  traitW × (rasgo − media de las estrellas de la liga), solo si pasa de la media, y como mucho traitCap.
+   *  v4 (entrega 2): antes se medía respecto a 50 con 0,5, y desde la 1ª FEB todas las estrellas daban el máximo. */
+  traitW: 1,
   traitCap: 10,
 };
