@@ -1,6 +1,10 @@
 # Mi carrera SC
 
 RPG de baloncesto por turnos al estilo Pokémon: eres un jugador del SESE y subes de 3ª FEB a la NBA.
+
+> **Objetivo de la v1:** un amigo del SESE abre un enlace en el móvil, crea un base o un pívot y juega una temporada entera de 3ª FEB sin que nadie le explique nada. Al acabar quiere jugar otra.
+>
+> Solo se programa lo que sirve a este objetivo. Las ideas nuevas van a [`IDEAS.md`](IDEAS.md). El plan está en [`docs/plan-v1.md`](docs/plan-v1.md).
 Juego web: funciona en el móvil y en el ordenador (en pantalla ancha, pista a la izquierda y ataques a la derecha; teclas **1–9** para atacar, **T** tiempo muerto, **Esc** cancelar).
 
 ## Requisitos

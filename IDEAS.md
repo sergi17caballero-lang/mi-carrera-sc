@@ -1,0 +1,52 @@
+# Ideas aparcadas
+
+> **Regla estricta:** nada de esta lista se programa hasta cerrar la v1.
+> v1 = un amigo del SESE abre un enlace en el móvil, crea un base o un pívot y juega una temporada entera de 3ª FEB sin que nadie le explique nada. Al acabar quiere jugar otra.
+>
+> Una idea nueva solo se apunta aquí: una línea, de dónde viene y qué problema resuelve.
+>
+> **Diseñar está permitido.** Puedes desarrollar aquí una idea todo lo que quieras, con reglas, números y ejemplos. Lo que no se hace es programarla hasta que le toque su versión.
+
+## Hoja de ruta por versiones
+
+| Versión | Contenido | Se empieza cuando… |
+|---|---|---|
+| v1 | 3ª FEB, base y pívot | Ahora |
+| v2 | + 2ª FEB (y revisar sus estilos y ataques firma) | La v1 está cerrada y probada |
+| v3 | + 1ª FEB | La v2 está cerrada y probada |
+| v4+ | ACB → Euroliga → NBA, y el resto de posiciones | … |
+
+## Decisiones que se tomarán con lo que se vea jugando (fases 2–3)
+
+| Pregunta | Cómo se decide |
+|---|---|
+| ¿La 3ª FEB es demasiado fácil? (ahora se ganan unos 2 de cada 3 partidos) | Mi temporada y las de los testers; objetivo 50–65 % |
+| ¿Sobran los ataques que no usa el bot? | Notas de las partidas: «ataques que no he usado» |
+| ¿Liga o mapa «ganar a cada equipo»? | Pregunta a los testers: «¿mirabas la clasificación?» |
+| ¿Playoff a partido único o al mejor de 3? | Si los testers lo viven como injusto |
+| **¿Los usos sirven de algo?** Un base empieza con 26 usos, pero un partido solo tiene unos 12 ataques tuyos (medido con un bot en el navegador). No se pueden agotar, así que lo que de verdad limita es «te lo esperan». | Notas de las partidas: «¿me he quedado sin usos alguna vez?» |
+| Si cierras el navegador a mitad de partido, el partido se pierde y se puede repetir. Una derrota se borra cerrando la pestaña. | Fase 1: decidir si se guarda el partido en curso (entra en la v1 por el requisito de los ratos cortos) |
+
+## Ocultas en la v1 (ya programadas; se vuelven a activar en `src/data/features.js`)
+
+- Escolta, alero y ala-pívot
+- Tienda de estrellas
+- Elección de rama
+- 2ª FEB → NBA (el código está, pero no se ajusta ni se prueba en la v1)
+
+## Ampliaciones aparcadas
+
+| Idea | Origen |
+|---|---|
+| Quinteto ideal como premio | Diseño (sin implementar) |
+| Revisar estilos y ataques firma de la 2ª FEB | Pendiente de Sergi |
+| Compañeros de equipo con atributos y fichajes en el SESE | Diseño §13 |
+| Faltas personales del jugador | Diseño §13 |
+| Sonido | Diseño §13 |
+| Aspecto del jugador personalizable | Diseño §13 |
+| Niveles de dificultad seleccionables | Diseño §13 |
+| Minijuego de tiros libres | Diseño §13 |
+| Estadísticas de eficiencia por ataque | Diseño §13 |
+| Catalán | Diseño §13 |
+| Edad, pico de rendimiento y retiro | Diseño §13 |
+| Inventar nombres de equipos y jugadores (solo si se publica fuera del círculo de amigos) | Diseño §5 |
