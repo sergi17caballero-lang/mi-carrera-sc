@@ -33,6 +33,7 @@ document.addEventListener('click', e => {
   if (d.perm) return SC.buyPerm(d.perm);
   if (d.boost) return SC.toggleBoost(d.boost);
   if (d.node) return SC.selectNode(d.node);
+  if (d.tnode) return SC.selectTreeNode(d.tnode);
   if (d.plan) return MV.choosePlan(/** @type {Plan} */(d.plan));
   if (d.plan2) return MV.changePlan(/** @type {Plan} */(d.plan2));
   if (d.atk) return MV.onAttack(d.atk);

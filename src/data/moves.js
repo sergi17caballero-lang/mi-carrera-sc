@@ -1,9 +1,11 @@
 // @ts-check
+import { treeSlot, LEVEL_PRICES } from './tree.js';
 // Árbol de movimientos (v2): precio en estrellas de los movimientos con requisito.
+// v4: base y pívot pagan según el nivel del árbol (src/data/tree.js); las demás posiciones, por tramos de requisito.
 // Llegar al requisito los deja «disponibles»; para tenerlos hay que comprarlos.
-// Con unas 16 ★ por temporada, tenerlo todo cuesta unas 2,5 temporadas (base ★42, pívot ★39).
+// Niveles 1–2 del árbol (v4, entrega 1): base y pívot, ★45 cada uno.
 
-/** Tramos de precio según el requisito del movimiento: [requisito máximo, precio]. */
+/** Tramos de precio (posiciones sin árbol) según el requisito del movimiento: [requisito máximo, precio]. */
 export const MOVE_PRICES = /** @type {[number, number][]} */ ([[60, 6], [66, 9], [Infinity, 12]]);
 
 /** Maestría (entrega 3): usos acumulados en partidos jugados → +% de acierto con ese movimiento.
@@ -20,6 +22,8 @@ export const masteryLevel = uses => MASTERY.uses.filter(u => uses >= u).length;
  * @param {import('../types').Attack} a */
 export function moveCost(a) {
   if (!a.req) return 0;
+  const slot = treeSlot(a.pos, a.id);
+  if (slot) return LEVEL_PRICES[slot.level - 1];
   const lvl = a.req[1];
   return /** @type {[number, number]} */ (MOVE_PRICES.find(([max]) => lvl <= max))[1];
 }

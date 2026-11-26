@@ -33,10 +33,11 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/v4-arbol-ligas.md` | **v4 (actual):** árbol por facetas y especialización |
 | `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
 
-## Estado (26/11/2026)
+## Estado (27/11/2026)
 - **v1 ✅** 3ª FEB con base y pívot · **v2 ✅** árbol de movimientos y maestría · **v3 ✅** 2ª FEB con perfiles de las estrellas.
 - **v4 en marcha: árbol por facetas** (`docs/v4-arbol-ligas.md`). Diseño **aprobado por Sergi**: 3 facetas por posición × 6 niveles (uno por liga); hasta ACB se avanza en todas; la élite (Euroliga y NBA) solo en una, tu especialización; como mucho 14 de 18 movimientos.
-- **Siguiente paso: entrega 1 de la v4**: facetas, niveles por liga y pestaña «Árbol» con los 10 movimientos que ya existen recolocados (niveles 1–2). Las 3 entregas están en el documento.
+- **Entrega 1 de la v4 hecha (27/11/2026)**: facetas (`src/data/tree.js`), niveles por liga, pestaña «Árbol» y los niveles 1–2 completos (10 movimientos recolocados + «Tiro tras bloqueo» y «Palmeo»). Falta publicarla y que la pruebe un tester.
+- **Siguiente paso: entrega 2** (movimientos nuevos de los niveles 3–4 y equilibrio hasta ACB). Las 3 entregas están en el documento.
 - Pendientes con testers: una temporada entera de 2ª FEB (v3), y saber si el tester entiende qué movimiento domina más (maestría).
 
 ## Comandos

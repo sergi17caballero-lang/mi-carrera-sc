@@ -1,6 +1,6 @@
 # v4: árbol por facetas y especialización
 
-> Estado: **diseño pendiente de que Sergi revise la tabla de movimientos.** No se programa nada hasta entonces.
+> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 programada (con «Tiro tras bloqueo» y «Palmeo», aprobados): pendiente de publicar y de que la pruebe un tester. Siguiente: entrega 2.
 > Ideas de Sergi (26/11/2026):
 > - una pestaña con todo el árbol a la vista;
 > - una progresión que se note mucho de la 2ª FEB a la NBA;
@@ -50,6 +50,17 @@
 
 Ejemplo del final de una carrera de pívot con especialización en Poste: tiene todo el Poste (incluido el Mate tras giro de la NBA) y, en las otras dos facetas, hasta ACB: Alley-oop, Pick and pop de 3, Poste alto creador… **Es el mejor pívot y tiene un tiro decente.**
 
+### Movimientos nuevos de la entrega 1 (aprobados por Sergi, 27/11/2026)
+| | Tiro tras bloqueo (base · Tiro · nivel 1) | Palmeo (pívot · Aro y físico · nivel 2) |
+|---|---|---|
+| Qué es | Tu pívot te bloquea y tiras de 3 sin bote | Atacas el rebote del fallo y lo empujas dentro |
+| Ventaja / debilidad | + contra grandes (el pívot rival se queda atrás) / − contra mucho Físico (pasan el bloqueo) | + contra pequeños (no llegan arriba) / − contra mucho Físico (te sacan del rebote) |
+| Números | Triple, 36 %, 4 usos, pérdida 3 %, falta 2 %, zona +6, presión −2 | 2 puntos, 56 %, 4 usos, pérdida 3 %, falta 14 %, zona −4 (más flojo que el Mate, 62 %) |
+| Requisito · precio | Tiro 60 · ★6 | Físico 66 · ★9 |
+| «Te lo esperan» | Familia propia | Familia propia; movimiento normal (no depende de un fallo) |
+
+Si al medir el pívot pasa del 65 % al llegar a 2ª FEB, se baja el acierto del Palmeo, no se tocan los rivales.
+
 ## Pestaña «Árbol» (nueva, entre Jugador y Liga)
 - Arriba, el progreso: «Especialización: Poste · 9/14 movimientos · media 78».
 - **3 columnas (facetas) × 6 filas (ligas)**, de abajo (3ª FEB) arriba (NBA), con líneas entre niveles. Las filas de élite van marcadas con ★ y una línea separadora.
@@ -78,6 +89,6 @@ Las carreras actuales conservan los movimientos que tienen. Como algunos requisi
 - [ ] El tester nota que su jugador de la NBA es mucho mejor que el de la 2ª FEB, y que es especialista en algo.
 
 ## Entregas
-1. Facetas, niveles por liga y pestaña Árbol con los 10 movimientos actuales recolocados (niveles 1–2).
-2. Los movimientos nuevos de los niveles 1–4 y el equilibrio hasta ACB.
+1. Facetas, niveles por liga y pestaña Árbol con los 10 movimientos actuales recolocados y los 2 nuevos que faltaban en los niveles 1–2 («Tiro tras bloqueo» del base y «Palmeo» del pívot): los niveles 1–2 quedan completos.
+2. Los movimientos nuevos de los niveles 3–4 y el equilibrio hasta ACB.
 3. La élite (niveles 5–6), la especialización y el equilibrio de Euroliga y NBA.

@@ -1,6 +1,7 @@
 // Simulación de equilibrio: un jugador recién creado de cada posición contra los 5 rivales
 // de 3ª FEB, en casa y fuera, con la elección automática del mejor ataque.
 // Uso: node tools/balance.mjs [repeticiones]   (por defecto 300 → 3.000 partidos por posición)
+import { pathToFileURL } from 'node:url';
 import { newCareer } from '../src/core/career.js';
 import { newSeason } from '../src/core/season.js';
 import { newMatch, autoplay } from '../src/core/match.js';
@@ -21,6 +22,6 @@ export function balance(pos, n, lg = '3feb') {
   return { pos, win: +(w / g * 100).toFixed(1), pf: +(pf / g).toFixed(1), pa: +(pa / g).toFixed(1), me: +(me / g).toFixed(1) };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const p of POSITIONS) console.log(JSON.stringify(balance(p, N)));
 }

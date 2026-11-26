@@ -14,14 +14,15 @@ function rich(n, pos = 'Base') {
   return C;
 }
 
-test('precios por tramos de requisito y total del árbol de cada posición', () => {
-  assert.equal(moveCost(findAtk('cross')), 6, 'Finalización 52');
-  assert.equal(moveCost(findAtk('sb3')), 9, 'Tiro 62');
-  assert.equal(moveCost(findAtk('nolook')), 12, 'Pase 72');
+test('precios: base y pívot según el nivel del árbol (v4); las demás, por tramos de requisito', () => {
+  assert.equal(moveCost(findAtk('cross')), 6, 'nivel 1');
+  assert.equal(moveCost(findAtk('sb3')), 9, 'nivel 2');
+  assert.equal(moveCost(findAtk('nolook')), 9, 'nivel 2 (antes ★12 por Pase 72)');
   assert.equal(moveCost(findAtk('pen')), 0, 'los iniciales no se compran');
+  assert.equal(moveCost(findAtk('deep')), 9, 'escolta, sin árbol: por tramos (Tiro 66 → ★9)');
   const total = pos => ATK.filter(a => a.pos === pos && a.req).reduce((n, a) => n + moveCost(a), 0);
-  assert.equal(total('Base'), 42);
-  assert.equal(total('Pívot'), 39);
+  assert.equal(total('Base'), 45, 'niveles 1–2: 3 × ★6 + 3 × ★9');
+  assert.equal(total('Pívot'), 45);
 });
 
 test('llegar al requisito lo deja disponible, pero no se puede usar sin comprarlo', () => {

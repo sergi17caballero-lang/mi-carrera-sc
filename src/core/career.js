@@ -7,6 +7,7 @@ import { LEAGUES, findTeam, leagueOf } from '../data/teams.js';
 import { clamp } from './rng.js';
 import { DIFF } from '../data/difficulty.js';
 import { MASTERY, masteryLevel } from '../data/moves.js';
+import { TREE, treeSlot, LEVEL_LEAGUES } from '../data/tree.js';
 
 /** @typedef {import('../types').Career} Career */
 /** @typedef {import('../types').Attack} Attack */
@@ -55,8 +56,25 @@ export const owned = (C, a) => !!(C.moves && C.moves.owned.includes(a.id));
 /** ¿Lo puedes usar? Los iniciales siempre; los demás, si llegas al requisito y lo has comprado.
  * @param {Career} C @param {Attack} a */
 export const unlocked = (C, a) => !a.req || (reqMet(C, a) && owned(C, a));
-/** Disponible para comprar: llegas al requisito y aún no es tuyo. @param {Career} C @param {Attack} a */
-export const buyable = (C, a) => !!a.req && reqMet(C, a) && !owned(C, a);
+/** Nivel más alto del árbol que has abierto: el de la mejor liga en la que has jugado (1 = 3ª FEB … 6 = NBA).
+ * Si desciendes, lo abierto se queda abierto. @param {Career} C */
+export function treeLevel(C) {
+  const ids = [C.lg, ...C.hist.map(h => Object.keys(LEAGUES).find(k => LEAGUES[k].name === h.lg) || h.lg)];
+  return Math.max(1, ...ids.map(id => LEVEL_LEAGUES.indexOf(id) + 1));
+}
+/** Qué le falta a un movimiento del árbol, además del atributo: 'league' (aún no has llegado a su liga),
+ * 'prev' (falta el nivel anterior de su faceta) o '' (nada, o no es del árbol). @param {Career} C @param {Attack} a */
+export function treeBlock(C, a) {
+  const slot = treeSlot(a.pos, a.id); if (!slot) return '';
+  if (slot.level > treeLevel(C)) return 'league';
+  const prev = slot.level > 1 && /** @type {NonNullable<typeof TREE['Base']>} */(TREE[C.pos])[slot.facet].moves[slot.level - 2];
+  if (typeof prev === 'string' && !owned(C, findAtk(prev))) return 'prev';
+  return '';
+}
+/** Llegas al requisito y el árbol te deja (liga y nivel anterior), lo tengas o no. @param {Career} C @param {Attack} a */
+export const reachable = (C, a) => !!a.req && reqMet(C, a) && !treeBlock(C, a);
+/** Disponible para comprar: llegas al requisito, el árbol te deja y aún no es tuyo. @param {Career} C @param {Attack} a */
+export const buyable = (C, a) => reachable(C, a) && !owned(C, a);
 /** Ataques que puedes ver en la ficha (los de tu posición y tu rama). @param {Career} C */
 export const availableAtks = C => ATK.filter(a => a.id !== 'bas' && ownAtk(C, a) && (!C.branch || !a.br || a.br === C.branch));
 
@@ -93,13 +111,13 @@ export const xpMult = C => C.shop && C.sea && C.shop.coach === C.sea.n ? 1.25 : 
  * @param {Career} C @param {Attrs} xp @returns {{before: Attrs, newU: Attack[]}} */
 export function applyXP(C, xp) {
   const cap = capOf(C), before = { ...C.attr };
-  const wasUnl = ATK.filter(a => ownAtk(C, a) && a.req && reqMet(C, a)).map(a => a.id);
+  const wasUnl = ATK.filter(a => ownAtk(C, a) && reachable(C, a)).map(a => a.id);
   const mult = xpMult(C);
   for (const k of ATTR_KEYS) {
     C.xp[k] += xp[k] * mult;
     while (C.xp[k] >= 10) { if (C.attr[k] >= cap) { C.xp[k] = 0; break; } C.attr[k]++; C.xp[k] -= 10; }
   }
-  return { before, newU: ATK.filter(a => ownAtk(C, a) && a.req && reqMet(C, a) && !wasUnl.includes(a.id)) };
+  return { before, newU: ATK.filter(a => ownAtk(C, a) && reachable(C, a) && !owned(C, a) && !wasUnl.includes(a.id)) };
 }
 /** Puntos libres por victoria: 2 si ganas de 10+ o al favorito. @param {Career} C @param {boolean} win @param {number} diff @param {string} opp */
 export function freeFor(C, win, diff, opp) { if (!win) return 0; return diff >= 10 || opp === favId(C) ? 2 : 1; }
@@ -118,9 +136,9 @@ export function addCareerStats(C, st, win, oppId) {
 /** Gasta un punto libre. Devuelve true si deja un movimiento nuevo disponible para comprar. @param {Career} C @param {import('../types').AttrKey} k */
 export function spendPoint(C, k) {
   if (C.free <= 0 || C.attr[k] >= capOf(C)) return false;
-  const was = ATK.filter(a => ownAtk(C, a) && a.req && reqMet(C, a)).length;
+  const was = ATK.filter(a => ownAtk(C, a) && reachable(C, a)).length;
   C.attr[k]++; C.free--;
-  return ATK.filter(a => ownAtk(C, a) && a.req && reqMet(C, a)).length > was;
+  return ATK.filter(a => ownAtk(C, a) && reachable(C, a)).length > was;
 }
 /** Equipa o quita un ataque. Devuelve un aviso si no se puede. @param {Career} C @param {string} id */
 export function toggleEquip(C, id) {

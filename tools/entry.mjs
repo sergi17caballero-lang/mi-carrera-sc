@@ -2,6 +2,7 @@
 // con ese jugador tal cual (atributos, movimientos comprados, maestría), mide cuánto gana
 // contra cada equipo de la liga nueva.
 // Uso: node tools/entry.mjs [liga=2feb] [carreras=20] [partidos por rival=40]
+import { pathToFileURL } from 'node:url';
 import { newCareer, chooseBranch, spendPoint } from '../src/core/career.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea } from '../src/core/season.js';
 import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
@@ -40,7 +41,7 @@ export function winsVs(C, n) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const lg = process.argv[2] || '2feb', R = +(process.argv[3] || 20), N = +(process.argv[4] || 40);
   for (const pos of /** @type {import('../src/types').PosName[]} */(['Base', 'Pívot'])) {
     /** @type {Record<string, number[]>} */ const by = {}; const avg = [], owned = [];

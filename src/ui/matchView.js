@@ -8,7 +8,7 @@ import { MASTERY } from '../data/moves.js';
 import * as M from '../core/match.js';
 import { $, esc, modal, closeModal } from './dom.js';
 import { buildScene, playFx } from './scene.js';
-import { progressHTML, jornadaHTML, planPick, moveCard } from './parts.js';
+import { progressHTML, jornadaHTML, planPick, moveCard, treeLink } from './parts.js';
 import { app, career, match } from './state.js';
 import { starsTxt } from './seasonMap.js';
 import { BOOSTS, wallet } from '../core/shop.js';
@@ -42,6 +42,7 @@ export function showPlan(teamId, home) {
    <div class="opt"><b>${esc(st.name)} · ${esc(st.pos)}</b><small>${sizeTxt(C, st.pos)} · Físico <b>${Math.round(st.fis ?? 50)}</b> · Defensa <b>${Math.round(st.def)}</b><br>${esc(T.tip)} Su equipo suele defender ${esc(often || 'individual')}.</small></div>
    <label>Elige 4 movimientos · llevas ${C.eq.length}/4 · <span class="gold">★ ${wallet(C)}</span></label>
    <div class="pick atkgrid">${moves.map(a => moveCard(C, a, 'pk', traitChips(C, st, a, ' ') || '<span class="soft">sin ventaja ni debilidad contra él</span>')).join('')}</div>
+   ${treeLink(C)}
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : '<p class="note">El tiro básico va siempre. Verde: te favorece contra este rival. Rojo: te perjudica.</p>'}
    <div class="row"><button class="btn main" data-go="kick">Empezar</button><button class="btn center" data-go="hub">Volver</button></div>`);
   app.hubMsg = '';

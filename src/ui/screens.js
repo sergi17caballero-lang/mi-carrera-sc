@@ -6,16 +6,19 @@ import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import { exportCode, parseCode } from '../core/backup.js';
 import { usesFor } from '../core/shop.js';
+import { moveCost } from '../data/moves.js';
 import * as SH from '../core/shop.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
-import { progressHTML, jornadaHTML, resLine, moveCard } from './parts.js';
+import { progressHTML, jornadaHTML, resLine, moveCard, treeLink } from './parts.js';
+import { treeTab } from './treeView.js';
+import { TREE } from '../data/tree.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
 import { app, career } from './state.js';
 import { liveOf } from '../core/live.js';
 import { FEATURES } from '../data/features.js';
-import { resumeMatch, showPlan } from './matchView.js';
+import { resumeMatch } from './matchView.js';
 
 /** @typedef {import('../types').Career} Career */
 
@@ -65,16 +68,17 @@ export function showHub() {
   if (!C.sea) { SE.newSeason(C); save(); }
   const s = SE.sea(C);
   if (s.phase === 'end') return showOffseason();
-  app.S = null;
+  app.S = null; app.plan = null;
+  if (app.tab === 'arbol' && !TREE[C.pos]) app.tab = 'jugador';
   const tab = app.tab;
-  const tabs = /** @type {[import('./state.js').Tab, string][]} */ ([['mapa', 'Temporada'], ['jugador', 'Jugador'], ['tienda', 'Tienda'], ['liga', 'Liga']])
-    .filter(([k]) => k !== 'tienda' || FEATURES.shop);
+  const tabs = /** @type {[import('./state.js').Tab, string][]} */ ([['mapa', 'Temporada'], ['jugador', 'Jugador'], ['arbol', 'Árbol'], ['tienda', 'Tienda'], ['liga', 'Liga']])
+    .filter(([k]) => (k !== 'tienda' || FEATURES.shop) && (k !== 'arbol' || TREE[C.pos]));
   if (app.tab === 'tienda' && !FEATURES.shop) app.tab = 'mapa';
-  const body = tab === 'jugador' ? playerTab(C) : tab === 'liga' ? leagueTab(C) : tab === 'tienda' ? shopTab(C) : seasonTab(C);
-  const w = SH.wallet(C);
+  const body = tab === 'jugador' ? playerTab(C) : tab === 'arbol' ? treeTab(C) : tab === 'liga' ? leagueTab(C) : tab === 'tienda' ? shopTab(C) : seasonTab(C);
+  const w = SH.wallet(C), canBuy = K.availableAtks(C).filter(a => K.buyable(C, a) && moveCost(a) <= w).length;
   modal(`<div class="hub">
    <h1>${esc(C.name)} · #${esc(C.dorsal)}</h1><p class="sub">${C.pos}${C.branch ? ' ' + esc(C.branch) : ''} · SESE · ${LEAGUES[C.lg].name}</p>
-   <div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k === 'jugador' && C.free ? ` <span class="badge">+${C.free}</span>` : ''}${k === 'tienda' && w ? ` <span class="badge">★${w}</span>` : ''}</button>`).join('')}</div>
+   <div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k === 'jugador' && C.free ? ` <span class="badge">+${C.free}</span>` : ''}${k === 'tienda' && w ? ` <span class="badge">★${w}</span>` : ''}${k === 'arbol' && canBuy ? ` <span class="badge">🔓${canBuy}</span>` : ''}</button>`).join('')}</div>
    <div class="tabbody t-${tab}">${body}</div>
    <div class="hubfoot"><button class="btn center" data-go="backup">Copia de seguridad</button><button class="btn center" data-go="slots">Cambiar de carrera</button></div>
    </div>`, { keepScroll: tab !== 'mapa' || app.keepMapScroll });
@@ -82,9 +86,15 @@ export function showHub() {
   if (tab === 'mapa') afterRender();
 }
 /** @param {import('./state.js').Tab} t */
-export function setTab(t) { app.tab = t; app.mapSel = ''; showHub(); }
+export function setTab(t) {
+  app.tab = t; app.mapSel = ''; app.treeSel = ''; showHub();
+  // El árbol va de la 3ª FEB (abajo) a la NBA (arriba): se abre centrado en lo que puedes desbloquear o, si no, en tu liga.
+  if (t === 'arbol') { const n = document.querySelector('#modal .tn.sel') || [...document.querySelectorAll('#modal .tn')].pop(); if (n) n.scrollIntoView({ block: 'center' }); }
+}
 /** @param {string} key */
 export function selectNode(key) { app.mapSel = key; app.keepMapScroll = true; showHub(); }
+/** Abre la ficha de un movimiento del árbol. @param {string} key */
+export function selectTreeNode(key) { app.treeSel = key; showHub(); }
 /** @param {string} id */
 export function buyBoost(id) { if (SH.buyBoost(career(), id)) save(); showHub(); }
 /** @param {string} spec point | tm | coach | uses:ataque */
@@ -107,9 +117,10 @@ function playerTab(C) {
    ${ATTR_KEYS.map(k => `<div class="xp up"><span>${ANAMES[k]}</span><div class="bar"><i style="width:${C.attr[k] / 99 * 100}%"></i></div><b>${C.attr[k]}</b>
      <button class="btn center" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}
    <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap}.</p>
-   <label>Movimientos · equipados ${C.eq.length}/4 · <span class="gold">★ ${SH.wallet(C)} para desbloquear</span></label>
+   <label>Movimientos · equipados ${C.eq.length}/4${TREE[C.pos] ? '' : ` · <span class="gold">★ ${SH.wallet(C)} para desbloquear</span>`}</label>
    <div class="pick atkgrid">${K.availableAtks(C).map(a => moveCard(C, a, 'eq', `${esc(a.desc || '')} ${a.pts} pts · ${usesFor(C, a.id)} usos.`)).join('')}</div>
-   <p class="note">Al llegar al nivel que pide un movimiento, se desbloquea con las estrellas que ganas en los partidos.</p>
+   ${treeLink(C)}
+   <p class="note">${TREE[C.pos] ? 'Toca un movimiento para llevarlo o no al partido. Los nuevos se desbloquean en el Árbol con las estrellas que ganas.' : 'Al llegar al nivel que pide un movimiento, se desbloquea con las estrellas que ganas en los partidos.'}</p>
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
    <p class="note">El tiro básico va siempre incluido.${C.branch || !FEATURES.branches ? '' : ` Al final de esta temporada eliges rama (${POS[C.pos].br.map(b => b[0]).join(' o ')}) y pierdes los ataques de la otra.`}</p>`;
 }
@@ -134,13 +145,13 @@ function leagueTab(C) {
 }
 
 /** @param {import('../types').AttrKey} k */
-export function addPoint(k) { const C = career(); if (K.spendPoint(C, k)) app.hubMsg = '¡Movimiento nuevo disponible! Desbloquéalo con estrellas aquí abajo.'; save(); showHub(); }
-/** Compra un movimiento con estrellas, desde la ficha o desde el plan de partido. @param {string} id */
+export function addPoint(k) { const C = career(); if (K.spendPoint(C, k)) app.hubMsg = TREE[C.pos] ? '¡Movimiento nuevo disponible! Desbloquéalo con estrellas en el Árbol.' : '¡Movimiento nuevo disponible! Desbloquéalo con estrellas aquí abajo.'; save(); showHub(); }
+/** Compra un movimiento con estrellas (en el Árbol; sin árbol, en Jugador). @param {string} id */
 export function buyMoveAt(id) {
   const C = career(), msg = SH.buyMove(C, id);
-  app.hubMsg = msg || '¡Movimiento desbloqueado! Ya lo puedes equipar.';
-  save();
-  if (app.plan) showPlan(app.plan.team, app.plan.home); else showHub();
+  app.hubMsg = msg || '¡Movimiento desbloqueado! Ya lo puedes llevar al partido.';
+  if (!msg) app.treeSel = id;
+  save(); showHub();
 }
 /** @param {string} id */
 export function equip(id) { app.hubMsg = K.toggleEquip(career(), id); save(); showHub(); }

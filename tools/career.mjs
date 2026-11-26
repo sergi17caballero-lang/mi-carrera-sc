@@ -1,8 +1,10 @@
 // Simula carreras enteras jugando todos los partidos (elección automática del mejor ataque).
 // Mide en qué temporada se llega a cada liga y cuántas estrellas se ganan.
 // Uso: node tools/career.mjs [carreras] [temporadas] [tienda: no|si]
+import { pathToFileURL } from 'node:url';
 import { newCareer, chooseBranch, spendPoint, unlocked, buyable, ownAtk, capOf } from '../src/core/career.js';
 import { moveCost } from '../src/data/moves.js';
+import { treeSlot } from '../src/data/tree.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea, seasonStars } from '../src/core/season.js';
 import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
 import { ATK } from '../src/data/attacks.js';
@@ -11,14 +13,19 @@ import * as SHOP from '../src/core/shop.js';
 
 const ORDER = ['3feb', '2feb', '1feb', 'acb', 'euro', 'nba'];
 
-/** Compra (lo más barato primero) y equipa los ataques de rama en cuanto llega a su requisito.
+/** ¿El bot quiere este movimiento? Base y pívot: todo su árbol (v4). Las demás: los de su rama. @param {import('../src/types').Career} C @param {import('../src/types').Attack} a */
+const wanted = (C, a) => ownAtk(C, a) && !!a.req && (treeSlot(a.pos, a.id) ? true : !!a.br && a.br === C.branch);
+
+/** Compra (lo más barato primero) y equipa los movimientos que quiere en cuanto puede.
  * Desde la v2 hay que pagarlos con estrellas: así el ritmo medido tiene en cuenta el gasto.
  * @param {import('../src/types').Career} C */
 export function autoEquip(C) {
-  const want = ATK.filter(a => ownAtk(C, a) && a.br && a.br === C.branch && buyable(C, a)).sort((x, y) => moveCost(x) - moveCost(y));
-  for (const a of want) SHOP.buyMove(C, a.id);
-  for (const a of ATK) if (ownAtk(C, a) && a.br && a.br === C.branch && unlocked(C, a) && !C.eq.includes(a.id)) {
-    const drop = C.eq.findIndex(id => !ATK.find(x => x.id === id)?.br);
+  for (let guard = 0; guard < 20; guard++) { // comprar uno puede abrir el siguiente nivel de su faceta
+    const next = ATK.filter(a => wanted(C, a) && buyable(C, a)).sort((x, y) => moveCost(x) - moveCost(y))[0];
+    if (!next || SHOP.buyMove(C, next.id)) break;
+  }
+  for (const a of ATK) if (wanted(C, a) && unlocked(C, a) && !C.eq.includes(a.id)) {
+    const drop = C.eq.findIndex(id => !ATK.find(x => x.id === id)?.req);
     if (drop >= 0) C.eq.splice(drop, 1); else if (C.eq.length >= 4) continue;
     C.eq.push(a.id);
   }
@@ -76,7 +83,7 @@ export function runCareerLog(pos, seasons) {
   return log;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const N = +(process.argv[2] || 20), SEAS = +(process.argv[3] || 12), useShop = process.argv[4] === 'si';
   for (const pos of /** @type {const} */ (['Base', 'Escolta', 'Alero', 'Ala-pívot', 'Pívot'])) {
     const runs = Array.from({ length: N }, () => runCareer(pos, SEAS, useShop));

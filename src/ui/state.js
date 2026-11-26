@@ -1,7 +1,7 @@
 // @ts-check
 // Estado de la interfaz: qué carrera está abierta, el partido en curso y los formularios.
 
-/** @typedef {'mapa'|'jugador'|'tienda'|'liga'} Tab */
+/** @typedef {'mapa'|'jugador'|'arbol'|'tienda'|'liga'} Tab */
 
 export const app = {
   /** carrera abierta @type {import('../types').Career|null} */ C: null,
@@ -14,6 +14,7 @@ export const app = {
   /** pestaña de la ficha */ tab: /** @type {Tab} */('mapa'),
   /** mejoras elegidas para el próximo partido @type {string[]} */ boosts: [],
   /** nodo del mapa seleccionado ('' = el que toca) */ mapSel: '',
+  /** movimiento del árbol con la ficha abierta ('' = el primero que puedes desbloquear) */ treeSel: '',
   /** partido recién jugado: el muñeco avanza desde ahí */ moveFrom: '',
   /** partido elegido en el plan de partido, antes de empezar */ plan: /** @type {{team: string, home: boolean}|null} */(null),
   /** no recentrar el mapa al repintar (al tocar un nodo) */ keepMapScroll: false,

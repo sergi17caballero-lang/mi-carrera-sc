@@ -2,7 +2,19 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Sin publicar] · v4: árbol por facetas y especialización (en diseño, `docs/v4-arbol-ligas.md`)
+## [Sin publicar] · v4: árbol por facetas y especialización (`docs/v4-arbol-ligas.md`)
+- 27/11/2026: diseño y tabla de movimientos aprobados por Sergi. La entrega 1 incluye también «Tiro tras bloqueo» (base) y «Palmeo» (pívot) para que los niveles 1–2 no tengan huecos.
+- Herramientas: `balance`, `entry` y `career` no mostraban nada en Windows (la comprobación de «lo he lanzado directamente» fallaba). Corregido; en Linux funciona igual.
+- Medido antes de la entrega 1: un jugador nuevo en 3ª FEB gana base 55,6 % y pívot 61,3 %; 1,1–1,3 temporadas por ascenso, NBA mediana T7; quien llega gana en 3ª FEB base 55 % y pívot 63 %, en 2ª FEB base 59 % y pívot 65 %.
+- **Entrega 1 (27/11/2026):**
+  - Base y pívot tienen árbol: 3 facetas × 6 ligas (`src/data/tree.js`). Un nivel se abre al jugar en su liga (o en una superior, y se queda abierto si desciendes), pide su atributo y, dentro de la faceta, el nivel anterior.
+  - Los 10 movimientos de la v2 recolocados en los niveles 1–2, más 2 nuevos: «Tiro tras bloqueo» (base) y «Palmeo» (pívot). Los niveles 3–6 se ven como «próximamente».
+  - Base y pívot dejan de tener ramas: lo sustituye el árbol. Las demás posiciones (ocultas) no cambian.
+  - Precio según el nivel: nivel 1 ★6, nivel 2 ★9 (antes, según el requisito). Pase sin mirar baja de ★12 a ★9 y Pick and roll con lectura, el Reverso y el Mate de ★9 a ★6. Niveles 1–2 completos: ★45 por posición.
+  - Pestaña «Árbol» entre Jugador y Liga, con la ficha de cada movimiento (qué hace, ventaja y debilidad, requisito, precio y maestría). Se abre centrada en lo que puedes desbloquear. Solo se compra allí: Jugador y el plan de partido enseñan tus movimientos y enlazan al árbol.
+  - Carreras guardadas: conservan todo lo que tenían, aunque les falte el nivel anterior.
+  - El bot de medición compra todo el árbol (lo más barato primero), no solo una rama.
+  - Medido después: jugador nuevo en 3ª FEB, base 55,7–56,8 % y pívot 61,6–64 % (sin cambios: es azar, no tiene movimientos comprados). Quien llega a 2ª FEB: base 58 % (antes 59) y pívot 62 % (antes 65), con 2,5 movimientos comprados (antes 0,3–0,9). 1,1–1,4 temporadas por ascenso, NBA mediana T7. Todo dentro de los objetivos.
 
 ## [3.0] · 26/11/2026 · v3 cerrada: 2ª FEB
 - Las 5 estrellas de la 2ª FEB tienen Físico propio y perfiles distintos para el plan de partido (aprobados por Sergi): Orrit (mucha Defensa), Kai Johnson (mucho de todo), Medor y Amabilino (mucho Físico), Zion Williams (poco de todo).

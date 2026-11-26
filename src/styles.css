@@ -151,3 +151,23 @@ kbd{display:none;float:right;font:600 11px/1.6 Inter,sans-serif;border:1px solid
 .bchip{font:600 13px/1.2 Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:8px 12px;min-height:38px;cursor:pointer}
 .bchip[aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
 .bchip:disabled{opacity:.45;cursor:default}
+/* Árbol (v4): 3 facetas × 6 ligas, abajo 3ª FEB y arriba la NBA */
+.tree{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:12px 6px;margin:12px 0 4px}
+.thead{font:700 13px/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--soft);text-align:center;align-self:end}
+.tlg{font:700 13px/1.1 'Saira Condensed',sans-serif;color:var(--soft);align-self:center;text-align:center}
+.tlg.elite{color:#e8a317}
+.tsep{grid-column:1/-1;font-size:12px;color:#e8a317;border-top:2px dashed color-mix(in srgb,#e8a317 55%,transparent);padding-top:6px;margin-top:2px;text-align:center}
+.tn{position:relative;font:inherit;color:inherit;text-align:center;padding:7px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.tn b{font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}
+.tn small{font-size:11px;line-height:1.2;color:var(--soft)}
+.tn.up::after{content:'';position:absolute;left:50%;bottom:-14px;width:2px;height:12px;background:var(--line);transform:translateX(-50%)}
+.tn.s-own{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.tn.s-own small{color:var(--ok)}
+.tn.s-own.up::after{background:var(--ok)}
+.tn.s-avail{border-color:#e8a317;box-shadow:0 0 0 2px color-mix(in srgb,#e8a317 30%,transparent)}
+.tn.s-attr,.tn.s-prev{opacity:.8}
+.tn.s-league,.tn.s-soon{opacity:.5;border-style:dashed}
+.tn.sel{outline:3px solid var(--ball);outline-offset:1px}
+.tdet{cursor:default;margin-top:8px}
+.tdet .btn{margin-top:6px;min-height:48px}
+.opt.tlink{display:block;width:100%;margin-top:6px}

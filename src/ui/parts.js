@@ -2,7 +2,8 @@
 // Trozos de HTML que comparten varias pantallas.
 import { ANAMES, ATTR_KEYS, PLANS, PLAN_TXT } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
-import { capOf, tName, unlocked, buyable, masteryOf, masteryUses } from '../core/career.js';
+import { capOf, tName, unlocked, buyable, masteryOf, masteryUses, availableAtks } from '../core/career.js';
+import { TREE } from '../data/tree.js';
 import { wallet } from '../core/shop.js';
 import { moveCost, MASTERY } from '../data/moves.js';
 import { esc } from './dom.js';
@@ -19,7 +20,7 @@ export function progressHTML(C, pr, free) {
   }).join('')}
    <p class="note">La barra es la experiencia hacia el siguiente punto (10 = +1). Techo en ${LEAGUES[C.lg].name}: ${capOf(C)}.</p>
    ${free ? `<p><b>+${free} punto${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}</b> para repartir en la ficha.</p>` : ''}
-   ${pr.newU.map(a => `<p>🔓 <b>Disponible: ${esc(a.name)}</b> (★${moveCost(a)})${a.br && FEATURES.branches ? ` · ${esc(a.br)}` : ''}. Desbloquéalo en Jugador o en el plan de partido.</p>`).join('')}`;
+   ${pr.newU.map(a => `<p>🔓 <b>Disponible: ${esc(a.name)}</b> (★${moveCost(a)})${a.br && FEATURES.branches ? ` · ${esc(a.br)}` : ''}. Desbloquéalo en ${TREE[C.pos] ? 'el Árbol' : 'Jugador'}.</p>`).join('')}`;
 }
 
 /** Maestría de un movimiento: nivel, bonus y usos hacia el siguiente nivel.
@@ -39,6 +40,7 @@ export function moveCard(C, a, toggle, info) {
     const on = C.eq.includes(a.id);
     return `<button class="opt" data-${toggle}="${a.id}" aria-pressed="${on}"><b>${on ? '✓ ' : ''}${name}</b><small>${info}<br>${masteryTxt(C, a)}</small></button>`;
   }
+  if (TREE[C.pos]) return ''; // v4: con árbol, aquí solo se ven los tuyos; se compran en la pestaña Árbol
   if (buyable(C, a)) {
     const cost = moveCost(a), can = wallet(C) >= cost;
     return `<div class="opt avail"><b>🔓 ${name}</b><small>Disponible · ${info}</small>
@@ -46,6 +48,15 @@ export function moveCard(C, a, toggle, info) {
   }
   const r = /** @type {[import('../types').AttrKey, number]} */ (a.req);
   return `<button class="opt locked" disabled><b>${name}</b><small>Bloqueado: ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}) · después ★${moveCost(a)}</small></button>`;
+}
+
+/** Enlace al árbol desde Jugador y el plan de partido: cuántos movimientos puedes desbloquear ya.
+ * @param {Career} C */
+export function treeLink(C) {
+  if (!TREE[C.pos]) return '';
+  const n = availableAtks(C).filter(a => buyable(C, a)).length;
+  return n ? `<button class="opt avail tlink" data-tab="arbol"><b>🔓 ${n} movimiento${n > 1 ? 's' : ''} para desbloquear</b><small>Ve al Árbol · tienes <span class="gold">★ ${wallet(C)}</span></small></button>`
+    : `<button class="opt tlink" data-tab="arbol"><b>Árbol de movimientos</b><small>Mira qué puedes desbloquear y qué pide cada uno</small></button>`;
 }
 
 /** Resultados de la jornada. @param {{title:string, lines: import('../types').Result[], rank:number, ended:boolean}} rec */

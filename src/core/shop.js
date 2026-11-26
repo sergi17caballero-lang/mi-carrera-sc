@@ -6,7 +6,9 @@
 import { ATK, findAtk } from '../data/attacks.js';
 import { moveCost } from '../data/moves.js';
 import { ANAMES } from '../data/positions.js';
-import { availableAtks, unlocked, xpMult, reqMet, ownAtk } from './career.js';
+import { availableAtks, unlocked, xpMult, reqMet, ownAtk, treeBlock } from './career.js';
+import { TREE, treeSlot, LEVEL_LEAGUES } from '../data/tree.js';
+import { LEAGUES } from '../data/teams.js';
 import { sea, seasonStars } from './season.js';
 
 /** @typedef {import('../types').Career} Career */
@@ -47,6 +49,15 @@ export const wallet = C => earned(C) - shop(C).spent;
 /** @param {Career} C @param {number} cost */
 function pay(C, cost) { if (wallet(C) < cost) return false; shop(C).spent += cost; return true; }
 
+/** Por qué el árbol aún no te deja un movimiento ('' si te deja). @param {Career} C @param {import('../types').Attack} a */
+export function treeWhy(C, a) {
+  const b = treeBlock(C, a), slot = treeSlot(a.pos, a.id);
+  if (!b || !slot) return '';
+  if (b === 'league') return `Se abre en ${LEAGUES[LEVEL_LEAGUES[slot.level - 1]].name}.`;
+  const prev = /** @type {string} */ ((TREE[C.pos] || [])[slot.facet].moves[slot.level - 2]);
+  return `Antes necesitas «${findAtk(prev).name}».`;
+}
+
 /** Compra un movimiento disponible con estrellas (v2). Devuelve un aviso si no se puede, o '' si se compra.
  * @param {Career} C @param {string} id */
 export function buyMove(C, id) {
@@ -54,6 +65,8 @@ export function buyMove(C, id) {
   if (!a || !a.req || !ownAtk(C, a)) return 'Ese movimiento no es de tu posición.';
   if (!C.moves) C.moves = { owned: [] };
   if (C.moves.owned.includes(id)) return 'Ya tienes ese movimiento.';
+  const why = treeWhy(C, a);
+  if (why) return why;
   if (!reqMet(C, a)) return `Necesitas ${ANAMES[a.req[0]]} ${a.req[1]} (tienes ${C.attr[a.req[0]]}).`;
   const cost = moveCost(a);
   if (!pay(C, cost)) return `Necesitas ★${cost} y tienes ★${wallet(C)}.`;
