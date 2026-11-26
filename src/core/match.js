@@ -88,10 +88,14 @@ export function startQuarter(S, C) {
   if (S.q <= 4) {
     const teamBoost = S.q >= 4 ? S.teamLate : S.q <= 2 ? S.teamEarly : 0;
     const k = 14 + (T.ritmo - 4) * 2 - (T.ritmo >= 5 ? 1 : 0), avg = (T.tiro + T.pase + T.fin + T.fis + T.def) / 5; let by = 0, br = 0;
+    const py = 42 + (seseStr(C) - 55) * .6 + (S.home ? 2 : 0) + teamBoost, pr = 42 + (avg - 55) * .6 + (S.home ? 0 : 2) - S.oppPen;
     for (let i = 0; i < k; i++) {
-      if (R() < 42 + (seseStr(C) - 55) * .6 + (S.home ? 2 : 0) + teamBoost) by += R() < 25 ? 3 : 2;
-      if (R() < 42 + (avg - 55) * .6 + (S.home ? 0 : 2) - S.oppPen) br += R() < 30 ? 3 : 2;
+      if (R() < py) by += R() < 25 ? 3 : 2;
+      if (R() < pr) br += R() < 30 ? 3 : 2;
     }
+    // Menos lotería: cada equipo anota cerca de lo que le toca por su nivel (DIFF.bgLuck = parte del azar que queda).
+    const ey = k * py / 100 * 2.25, er = k * pr / 100 * 2.3;
+    by = Math.max(0, Math.round(ey + (by - ey) * DIFF.bgLuck)); br = Math.max(0, Math.round(er + (br - er) * DIFF.bgLuck));
     S.y += by; S.r += br; S.lastBg = bg = [by, br]; S.st.bg = (S.st.bg || 0) + Math.round(by * share(C));
   }
   if (S.q > 1) {

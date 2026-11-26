@@ -17,6 +17,13 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Ritmo medido: 1,5 temporadas por ascenso; NBA hacia la temporada 8.
 - Prueba nueva: `tests/skill.test.mjs`.
 
+### Ajuste: que tu duelo decida el partido (tras el primer tester)
+- **Pregunta del tester:** «si lo hago bien pero el otro equipo es mejor, ¿pierdo?». Medido: sí, demasiado. Los minutos simulados pesaban más del doble que tu duelo, y tu duelo solo cambiaba el resultado en 1 de cada 10 partidos.
+- Los minutos simulados tienen la mitad de azar (`bgLuck` 0,5): cada equipo anota cerca de lo que le toca por su nivel.
+- Resultado con un base nuevo: si ganas tu duelo de 6 o más, ganas el partido el 86–98 % de las veces (69 % contra el favorito, Tarragona). Si lo pierdes de 6 o más, casi siempre pierdes (6–10 %, salvo contra el más flojo).
+- Para compensar: rivales +2 en todas las ligas; base algo mejor (penetración, pick and roll, triple, media) y pívot algo peor en poste y continuación. Base 55 %, pívot 64 %.
+- La prueba de equilibrio solo exige ≤10 puntos de diferencia entre las posiciones de la v1. Las ocultas se reequilibrarán al reactivarlas (`IDEAS.md`).
+
 ### Publicación
 - El juego se publica en GitHub Pages: <https://sergi17caballero-lang.github.io/mi-carrera-sc/>. Comprobado en el móvil.
 

@@ -28,7 +28,7 @@
 
 ## Ocultas en la v1 (ya programadas; se vuelven a activar en `src/data/features.js`)
 
-- Escolta, alero y ala-pívot
+- Escolta, alero y ala-pívot. **Al reactivarlas, reequilibrar:** con el azar a la mitad, el escolta gana el 71–73 % en 3ª FEB, frente al 55 % del base.
 - Tienda de estrellas
 - Elección de rama (sin ella, los ataques de las dos ramas se desbloquean entrenando; decidir en la v2 si la elección definitiva aporta algo)
 - 2ª FEB → NBA (el código está, pero no se ajusta ni se prueba en la v1)

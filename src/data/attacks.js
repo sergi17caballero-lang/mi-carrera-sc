@@ -9,16 +9,16 @@
  */
 /** @type {Attack[]} */
 export const ATK=[
- {id:'pen',pos:'Base',sz:-1,name:'Penetración',attr:'fin',p:52,pts:2,usos:8,to:7,foul:14,zona:-10,pres:0,desc:'Ataque al aro; provoca faltas. Sufre contra zona y grandes.'},
- {id:'pnr',pos:'Base',sz:-0.25,name:'Pick and roll',attr:'pf',p:57,pts:2,usos:6,to:6,foul:8,zona:-4,pres:-2,split:true,desc:'A veces finalizas, a veces asistes (+8 % al siguiente ataque).'},
- {id:'t3',pos:'Base',sz:1,name:'Triple tras bote',attr:'tiro',p:33,pts:3,usos:6,to:4,foul:2,zona:6,pres:-3,desc:'3 puntos. Mejor contra zona y contra grandes.'},
- {id:'pull',pos:'Base',sz:.5,name:'Media tras bote',attr:'tiro',p:42,pts:2,usos:6,to:3,foul:3,zona:4,pres:-1,desc:'Tiro de media distancia tras bote: castiga la zona y a los grandes que no salen.'},
+ {id:'pen',pos:'Base',sz:-1,name:'Penetración',attr:'fin',p:56,pts:2,usos:8,to:7,foul:14,zona:-10,pres:0,desc:'Ataque al aro; provoca faltas. Sufre contra zona y grandes.'},
+ {id:'pnr',pos:'Base',sz:-0.25,name:'Pick and roll',attr:'pf',p:60,pts:2,usos:6,to:6,foul:8,zona:-4,pres:-2,split:true,desc:'A veces finalizas, a veces asistes (+8 % al siguiente ataque).'},
+ {id:'t3',pos:'Base',sz:1,name:'Triple tras bote',attr:'tiro',p:35,pts:3,usos:6,to:4,foul:2,zona:6,pres:-3,desc:'3 puntos. Mejor contra zona y contra grandes.'},
+ {id:'pull',pos:'Base',sz:.5,name:'Media tras bote',attr:'tiro',p:44,pts:2,usos:6,to:3,foul:3,zona:4,pres:-1,desc:'Tiro de media distancia tras bote: castiga la zona y a los grandes que no salen.'},
  {id:'pnrl',pos:'Base',sz:-0.25,name:'Pick and roll con lectura',attr:'pf',p:60,pts:2,usos:6,to:5,foul:8,zona:-3,pres:-1,read:true,mm:'pnr',req:['pase',65],br:'Director',desc:'Tú decides: pasar al que continúa o finalizar.'},
  {id:'nolook',pos:'Base',sz:0,name:'Pase sin mirar',attr:'pase',p:64,pts:2,usos:4,to:15,foul:4,zona:-4,pres:4,pass:true,req:['pase',72],br:'Director',desc:'Mucho acierto y asistencia segura, pero más riesgo de pérdida.'},
  {id:'sb3',pos:'Base',sz:1,name:'Step-back de 3',attr:'tiro',p:34,pts:3,usos:4,to:4,foul:3,zona:6,pres:-2,mm:'t3',big:4,req:['tiro',62],br:'Anotador',desc:'Triple que castiga todavía más a los grandes.'},
  {id:'euro',pos:'Base',sz:-0.5,name:'Eurostep',attr:'fin',p:54,pts:2,usos:6,to:6,foul:16,zona:-4,pres:0,mm:'pen',mmHalf:true,req:['fin',60],br:'Anotador',desc:'Penetración que la zona y los grandes penalizan menos.'},
- {id:'post',pos:'Pívot',sz:-1,name:'Poste bajo',attr:'fin',p:50,pts:2,usos:8,to:6,foul:16,zona:-8,pres:0,desc:'Juego de espaldas; provoca faltas. Brilla contra pequeños, sufre contra la zona.'},
- {id:'roll',pos:'Pívot',sz:-.5,name:'Continuación',attr:'ff',p:57,pts:2,usos:6,to:5,foul:12,zona:-6,pres:-2,desc:'Bloqueas y continúas hacia el aro tras el pase del base.'},
+ {id:'post',pos:'Pívot',sz:-1,name:'Poste bajo',attr:'fin',p:46,pts:2,usos:8,to:6,foul:16,zona:-8,pres:0,desc:'Juego de espaldas; provoca faltas. Brilla contra pequeños, sufre contra la zona.'},
+ {id:'roll',pos:'Pívot',sz:-.5,name:'Continuación',attr:'ff',p:54,pts:2,usos:6,to:5,foul:12,zona:-6,pres:-2,desc:'Bloqueas y continúas hacia el aro tras el pase del base.'},
  {id:'hook',pos:'Pívot',sz:-.25,name:'Gancho',attr:'fin',p:47,pts:2,usos:6,to:3,foul:6,zona:-2,pres:0,desc:'Tiro por encima de la defensa; la zona casi no lo frena.'},
  {id:'mid5',pos:'Pívot',sz:.5,name:'Tiro de media',attr:'tiro',p:40,pts:2,usos:6,to:2,foul:2,zona:4,pres:0,desc:'Castiga a la zona y a los pívots que no salen a defender.'},
  {id:'dunk',pos:'Pívot',sz:-.75,name:'Mate',attr:'ff',p:62,pts:2,usos:4,to:7,foul:20,zona:-8,pres:0,mm:'roll',req:['fis',64],br:'Dominador',desc:'Mucho acierto y muchas faltas; sufre contra la zona.'},

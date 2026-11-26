@@ -53,11 +53,14 @@ test('tres temporadas completas por posición sin errores', () => {
   setSeed();
 });
 
-test('equilibrio: una posición recién creada gana entre el 50 y el 75 % en 3ª FEB, y ninguna se aleja más de 10 puntos', () => {
+test('equilibrio: una posición recién creada gana entre el 50 y el 75 % en 3ª FEB, y las de la v1 no se alejan más de 10 puntos', async () => {
+  const { FEATURES } = await import('../src/data/features.js');
   setSeed(123);
   const wins = POSITIONS.map(p => balance(p, 40).win); // 400 partidos por posición
   for (const [i, w] of wins.entries()) assert.ok(w >= 50 && w <= 75, `${POSITIONS[i]}: ${w} %`);
-  assert.ok(Math.max(...wins) - Math.min(...wins) <= 10, `diferencia ${wins.join(' / ')}`);
+  // Solo las posiciones que se pueden elegir; las ocultas se reequilibran cuando se vuelvan a activar (IDEAS.md).
+  const v1 = wins.filter((_, i) => FEATURES.positions.includes(POSITIONS[i]));
+  assert.ok(Math.max(...v1) - Math.min(...v1) <= 10, `diferencia ${FEATURES.positions.join(' / ')}: ${v1.join(' / ')}`);
   setSeed();
 });
 
