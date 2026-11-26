@@ -25,15 +25,15 @@ export const TEAMS3FEB=[
 /** @type {Team[]} */
 export const TEAMS2FEB=[
  {id:'ben',col:['#d71920','#fff'],sn:1,name:'Intermáquinas Benicarló',short:'Benicarló',style:'Líder del grupo B: equipo coral, sin un anotador dominante.',tiro:72,pase:74,fin:70,fis:70,def:70,ritmo:4,plan:{ind:.5,zona:.3,pres:.2},
-  star:{name:'David Orrit',pos:'Base',def:62,firma:'Dirección de juego',pts:2,p:56,near:false,usos:2,ppg:11.6},tip:'David Orrit: base que reparte juego; el peligro es todo el equipo.'},
+  star:{name:'David Orrit',pos:'Base',fis:52,def:64,firma:'Dirección de juego',pts:2,p:56,near:false,usos:2,ppg:11.6},tip:'David Orrit: base que reparte juego; el peligro es todo el equipo.'},
  {id:'sab',col:['#00843d','#fff'],sn:5,name:'Class Bàsquet Sant Antoni',short:'Sant Antoni',style:'La mejor defensa del grupo: unos 66 puntos encajados por partido.',tiro:70,pase:66,fin:70,fis:72,def:78,ritmo:3,plan:{ind:.6,zona:.2,pres:.2},
-  star:{name:'Kai Johnson',pos:'Escolta',def:64,firma:'Aislamiento',pts:2,p:57,near:false,usos:2,ppg:19},tip:'Kai Johnson: escolta anotador, unos 19 puntos por partido.'},
+  star:{name:'Kai Johnson',pos:'Escolta',fis:64,def:70,firma:'Aislamiento',pts:2,p:57,near:false,usos:2,ppg:19},tip:'Kai Johnson: escolta anotador, unos 19 puntos por partido.'},
  {id:'zar',col:['#1b3f8b','#fff'],sn:4,name:'CB Zaragoza',short:'Zaragoza',style:'Ataque potente: unos 82 puntos por partido.',tiro:72,pase:68,fin:72,fis:68,def:64,ritmo:4,plan:{ind:.5,zona:.2,pres:.3},
-  star:{name:'Japhet Medor',pos:'Base',def:58,firma:'Ataque al aro',pts:2,p:60,near:true,usos:2,ppg:19.8},tip:'Japhet Medor: base anotador, máximo anotador del grupo (unos 20 puntos).'},
+  star:{name:'Japhet Medor',pos:'Base',fis:68,def:50,firma:'Ataque al aro',pts:2,p:60,near:true,usos:2,ppg:19.8},tip:'Japhet Medor: base anotador, máximo anotador del grupo (unos 20 puntos).'},
  {id:'hue',col:['#c8102e','#ffd100'],sn:1,name:'Lobe Huesca La Magia',short:'Huesca',style:'El más anotador del grupo (unos 89 puntos), pero encaja mucho. Partidos rápidos.',tiro:74,pase:64,fin:72,fis:66,def:56,ritmo:5,plan:{ind:.4,zona:.1,pres:.5},
-  star:{name:'Zion Williams',pos:'Escolta',def:58,firma:'Triple en transición',pts:3,p:45,near:false,usos:2,ppg:16.9},tip:'Zion Williams: escolta anotador, unos 17 puntos por partido.'},
+  star:{name:'Zion Williams',pos:'Escolta',fis:55,def:48,firma:'Triple en transición',pts:3,p:45,near:false,usos:2,ppg:16.9},tip:'Zion Williams: escolta anotador, unos 17 puntos por partido.'},
  {id:'pra',col:['#0055a5','#fff'],sn:10,name:'TQ-CB Prat',short:'Prat',style:'Equilibrado y con mucho tamaño interior (varios jugadores de más de 2,05).',tiro:66,pase:66,fin:72,fis:76,def:68,ritmo:4,plan:{ind:.4,zona:.4,pres:.2},
-  star:{name:'Adrià Amabilino',pos:'Ala-pívot',def:66,firma:'Juego interior',pts:2,p:56,near:true,usos:2,ppg:11.5},tip:'Adrià Amabilino: ala-pívot, máximo anotador del Prat.'}
+  star:{name:'Adrià Amabilino',pos:'Ala-pívot',fis:72,def:62,firma:'Juego interior',pts:2,p:56,near:true,usos:2,ppg:11.5},tip:'Adrià Amabilino: ala-pívot, máximo anotador del Prat.'}
 ];
 /** @type {Team[]} */
 export const TEAMS1FEB=[

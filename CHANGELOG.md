@@ -2,7 +2,14 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Sin publicar] · v3: 2ª FEB
+## [Sin publicar] · v4: árbol por ligas (en diseño, `docs/v4-arbol-ligas.md`)
+
+## [3.0] · 26/11/2026 · v3 cerrada: 2ª FEB
+- Las 5 estrellas de la 2ª FEB tienen Físico propio y perfiles distintos para el plan de partido (aprobados por Sergi): Orrit (mucha Defensa), Kai Johnson (mucho de todo), Medor y Amabilino (mucho Físico), Zion Williams (poco de todo).
+- Estilos y ataques firma revisados por Sergi, sin cambios.
+- Herramienta `tools/entry.mjs`: equilibrio de quien asciende, con semilla fija.
+- Medido: quien llega a la 2ª FEB gana el 59 % (base) y el 65 % (pívot, en el límite).
+- Pendiente de tester: jugar una temporada entera de 2ª FEB.
 
 ## [2.0] · 26/11/2026 · v2 cerrada
 Árbol de movimientos: ventaja y debilidad contra cada rival, plan de partido, compra con estrellas y maestría. Criterios confirmados por Sergi con un tester: cambia su plan según el rival y elige qué movimiento comprar. Partidos de 5 minutos o menos; un jugador nuevo gana el 56–62 %; el árbol completo tarda 3–4 temporadas.

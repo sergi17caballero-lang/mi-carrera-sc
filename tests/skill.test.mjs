@@ -59,6 +59,14 @@ test('las estrellas de 3ª FEB tienen físico y un rival sin dato usa el del equ
   for (const id of ['tgn', 'mat', 'inc', 'mol', 'esp']) assert.ok(typeof teamEff(C, id).star.fis === 'number', id);
 });
 
+test('v3: las estrellas de 2ª FEB tienen perfiles propios y distintos', async () => {
+  const { TEAMS2FEB } = await import('../src/data/teams.js');
+  for (const t of TEAMS2FEB) assert.ok(typeof t.star.fis === 'number', `${t.star.name} tiene Físico propio`);
+  const star = id => /** @type {any} */ (TEAMS2FEB.find(t => t.id === id)).star;
+  assert.ok(star('sab').fis > star('hue').fis && star('sab').def > star('hue').def, 'Kai Johnson es más duro que Zion Williams');
+  assert.ok(star('ben').def > star('zar').def && star('zar').fis > star('ben').fis, 'Orrit defiende más; Medor es más físico');
+});
+
 test('«te lo esperan» va por familias: usar el poste penaliza también el reverso', async () => {
   const { shoot, readPen, familyName, startQuarter } = await import('../src/core/match.js');
   const C = newCareer('X', 7, 'Pívot'); C.attr.fin = 62; newSeason(C);
