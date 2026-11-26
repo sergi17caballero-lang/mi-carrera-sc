@@ -1,0 +1,118 @@
+// @ts-check
+// La carrera del jugador: creación, atributos, progresión y estadísticas.
+// Sin DOM: todo recibe la carrera (C) como parámetro.
+import { ATK, findAtk } from '../data/attacks.js';
+import { POS, SIZE, ATTR_KEYS } from '../data/positions.js';
+import { LEAGUES, findTeam, leagueOf } from '../data/teams.js';
+import { clamp } from './rng.js';
+import { DIFF } from '../data/difficulty.js';
+
+/** @typedef {import('../types').Career} Career */
+/** @typedef {import('../types').Attack} Attack */
+/** @typedef {import('../types').Attrs} Attrs */
+/** @typedef {import('../types').PosName} PosName */
+/** @typedef {import('../types').Stats} Stats */
+
+/** @param {string} name @param {number} dorsal @param {PosName} [pos] @returns {Career} */
+export function newCareer(name, dorsal, pos = 'Base') {
+  return {
+    name, dorsal, pos, lg: '3feb', branch: null, mods: {}, sea: null, hist: [],
+    attr: { ...POS[pos].attr }, xp: { tiro: 0, pase: 0, fin: 0, fis: 0, def: 0 }, free: 0, eq: POS[pos].eq.slice(),
+    st: { gp: 0, w: 0, pts: 0, ast: 0, reb: 0, to: 0, m2: 0, a2: 0, m3: 0, a3: 0, ftm: 0, fta: 0 }, vs: {},
+  };
+}
+
+/** Pone al día carreras guardadas con versiones antiguas del juego. @param {Career} C */
+export function migrate(C) {
+  C.pos = C.pos || 'Base';
+  C.eq = C.eq.map(x => x === 'flo' ? 'pull' : x === 'pop3' ? 'face' : x).filter(id => ATK.some(a => a.id === id));
+  C.lg = C.lg || '3feb'; C.mods = C.mods || {}; C.hist = C.hist || []; C.vs = C.vs || {};
+  return C;
+}
+
+/** @param {Career} C */
+export const capOf = C => LEAGUES[C.lg].cap;
+/** Diferencia de tamaño: positivo si la otra posición es más grande que tú. @param {Career} C @param {PosName} sp */
+export const sizeD = (C, sp) => SIZE[sp] - SIZE[C.pos];
+/** ¿El ataque es de tu posición (o común)? @param {Career} C @param {Attack} a */
+export const ownAtk = (C, a) => !a.pos || a.pos === C.pos;
+/** @param {Career} C @param {Attack} a */
+export const unlocked = (C, a) => !a.req || C.attr[a.req[0]] >= a.req[1];
+/** Ataques que puedes ver en la ficha (los de tu posición y tu rama). @param {Career} C */
+export const availableAtks = C => ATK.filter(a => a.id !== 'bas' && ownAtk(C, a) && (!C.branch || !a.br || a.br === C.branch));
+
+/** Media de atributos. @param {Attrs} t */
+export const tstr = t => (t.tiro + t.pase + t.fin + t.fis + t.def) / 5;
+/** Tu media. @param {Career} C */
+export const pav = C => tstr(C.attr);
+/** Fuerza del SESE: crece con tu nivel. @param {Career} C */
+export const seseStr = C => 54 + (pav(C) - 53.4) * .95 + DIFF.seseBonus;
+/** Parte de los puntos del equipo (fondo) que son tuyos. @param {Career} C */
+export const share = C => clamp(.1 + (pav(C) - 55) * .004, .06, .2);
+/** @param {string} id */
+export const tName = id => id === 'sese' ? 'SESE' : findTeam(id).name;
+
+/** Equipo rival con los fichajes de la carrera aplicados. @param {Career} C @param {string} id */
+export function teamEff(C, id) {
+  const t = structuredClone(findTeam(id)), m = ((C.mods && C.mods[id]) || 0) + (DIFF.leagueAdj[leagueOf(id)] || 0);
+  for (const k of ATTR_KEYS) t[k] = clamp(t[k] + m, 20, 95);
+  t.star.def = clamp(t.star.def + m, 20, 95); t.star.p += m * .4;
+  return t;
+}
+/** Favorito de la liga actual. @param {Career} C */
+export function favId(C) {
+  const ts = LEAGUES[C.lg].teams.map(t => teamEff(C, t.id));
+  return ts.sort((a, b) => tstr(b) - tstr(a))[0].id;
+}
+
+/** Multiplicador de experiencia (entrenador personal de la tienda). @param {Career} C */
+export const xpMult = C => C.shop && C.sea && C.shop.coach === C.sea.n ? 1.25 : 1;
+
+/** Suma experiencia y sube atributos (10 = +1, hasta el techo de la liga).
+ * @param {Career} C @param {Attrs} xp @returns {{before: Attrs, newU: Attack[]}} */
+export function applyXP(C, xp) {
+  const cap = capOf(C), before = { ...C.attr };
+  const wasUnl = ATK.filter(a => ownAtk(C, a) && a.req && unlocked(C, a)).map(a => a.id);
+  const mult = xpMult(C);
+  for (const k of ATTR_KEYS) {
+    C.xp[k] += xp[k] * mult;
+    while (C.xp[k] >= 10) { if (C.attr[k] >= cap) { C.xp[k] = 0; break; } C.attr[k]++; C.xp[k] -= 10; }
+  }
+  return { before, newU: ATK.filter(a => ownAtk(C, a) && a.req && unlocked(C, a) && !wasUnl.includes(a.id)) };
+}
+/** Puntos libres por victoria: 2 si ganas de 10+ o al favorito. @param {Career} C @param {boolean} win @param {number} diff @param {string} opp */
+export function freeFor(C, win, diff, opp) { if (!win) return 0; return diff >= 10 || opp === favId(C) ? 2 : 1; }
+
+/** Suma un partido a la carrera y a la temporada. Devuelve tus puntos totales.
+ * @param {Career} C @param {Partial<Stats>} st @param {boolean} win @param {string} oppId */
+export function addCareerStats(C, st, win, oppId) {
+  const t = C.st; t.gp++; if (win) t.w++;
+  for (const k of /** @type {const} */(['ast', 'reb', 'to', 'm2', 'a2', 'm3', 'a3', 'ftm', 'fta'])) t[k] += st[k] || 0;
+  const pts = (st.pts || 0) + (st.bg || 0); t.pts += pts;
+  if (C.sea) { const m = C.sea.my; m.gp++; m.pts += pts; if (win) m.w++; }
+  const v = C.vs[oppId] || [0, 0]; v[win ? 0 : 1]++; C.vs[oppId] = v;
+  return pts;
+}
+
+/** Gasta un punto libre. Devuelve true si desbloquea un ataque. @param {Career} C @param {import('../types').AttrKey} k */
+export function spendPoint(C, k) {
+  if (C.free <= 0 || C.attr[k] >= capOf(C)) return false;
+  const was = ATK.filter(a => ownAtk(C, a) && a.req && unlocked(C, a)).length;
+  C.attr[k]++; C.free--;
+  return ATK.filter(a => ownAtk(C, a) && a.req && unlocked(C, a)).length > was;
+}
+/** Equipa o quita un ataque. Devuelve un aviso si no se puede. @param {Career} C @param {string} id */
+export function toggleEquip(C, id) {
+  const i = C.eq.indexOf(id);
+  if (i >= 0) { if (C.eq.length > 1) C.eq.splice(i, 1); else return 'Necesitas al menos un ataque equipado.'; }
+  else if (!unlocked(C, findAtk(id))) return 'Ese ataque todavía está bloqueado.';
+  else if (C.eq.length < 4) C.eq.push(id);
+  else return 'Ya llevas 4 ataques: quita uno antes de añadir otro.';
+  return '';
+}
+/** Elige rama (definitiva): pierdes los ataques de la otra. @param {Career} C @param {string} b */
+export function chooseBranch(C, b) {
+  C.branch = b;
+  C.eq = C.eq.filter(id => { const a = findAtk(id); return !a.br || a.br === b; });
+  if (!C.eq.length) C.eq = [POS[C.pos].eq[0]];
+}

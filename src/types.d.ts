@@ -1,0 +1,98 @@
+// Tipos del juego. Solo sirven para que el editor y `npm run check` detecten errores;
+// no se cargan en el navegador.
+
+export type AttrKey = 'tiro' | 'pase' | 'fin' | 'fis' | 'def';
+export type Attrs = Record<AttrKey, number>;
+export type Plan = 'ind' | 'zona' | 'pres';
+export type PosName = 'Base' | 'Escolta' | 'Alero' | 'Ala-pívot' | 'Pívot';
+
+export interface Star {
+  name: string; pos: PosName; def: number;
+  firma: string; pts: number; p: number; near: boolean; usos: number; ppg: number;
+  reb?: number; creator?: boolean; hard?: boolean;
+}
+export interface Team extends Attrs {
+  id: string; name: string; col: [string, string];
+  /** dorsal de la estrella ('' si no se conoce) */
+  sn: number | string;
+  /** nombre corto (mapa de la temporada) */
+  short: string;
+  style: string; tip: string; ritmo: number;
+  plan: Record<Plan, number>; star: Star;
+}
+export interface League {
+  name: string; cap: number; teams: Team[]; next?: string; prev?: string;
+}
+export interface Attack {
+  id: string; name: string; pos?: PosName; sz?: number;
+  /** atributo que usa; pf/ff/tf son mezclas (pase+fin, fin+fis, tiro+fin) */
+  attr: AttrKey | 'pf' | 'ff' | 'tf';
+  p: number; pts: number; usos: number; to: number; foul: number; zona: number; pres: number;
+  mm?: string; mmHalf?: boolean; big?: number;
+  split?: boolean; read?: boolean; pass?: boolean;
+  req?: [AttrKey, number]; br?: string; desc?: string;
+}
+export interface Position {
+  attr: Attrs; eq: string[]; mech: string; br: [string, string][];
+}
+
+export interface Stats {
+  pts: number; m2: number; a2: number; m3: number; a3: number; ftm: number; fta: number;
+  ast: number; reb: number; to: number; bg?: number;
+}
+export interface CareerStats extends Stats { gp: number; w: number }
+
+export interface Result { h: string; a: string; hp: number; ap: number; tag?: 'reg' | 'po' }
+export interface Playoff {
+  semis: [string, string][]; sres: Result[]; final: string[] | null; fres: Result | null; champ: string | null;
+}
+export interface Candidate { id: string; name: string; ppg: number }
+export interface Offseason {
+  pos: number; champ: string; top: Candidate; mvp: Candidate; move: string; news: string[]; nlg: string;
+}
+/** Uno de tus partidos de la temporada (para el mapa). key: J1…J10, SF, F */
+export interface MyGame {
+  key: string; opp: string; home: boolean; y: number; r: number;
+  stars: number; sim: boolean; starPts?: number;
+}
+export interface Season {
+  n: number; lg: string; sched: [string, string][][]; res: Result[]; j: number;
+  phase: 'reg' | 'semi' | 'final' | 'end'; po: Playoff | null;
+  stars: Record<string, { pts: number; gp: number }>;
+  my: { gp: number; pts: number; w: number }; off: Offseason | null;
+  mine?: MyGame[];
+}
+export interface ShopState {
+  /** estrellas gastadas */ spent: number;
+  /** mejoras para un partido guardadas */ inv: Record<string, number>;
+  /** puntos libres comprados */ pts: number;
+  /** usos extra fijos por ataque */ uses: Record<string, number>;
+  /** banquillo largo (3 tiempos muertos) */ tm: boolean;
+  /** temporada con entrenador personal (0 = ninguna) */ coach: number;
+}
+export interface Career {
+  name: string; dorsal: number; pos: PosName; lg: string; branch: string | null;
+  mods: Record<string, number>; sea: Season | null;
+  hist: { n: number; lg: string; pos: number; champ: string; ppg: number; stars?: number }[];
+  attr: Attrs; xp: Attrs; free: number; eq: string[]; st: CareerStats;
+  vs: Record<string, [number, number]>;
+  shop?: ShopState;
+}
+
+/** Efecto visual pendiente de la última jugada (lo consume la interfaz). */
+export interface Fx { s: 'y' | 'r'; v0: number; to: boolean }
+
+export interface Match {
+  T: Team; atks: Attack[]; P: Attrs & { name: string; dorsal: number }; home: boolean;
+  y: number; r: number; q: number; yLeft: number; rLeft: number;
+  usos: Record<string, number>; firma: number; tm: number;
+  plan: Plan; rp: Plan; heat: Record<string, number>; bonus: boolean; presUsed: number;
+  boost: number; fast: number; rivalFast: number; cut: number; yourFast: number; dreb: number;
+  lastCat: 'in' | 'out' | null; lastBg: [number, number];
+  st: Stats; starPts: number; log: string[]; xp: Attrs;
+  busy: boolean; over: boolean; fx: Fx | null;
+  /** mejoras de la tienda activas en este partido */
+  maxUsos: Record<string, number>;
+  boosts: string[]; noFatigue: boolean; firmaPen: number; clutch: number;
+  early: number; teamEarly: number; teamLate: number; oppPen: number;
+}

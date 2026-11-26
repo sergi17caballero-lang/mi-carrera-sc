@@ -1,0 +1,153 @@
+// @ts-check
+// Pantalla de partido: marcador, chips de contexto, narración, botones y el ritmo de las jugadas.
+import { PLANS } from '../data/positions.js';
+import { findAtk } from '../data/attacks.js';
+import { sizeD } from '../core/career.js';
+import * as M from '../core/match.js';
+import { $, esc, modal, closeModal } from './dom.js';
+import { buildScene, playFx } from './scene.js';
+import { progressHTML, jornadaHTML, planPick } from './parts.js';
+import { app, career, match } from './state.js';
+import { starsTxt } from './seasonMap.js';
+import { BOOSTS, wallet } from '../core/shop.js';
+import { store } from '../storage.js';
+
+/** @typedef {import('../types').Plan} Plan */
+
+/** Pausas entre jugadas (ms): tu jugada → turno rival → fin de cuarto. */
+const PAUSE = { rival: 950, quarter: 1100 };
+
+/** Texto del emparejamiento por tamaño. @param {import('../types').Career} C @param {import('../types').PosName} sp */
+function matchTxt(C, sp) {
+  const d = sizeD(C, sp), x = 2 * Math.abs(d);
+  if (!d) return 'mismo tamaño: duelo directo, sin ventajas';
+  return d > 0 ? `es más grande que tú: tus tiros de fuera hasta +${x} %, tus ataques cerca del aro hasta −${x} %; cerca del aro te castiga (+${x} %)`
+    : `es más pequeño que tú: tu juego interior hasta +${x} %, tus tiros de fuera hasta −${x} %; desde fuera te castiga (+${x} %)`;
+}
+
+/** Empieza un partido contra teamId, con las mejoras elegidas. @param {string} teamId @param {boolean} home @param {string[]} [boosts] */
+export function startMatch(teamId, home, boosts = []) {
+  const C = career(), S = app.S = M.newMatch(C, teamId, home, boosts), T = S.T;
+  if (S.boosts.length) store.put(app.cur, C); // las mejoras usadas ya no están en el inventario
+  buildScene(S, C);
+  const { n, bg } = M.startQuarter(S, C);
+  const ctx = { ind: 'El rival defiende <b>individual</b>.', zona: 'El rival defiende en <b>zona</b>: tus triples valen más, penetrar cuesta más.', pres: 'El rival hace <b>presión a toda pista</b>: más riesgo de pérdida; el pase es clave.' }[S.rp];
+  modal(`<h2>Salto inicial</h2>
+    <p class="sub">${n} posesiones clave por equipo y cuarto</p>
+    <p>Tu rival directo es <b>${esc(T.star.name)}</b> (${esc(T.star.pos.toLowerCase())}). ${esc(T.tip)} Emparejamiento: ${esc(matchTxt(C, T.star.pos))}.</p>
+    ${bg ? `<p>Primeros minutos del cuarto (juega el equipo): <b>SESE +${bg[0]}</b> · <b>${esc(T.name)} +${bg[1]}</b>. Ahora entras tú en las posesiones clave.</p>` : ''}
+    <p>${ctx}</p>
+    ${S.boosts.length ? `<p>Mejoras activas: ${S.boosts.map(id => { const b = BOOSTS.find(x => x.id === id); return b ? `<b>${b.icon} ${esc(b.name)}</b>` : ''; }).join(' · ')}.</p>` : ''}
+    <label>Elige tu defensa para todo el partido</label>
+    ${planPick('plan')}`);
+  render();
+}
+
+/** @param {Plan} k */
+export function choosePlan(k) { M.choosePlan(match(), k); closeModal(); render(); }
+/** @param {Plan} k */
+export function changePlan(k) { if (M.changePlan(match(), k)) { closeModal(); render(); } }
+
+/** Pulsar un ataque: los de lectura preguntan antes. @param {string} id */
+export function onAttack(id) {
+  const S = match(), C = career(), a = findAtk(id);
+  if (!M.canAct(S)) return;
+  if (a.read) {
+    const p = M.myProb(S, C, a);
+    modal(`<h2>${esc(a.name)}</h2><p class="sub">Lees la defensa. ¿Qué haces?</p><div class="pick">
+      <button class="opt" data-read="pass"><b>Pasar al que continúa</b><small>≈${Math.min(88, p + 4)} % · asistencia y +8 % al siguiente ataque</small></button>
+      <button class="opt" data-read="self"><b>Finalizar tú</b><small>≈${p} % · puntos para ti y posible 2+1</small></button>
+      <button class="opt" data-read="no"><b>Cancelar</b></button></div>`);
+    pendingRead = id;
+  } else play(id);
+}
+let pendingRead = '';
+/** @param {string} mode pass | self | no */
+export function onRead(mode) { closeModal(); if (mode !== 'no' && pendingRead) play(pendingRead, mode); pendingRead = ''; }
+
+/** @param {string} id @param {string} [mode] */
+function play(id, mode) {
+  const S = match(), C = career();
+  if (!M.shoot(S, C, findAtk(id), mode)) return;
+  render(); playFx(S);
+  setTimeout(() => {
+    if (app.S !== S) return;
+    M.rivalTurn(S, C); render(); playFx(S);
+    if (M.quarterDone(S)) setTimeout(() => {
+      if (app.S !== S) return;
+      if (M.endQuarter(S, C) === 'over') endGame(); else render();
+    }, PAUSE.quarter);
+  }, PAUSE.rival);
+}
+
+export function timeoutMenu() {
+  const S = match(); if (S.tm <= 0 || !M.canAct(S)) return;
+  modal(`<h2>Tiempo muerto</h2><p class="sub">Te quedan ${S.tm}. ¿Para qué lo usas?</p><div class="pick">
+     <button class="opt" data-tmk="uso"><b>Recuperar 1 uso</b><small>Del ataque que tengas más gastado.</small></button>
+     <button class="opt" data-tmk="cut"><b>Cortar la racha</b><small>El próximo ataque rival, −12 % de acierto.</small></button>
+     <button class="opt" data-tmk="def"><b>Cambiar de defensa</b><small>Ahora: ${PLANS[S.plan].toLowerCase()}.</small></button>
+     <button class="opt" data-tmk="no"><b>Cancelar</b></button></div>`);
+}
+/** @param {string} k uso | cut | def | no */
+export function onTimeout(k) {
+  if (k === 'no') return closeModal();
+  if (k === 'def') return modal(`<h2>Cambiar de defensa</h2><p class="sub">Gasta el tiempo muerto. Se mantiene hasta el final.</p>${planPick('plan2')}`);
+  if (M.timeout(match(), k === 'uso' ? 'uso' : 'cut')) { closeModal(); render(); }
+}
+
+function endGame() {
+  const S = match(), C = career(), st = S.st;
+  const res = M.finishMatch(S, C);
+  store.put(app.cur, C);
+  render();
+  const me = `#${S.P.dorsal} ${S.P.name}`, n = res.rec.stars;
+  app.moveFrom = res.rec.key; app.mapSel = ''; app.tab = 'mapa';
+  const goals = [['Ganar', n >= 1], ['Ganar de 10+', n >= 2], [`…y ${S.T.star.name}, 0 puntos con su firma (anotó ${S.starPts})`, n >= 3]];
+  modal(`<p class="bigstars">${starsTxt(n)}</p>
+   <h2>${res.win ? '¡Victoria!' : 'Derrota'} ${S.y}–${S.r}</h2>
+   ${n ? `<p class="sub">+${n} ★ · tienes ${wallet(C)} para gastar en la Tienda</p>` : ''}
+   <ul class="goals">${goals.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('')}</ul>
+   <p class="sub">SESE vs ${esc(S.T.name)} · ${esc(res.rec.title)}</p>
+   <table><tr><th>${esc(me)}</th><th></th></tr>
+   <tr><td>Puntos (en posesiones clave)</td><td>${res.pts} (${st.pts})</td></tr>
+   <tr><td>Tiros de 2 · Triples (clave)</td><td>${st.m2}/${st.a2} · ${st.m3}/${st.a3}</td></tr>
+   <tr><td>Tiros libres</td><td>${st.ftm}/${st.fta}</td></tr>
+   <tr><td>Asistencias · Rebotes · Pérdidas</td><td>${st.ast} · ${st.reb} · ${st.to}</td></tr>
+   <tr><td>Puntos de ${esc(S.T.star.name)} (firma)</td><td>${S.starPts}</td></tr></table>
+   ${jornadaHTML(res.rec)}
+   ${progressHTML(C, res.pr, res.free)}
+   ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar: el progreso se perderá al cerrar.</p>'}
+   <button class="btn main wide full" data-go="hub">Continuar</button>`);
+}
+
+/** Cambia un marcador y lo anima solo si ha cambiado. */
+/** @param {string} id @param {number} v */
+function setScore(id, v) {
+  const e = $(id); if (e.textContent === String(v)) return;
+  e.textContent = String(v); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
+}
+
+/** Pinta el partido entero a partir del estado. */
+export function render() {
+  const S = app.S; if (!S) return;
+  const C = career(), T = S.T;
+  setScore('sY', S.y); setScore('sR', S.r);
+  $('qL').textContent = M.qName(S.q);
+  $('posL').textContent = S.over ? 'Final' : `Posesiones: ${S.yLeft}`;
+  $('tmL').textContent = 'Tiempos muertos: ' + S.tm;
+  const own = S.atks.filter(a => a.id !== 'bas'), tot = own.reduce((t, a) => t + M.maxUses(S, a), 0), left = own.reduce((t, a) => t + S.usos[a.id], 0);
+  $('ybB').style.width = (left / tot * 100) + '%'; $('ybS').textContent = `#${S.P.dorsal} · ${C.pos} · usos ${left}/${tot}`;
+  $('rbB').style.width = (S.firma / T.star.usos * 100) + '%';
+  $('rbS').textContent = `#${T.sn} · ${T.star.pos} ★ · firma ${S.firma}/${T.star.usos}`;
+  const c = [`Vs ${T.star.name} (${T.star.pos.toLowerCase()})`, `Rival: ${PLANS[S.rp].toLowerCase()}`, `Tu defensa: ${PLANS[S.plan].toLowerCase()}`, S.home ? 'En casa' : 'Fuera'];
+  for (const id of S.boosts) { const b = BOOSTS.find(x => x.id === id); if (b) c.push(`${b.icon} ${b.name}`); }
+  if (S.bonus) c.push('Bonus'); if (S.q >= 4) c.push('Cansancio'); if (S.boost) c.push('Asistencia: +8 %'); if (S.yourFast) c.push('Contraataque +10 %');
+  if (S.dreb) c.push('Rebote: corres +8 %'); if (C.pos === 'Alero' && S.lastCat) c.push(`Versátil: ataca ${S.lastCat === 'in' ? 'desde fuera' : 'por dentro'} +6 %`);
+  $('chips').innerHTML = c.map((x, i) => `<span class="chip${i > 0 && i < 3 || /\+/.test(x) ? ' hot' : ''}">${esc(x)}</span>`).join('');
+  $('log').innerHTML = S.log.map(t => `<p>${esc(t)}</p>`).join('') || '<p>Elige tu primer ataque.</p>';
+  const dis = !M.canAct(S);
+  $('acts').innerHTML = S.atks.map((a, i) => {
+    const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
+    return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${rp ? `<br><b class="bad">te lo esperan −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
+  }).join('') + `<button class="btn wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd><b>Tiempo muerto</b><small>Quedan ${S.tm}</small></button>`;
+}

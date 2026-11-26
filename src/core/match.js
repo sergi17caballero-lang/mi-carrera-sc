@@ -1,0 +1,265 @@
+// @ts-check
+// Motor del partido: probabilidades, tus ataques, el turno rival, cuartos y tiempos muertos.
+// Sin DOM: la interfaz llama a estas funciones y luego pinta el estado (S).
+// Cada jugada deja el texto en S.log y el efecto visual pendiente en S.fx.
+import { ATK } from '../data/attacks.js';
+import { PLANS } from '../data/positions.js';
+import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats } from './career.js';
+import { recordMine } from './season.js';
+import { shop, consumeBoosts, usesFor } from './shop.js';
+import { R, rnd, clamp } from './rng.js';
+
+/** @typedef {import('../types').Career} Career */
+/** @typedef {import('../types').Match} Match */
+/** @typedef {import('../types').Attack} Attack */
+/** @typedef {import('../types').Plan} Plan */
+
+/** Crea el partido. boosts = mejoras de la tienda que quieres usar (se gastan del inventario).
+ * @param {Career} C @param {string} teamId @param {boolean} home @param {string[]} [boosts] @returns {Match} */
+export function newMatch(C, teamId, home, boosts = []) {
+  const T = teamEff(C, teamId), used = consumeBoosts(C, boosts), on = /** @param {string} id */ id => used.includes(id);
+  const atks = C.eq.map(id => ATK.find(a => a.id === id)).filter(/** @returns {a is Attack} */ a => !!a && unlocked(C, a))
+    .concat(/** @type {Attack} */(ATK.find(a => a.id === 'bas')));
+  const S = /** @type {Match} */({
+    T, atks, P: Object.assign({ name: C.name, dorsal: C.dorsal }, C.attr), home,
+    y: 0, r: 0, q: 1, yLeft: 0, rLeft: 0, usos: Object.fromEntries(atks.map(a => [a.id, a.id === 'bas' ? a.usos : usesFor(C, a.id) + (on('warm') ? 1 : 0)])),
+    firma: T.star.usos, tm: 2 + (shop(C).tm ? 1 : 0) + (on('tmx') ? 1 : 0),
+    plan: 'ind', rp: 'ind', heat: {}, bonus: false, presUsed: 0, boost: 0, fast: 0, rivalFast: 0, cut: 0, yourFast: 0, dreb: 0,
+    lastCat: null, lastBg: [0, 0],
+    st: { pts: 0, m2: 0, a2: 0, m3: 0, a3: 0, ftm: 0, fta: 0, ast: 0, reb: 0, to: 0 }, starPts: 0, log: [],
+    xp: { tiro: 0, pase: 0, fin: 0, fis: 0, def: 0 }, busy: false, over: false, fx: null,
+    maxUsos: {}, boosts: used, noFatigue: on('iso'), firmaPen: on('video') ? 12 : 0, clutch: on('talk') ? 6 : 0,
+    early: on('warm') ? 5 : 0, teamEarly: on('warm') ? 2 : 0, teamLate: (on('iso') ? 3 : 0) + (on('talk') ? 4 : 0), oppPen: on('video') ? 1 : 0,
+  });
+  S.maxUsos = { ...S.usos };
+  return S;
+}
+
+/** @param {Match} S @param {string} t */
+export function say(S, t) { S.log.unshift(t); S.log = S.log.slice(0, 4); }
+/** @param {Match} S */
+const me = S => '#' + S.P.dorsal + ' ' + S.P.name;
+/** @param {number} q */
+export const qName = q => q <= 4 ? q + 'C' : 'Prórroga' + (q > 5 ? ' ' + (q - 4) : '');
+/** @param {Match} S @param {Attack} a */
+const attrVal = (S, a) => a.attr === 'pf' ? (S.P.pase + S.P.fin) / 2 : a.attr === 'ff' ? (S.P.fin + S.P.fis) / 2 : a.attr === 'tf' ? (S.P.tiro + S.P.fin) / 2 : S.P[a.attr];
+/** Multiplicador de experiencia: más contra rivales buenos y en finales apretados. @param {Match} S */
+const kXP = S => ((S.T.tiro + S.T.fin + S.T.def + S.T.fis) / 4 / 55) * (S.q >= 4 && Math.abs(S.y - S.r) <= 5 ? 1.5 : 1);
+/** @param {Match} S @param {import('../types').AttrKey} k @param {number} v */
+function addXP(S, k, v) { S.xp[k] = Math.min(15, S.xp[k] + v * kXP(S)); }
+/** @param {Match} S */
+const fatigue = S => S.q >= 4 && !S.noFatigue ? Math.max(0, 60 - S.P.fis) * 0.3 + S.presUsed * 1.5 : 0;
+
+/** @param {Attack} a @returns {'in'|'out'|null} */
+export const catOf = a => (a.sz || 0) < 0 ? 'in' : (a.sz || 0) > 0 ? 'out' : null;
+/** Bonus de versatilidad del alero. @param {Match} S @param {Career} C @param {Attack} a */
+export const versB = (S, C, a) => { const c = catOf(a); return C.pos === 'Alero' && S.lastCat && c && c !== S.lastCat ? 6 : 0; };
+/** Penalización por repetir: la defensa te lo espera. @param {Match} S @param {Attack} a */
+export const readPen = (S, a) => Math.round(7 * ((S.heat || {})[a.mm || a.id] || 0));
+/** @param {Match} S @param {Attack} a */
+const myTO = (S, a) => { let t = a.to; if (S.rp === 'pres') t += Math.max(2, 10 - (S.P.pase - 50) * .2); return t; };
+
+/** Tu probabilidad de acierto con un ataque (8–88 %). @param {Match} S @param {Career} C @param {Attack} a */
+export function myProb(S, C, a) {
+  const oppDef = S.T.def * .6 + S.T.star.def * .4;
+  let p = a.p + (attrVal(S, a) - 50) * .4 - (oppDef - 50) * .3;
+  if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
+  p -= readPen(S, a);
+  const dz = sizeD(C, S.T.star.pos); let mm = 2 * dz * (a.sz || 0); if (a.big && dz >= 3) mm += a.big;
+  p += mm + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
+  return Math.round(clamp(p, 8, 88));
+}
+
+/** Empieza el cuarto: defensa rival, minutos de fondo del equipo y posesiones clave.
+ * @param {Match} S @param {Career} C @returns {{n:number, bg:[number,number]|null}} */
+export function startQuarter(S, C) {
+  const T = S.T;
+  const w = T.plan; let x = rnd(), acc = 0; S.rp = 'ind';
+  for (const k of /** @type {Plan[]} */(['ind', 'zona', 'pres'])) { acc += w[k]; if (x < acc) { S.rp = k; break; } }
+  S.bonus = S.q >= 3 && rnd() < .5;
+  const n = S.q <= 4 ? (T.ritmo >= 5 ? 3 : 2) : 1; S.yLeft = n; S.rLeft = n;
+  /** @type {[number,number]|null} */ let bg = null;
+  if (S.q <= 4) {
+    const teamBoost = S.q >= 4 ? S.teamLate : S.q <= 2 ? S.teamEarly : 0;
+    const k = 14 + (T.ritmo - 4) * 2 - (T.ritmo >= 5 ? 1 : 0), avg = (T.tiro + T.pase + T.fin + T.fis + T.def) / 5; let by = 0, br = 0;
+    for (let i = 0; i < k; i++) {
+      if (R() < 42 + (seseStr(C) - 55) * .6 + (S.home ? 2 : 0) + teamBoost) by += R() < 25 ? 3 : 2;
+      if (R() < 42 + (avg - 55) * .6 + (S.home ? 0 : 2) - S.oppPen) br += R() < 30 ? 3 : 2;
+    }
+    S.y += by; S.r += br; S.lastBg = bg = [by, br]; S.st.bg = (S.st.bg || 0) + Math.round(by * share(C));
+  }
+  if (S.q > 1) {
+    if (S.plan === 'pres') S.presUsed++;
+    const c = [`${qName(S.q)} · ${S.y}–${S.r}`];
+    if (S.q <= 4) c.push(`primeros minutos: SESE +${S.lastBg[0]}, ${T.name} +${S.lastBg[1]}`);
+    c.push({ ind: 'el rival defiende individual', zona: 'el rival defiende en zona', pres: 'el rival presiona a toda pista' }[S.rp]);
+    if (S.bonus) c.push('bonus'); if (S.q >= 4) c.push('cansancio');
+    say(S, c.join(' · ') + '.');
+  }
+  return { n, bg };
+}
+/** Defensa elegida al empezar. @param {Match} S @param {Plan} k */
+export function choosePlan(S, k) { S.plan = k; if (k === 'pres') S.presUsed++; say(S, `Defendéis en ${PLANS[k].toLowerCase()} todo el partido.`); }
+
+/** ¿Puedes atacar ahora? @param {Match} S */
+export const canAct = S => !S.busy && !S.over && S.yLeft > 0;
+/** Usos con los que empezó el partido (incluye mejoras). @param {Match} S @param {Attack} a */
+export const maxUses = (S, a) => S.maxUsos[a.id];
+/** Usos restantes (Infinity para el tiro básico). @param {Match} S @param {Attack} a */
+export const usesLeft = (S, a) => a.id === 'bas' ? Infinity : S.usos[a.id];
+
+/** Tu ataque. mode = 'pass' | 'self' para los ataques con lectura. Devuelve false si no se puede.
+ * Después hay que llamar a rivalTurn. @param {Match} S @param {Career} C @param {Attack} a @param {string} [mode] */
+export function shoot(S, C, a, mode) {
+  if (!canAct(S)) return false;
+  if (a.id !== 'bas' && S.usos[a.id] <= 0) return false;
+  if (a.id !== 'bas') S.usos[a.id]--;
+  S.busy = true; S.yLeft--; S.fx = { s: 'y', v0: S.y, to: false };
+  const p = myProb(S, C, a), usedBoost = S.boost > 0;
+  const fam = a.mm || a.id; for (const k in S.heat) S.heat[k] = Math.max(0, S.heat[k] - .5); S.heat[fam] = (S.heat[fam] || 0) + 1;
+  S.boost = 0; S.yourFast = 0; S.dreb = 0; const cat = catOf(a); if (cat) S.lastCat = cat;
+  const nm = a.name.toLowerCase();
+  if (R() < myTO(S, a)) { S.fx.to = true; S.st.to++; S.rivalFast = 15; say(S, `${me(S)} intenta ${nm}… ¡pérdida! Contraataque rival.`); return true; }
+  const made = R() < p + (a.read && mode === 'pass' ? 4 : 0);
+  const passMode = a.pass || (a.read ? mode === 'pass' : a.split && R() < 50);
+  if (passMode) {
+    if (made) { S.y += 2; S.st.ast++; S.boost = 8; addXP(S, 'pase', 3); say(S, `${me(S)} — ${nm}: ¡canasta y asistencia! Tu próximo ataque, +8 %.`); }
+    else { addXP(S, 'pase', 1); say(S, `${me(S)} — ${nm}: buen pase, pero falla el compañero.`); offReb(S, C); }
+    return true;
+  }
+  const xk = a.attr === 'pf' || a.attr === 'ff' || a.attr === 'tf' ? 'fin' : a.attr;
+  if (a.pts === 3) S.st.a3++; else S.st.a2++;
+  if (made) {
+    if (a.pts === 3) S.st.m3++; else S.st.m2++;
+    S.y += a.pts; S.st.pts += a.pts; addXP(S, xk, 3);
+    let t = `${me(S)} — ${nm}: ¡${a.pts === 3 ? 'triple' : 'canasta'}!` + (usedBoost ? ' (con ventaja de base)' : '');
+    if (R() < a.foul) { addXP(S, 'fis', 2); const m = ft(S, 1); t += m ? ' ¡2+1!' : ' Falla el adicional.'; }
+    say(S, t);
+  } else {
+    addXP(S, xk, 1);
+    if (S.bonus && a.pts === 2 && R() < 25) { addXP(S, 'fis', 2); const m = ft(S, 2); say(S, `${me(S)} recibe falta en ${nm}: ${m} de 2 tiros libres.`); }
+    else { say(S, `${me(S)} — ${nm}: falla.`); offReb(S, C); }
+  }
+  return true;
+}
+/** Tiros libres. @param {Match} S @param {number} n */
+function ft(S, n) {
+  let m = 0;
+  for (let i = 0; i < n; i++) { S.st.fta++; if (R() < clamp(60 + (S.P.tiro - 50) * .5, 30, 92)) { m++; S.st.ftm++; } }
+  if (m) { S.y += m; S.st.pts += m; }
+  return m;
+}
+/** Rebote ofensivo tras tu fallo. @param {Match} S @param {Career} C */
+function offReb(S, C) {
+  const piv = C.pos === 'Pívot';
+  if (R() < 13 + (S.P.fis - 50) * .2 + (piv ? 18 : C.pos === 'Ala-pívot' ? 6 : 0)) {
+    const mine = R() < (piv ? 75 : 35); if (mine) { S.st.reb++; addXP(S, 'fis', 2); }
+    const ok = R() < 45; if (ok) S.y += 2;
+    say(S, `Rebote ofensivo ${mine ? 'de ' + me(S) : 'del SESE'}: ${ok ? '¡segunda oportunidad anotada!' : 'pero no entra.'}`);
+  }
+}
+
+/** Turno del rival: elige ataque (triple, penetración, poste, tiro o su firma) y lo resuelve.
+ * @param {Match} S @param {Career} C */
+export function rivalTurn(S, C) {
+  if (S.over) return;
+  const T = S.T, late = S.q >= 4 && S.rLeft <= 2, diff = S.r - S.y;
+  /** @type {Record<string, number>} */
+  const w = { triple: T.tiro, pen: T.fin, poste: T.fis * .6 + T.fin * .4, bas: 20, firma: S.firma > 0 ? 38 : 0 };
+  if (late && diff < -2) { w.triple *= 2.5; w.firma *= 1.5; }
+  if (late && diff > 0) { w.triple *= .5; w.bas *= 2; }
+  const tot = Object.values(w).reduce((s, v) => s + v, 0); let x = rnd() * tot, type = 'bas';
+  for (const k in w) { x -= w[k]; if (x <= 0) { type = k; break; } }
+  S.rLeft--; S.fx = { s: 'r', v0: S.r, to: false };
+  /** @type {Record<string, number>} */ const base = { triple: 34, pen: 50, poste: 48, bas: 40 };
+  /** @type {Record<string, import('../types').AttrKey>} */ const attrOf = { triple: 'tiro', pen: 'fin', poste: 'fin', bas: 'tiro' };
+  const firma = type === 'firma', star = T.star;
+  let pts = type === 'triple' ? 3 : 2, p, near, label;
+  if (firma) {
+    S.firma--; near = star.near; pts = star.pts; p = star.p; label = `${star.name} — ${star.firma}`;
+    if (star.creator && rnd() < .5) { pts = 3; p = 42; near = false; label = `${star.name} saca el balón desde el poste para un triple`; }
+  } else {
+    p = base[type] + (T[attrOf[type]] - 50) * .4; near = type === 'pen' || type === 'poste';
+    label = { triple: 'triple', pen: 'penetración', poste: 'juego al poste', bas: 'tiro de media' }[type];
+  }
+  const d = (S.P.def - 50) * (firma ? .5 : S.plan === 'ind' ? .3 : .15);
+  let eff = 0, to = clamp(6 + (55 - T.pase) * .15, 2, 15);
+  if (S.plan === 'zona') eff = near ? -10 : 7;
+  if (S.plan === 'pres') { to += 10; eff = 4; }
+  if (firma && star.hard) eff *= .4;
+  if (firma) {
+    const dz = sizeD(C, star.pos); if (near) eff += 2 * dz; else if (dz < 0) eff -= 2 * dz;
+    eff -= S.firmaPen;
+    if (C.pos === 'Escolta') eff -= 6; if (C.branch === 'Especialista defensivo') eff -= 6; if (C.branch === '3&D') eff -= 4;
+  }
+  if (C.branch === 'Especialista defensivo') to += 4;
+  p = clamp(p - d + eff + (S.home ? 0 : 2.5) + S.rivalFast - S.cut - S.oppPen, 8, 88);
+  S.rivalFast = 0; S.cut = 0;
+  const who = firma ? '' : T.name + ': ';
+  if (R() < to) { S.fx.to = true; S.yourFast = 10; say(S, `${who}${label}… ¡pérdida! Robo para el SESE (+10 % en tu próximo ataque).`); addXP(S, 'def', 1.5); }
+  else if (R() < p) { S.r += pts; if (firma) S.starPts += pts; say(S, `${who}${label}: ${pts === 3 ? '¡triple!' : 'canasta.'}`); }
+  else {
+    addXP(S, 'def', 1.5);
+    const orc = 22 + (T.fis - 50) * .3 + (star.reb || 0) - (C.pos === 'Pívot' ? 8 : 0);
+    if (R() < orc) { const ok = R() < 45; if (ok) S.r += 2; say(S, `${who}${label}: falla, pero ${star.reb ? star.name + ' coge' : 'cogen'} el rebote ofensivo${ok ? ' y anotan.' : '. No entra.'}`); }
+    else {
+      const mine = R() < (C.pos === 'Pívot' ? 55 : C.pos === 'Ala-pívot' ? 45 : 18) + (S.P.fis - 50) * .2;
+      if (mine) { S.st.reb++; addXP(S, 'fis', 2); if (C.pos === 'Ala-pívot') S.dreb = 8; }
+      say(S, `${who}${label}: falla. Rebote ${mine ? 'de ' + me(S) : 'del SESE'}.`);
+    }
+  }
+  S.busy = false;
+}
+
+/** ¿Se han jugado todas las posesiones del cuarto? @param {Match} S */
+export const quarterDone = S => S.yLeft <= 0 && S.rLeft <= 0;
+/** Cierra el cuarto. Devuelve 'over' si el partido ha terminado; si no, empieza el siguiente.
+ * @param {Match} S @param {Career} C @returns {'over'|'next'} */
+export function endQuarter(S, C) {
+  if (S.q >= 4 && S.y !== S.r) { S.over = true; return 'over'; }
+  S.q++; startQuarter(S, C); return 'next';
+}
+
+/** Tiempo muerto: 'uso' recupera un uso, 'cut' corta la racha. @param {Match} S @param {'uso'|'cut'} kind */
+export function timeout(S, kind) {
+  if (S.tm <= 0 || S.busy || S.over) return false;
+  S.tm--;
+  if (kind === 'uso') {
+    const a = S.atks.filter(a => a.id !== 'bas').sort((a, b) => S.usos[a.id] / maxUses(S, a) - S.usos[b.id] / maxUses(S, b))[0];
+    S.usos[a.id] = Math.min(maxUses(S, a), S.usos[a.id] + 1); say(S, `Tiempo muerto: recuperas 1 uso de ${a.name.toLowerCase()}.`);
+  } else { S.cut = 12; say(S, 'Tiempo muerto para cortar la racha: el próximo ataque rival, −12 %.'); }
+  return true;
+}
+/** Tiempo muerto para cambiar de defensa. @param {Match} S @param {Plan} k */
+export function changePlan(S, k) {
+  if (S.tm <= 0) return false;
+  S.tm--; S.plan = k; say(S, `Tiempo muerto: cambiáis a defensa ${PLANS[k].toLowerCase()}.`);
+  return true;
+}
+
+/** Aplica el partido terminado a la carrera (experiencia, puntos libres, estadísticas y jornada).
+ * @param {Match} S @param {Career} C */
+export function finishMatch(S, C) {
+  S.over = true;
+  const win = S.y > S.r, opp = S.T.id;
+  const pr = applyXP(C, S.xp), free = freeFor(C, win, S.y - S.r, opp); C.free += free;
+  const pts = addCareerStats(C, S.st, win, opp);
+  const rec = recordMine(C, S.y, S.r, { starPts: S.starPts });
+  return { win, pts, pr, free, rec };
+}
+
+/** Elección automática (mejor valor esperado). La usan las pruebas y la simulación de equilibrio.
+ * @param {Match} S @param {Career} C */
+export function autoPick(S, C) {
+  return S.atks.filter(a => usesLeft(S, a) > 0).sort((x, y) => myProb(S, C, y) * y.pts - myProb(S, C, x) * x.pts)[0];
+}
+/** Juega un partido entero sin interfaz (pruebas y equilibrio). @param {Match} S @param {Career} C @param {Plan} [plan] */
+export function autoplay(S, C, plan = 'ind') {
+  startQuarter(S, C); choosePlan(S, plan);
+  for (let it = 0; it < 400 && !S.over; it++) {
+    if (canAct(S)) { shoot(S, C, autoPick(S, C), 'pass'); rivalTurn(S, C); }
+    else if (quarterDone(S)) endQuarter(S, C);
+    else if (S.rLeft > 0) rivalTurn(S, C);
+  }
+  return S;
+}

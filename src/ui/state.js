@@ -1,0 +1,24 @@
+// @ts-check
+// Estado de la interfaz: qué carrera está abierta, el partido en curso y los formularios.
+
+/** @typedef {'mapa'|'jugador'|'tienda'|'liga'} Tab */
+
+export const app = {
+  /** carrera abierta @type {import('../types').Career|null} */ C: null,
+  /** ranura de la carrera abierta */ cur: -1,
+  /** partido en curso @type {import('../types').Match|null} */ S: null,
+  /** formulario de carrera nueva: ranura abierta o false */ newForm: /** @type {number|false} */(false),
+  newPos: /** @type {import('../types').PosName} */('Base'),
+  /** confirmaciones de dos toques (borrar / sobrescribir) */ delAsk: -1, bkAsk: -1,
+  /** aviso para la ficha */ hubMsg: '',
+  /** pestaña de la ficha */ tab: /** @type {Tab} */('mapa'),
+  /** mejoras elegidas para el próximo partido @type {string[]} */ boosts: [],
+  /** nodo del mapa seleccionado ('' = el que toca) */ mapSel: '',
+  /** partido recién jugado: el muñeco avanza desde ahí */ moveFrom: '',
+  /** no recentrar el mapa al repintar (al tocar un nodo) */ keepMapScroll: false,
+};
+
+/** Carrera abierta (error si no hay). */
+export function career() { if (!app.C) throw new Error('No hay carrera abierta'); return app.C; }
+/** Partido en curso (error si no hay). */
+export function match() { if (!app.S) throw new Error('No hay partido'); return app.S; }

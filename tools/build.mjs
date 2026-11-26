@@ -1,0 +1,50 @@
+// Construye dist/index.html: un único archivo con el CSS y todos los módulos dentro.
+// Sirve para publicar el juego y para abrirlo con doble clic, sin servidor.
+// Sin dependencias: cada módulo se envuelve en una función y sus exports se pasan por objetos.
+// Uso: node tools/build.mjs
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, resolve, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const IMPORT_RE = /^import\s+(?:\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+'([^']+)';?\s*$/gm;
+const EXPORT_RE = /^export\s+(?:async\s+)?(function\*?|const|let|class)\s+([\w$]+)/gm;
+
+/** @type {Map<string, {id:string, code:string}>} */
+const mods = new Map();
+const order = [];
+const visiting = new Set();
+
+function load(file) {
+  if (mods.has(file)) return mods.get(file);
+  if (visiting.has(file)) throw new Error(`Importación circular en ${relative(root, file)}`);
+  visiting.add(file);
+  let src = readFileSync(file, 'utf8');
+  const id = '__m_' + relative(root, file).replace(/[^a-zA-Z0-9]/g, '_');
+  src = src.replace(IMPORT_RE, (_, ns, names, spec) => {
+    const dep = load(resolve(dirname(file), spec));
+    if (ns) return `const ${ns} = ${dep.id};`;
+    return `const { ${names.trim().replace(/\s+as\s+/g, ': ')} } = ${dep.id};`;
+  });
+  if (/^\s*import\s/m.test(src)) throw new Error(`Import no soportado en ${relative(root, file)}`);
+  const names = [];
+  src = src.replace(EXPORT_RE, (_, kind, name) => { names.push(name); return `${kind} ${name}`; });
+  if (/^export\s/m.test(src)) throw new Error(`Export no soportado en ${relative(root, file)}`);
+  const mod = { id, code: `const ${id} = (() => {\n${src}\nreturn { ${names.join(', ')} };\n})();` };
+  visiting.delete(file); mods.set(file, mod); order.push(mod);
+  return mod;
+}
+
+load(resolve(root, 'src/main.js'));
+const js = `(() => {\n'use strict';\n${order.map(m => m.code).join('\n\n')}\n})();`;
+if (/<\/script/i.test(js)) throw new Error('El código contiene </script>');
+new Function(js); // comprobación de sintaxis
+
+const css = readFileSync(resolve(root, 'src/styles.css'), 'utf8');
+let html = readFileSync(resolve(root, 'index.html'), 'utf8')
+  .replace('<link rel="stylesheet" href="src/styles.css">', () => `<style>\n${css}</style>`)
+  .replace(/<!-- BUILD:SCRIPT -->[\s\S]*<!-- \/BUILD:SCRIPT -->/, () => `<script>\n${js}\n</script>`);
+
+mkdirSync(resolve(root, 'dist'), { recursive: true });
+writeFileSync(resolve(root, 'dist/index.html'), html);
+console.log(`dist/index.html · ${order.length} módulos · ${(html.length / 1024).toFixed(0)} KB`);
