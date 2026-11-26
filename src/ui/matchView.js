@@ -201,6 +201,6 @@ export function render() {
   $('acts').innerHTML = S.atks.map((a, i) => {
     const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
     const sbTxt = traitChips(C, S.T.star, a, '<br>');
-    return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${sbTxt}${rp ? `<br><b class="bad">te lo esperan −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
+    return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${sbTxt}${rp ? `<br><b class="bad">te esperan ${esc(M.familyName(a))} −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
   }).join('') + `<button class="btn wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd><b>Tiempo muerto</b><small>Quedan ${S.tm}</small></button>`;
 }

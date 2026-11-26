@@ -58,3 +58,14 @@ test('las estrellas de 3ª FEB tienen físico y un rival sin dato usa el del equ
   const C = newCareer('X', 7, 'Base'); newSeason(C);
   for (const id of ['tgn', 'mat', 'inc', 'mol', 'esp']) assert.ok(typeof teamEff(C, id).star.fis === 'number', id);
 });
+
+test('«te lo esperan» va por familias: usar el poste penaliza también el reverso', async () => {
+  const { shoot, readPen, familyName, startQuarter } = await import('../src/core/match.js');
+  const C = newCareer('X', 7, 'Pívot'); C.attr.fin = 62; newSeason(C);
+  const S = newMatch(C, 'tgn', true); startQuarter(S, C);
+  shoot(S, C, findAtk('post'), 'pass');
+  assert.ok(readPen(S, findAtk('spin')) > 0, 'el reverso también te lo esperan');
+  assert.equal(readPen(S, findAtk('hook')), 0, 'el gancho no');
+  assert.equal(familyName(findAtk('spin')), 'juego de poste');
+  assert.equal(familyName(findAtk('dunk')), 'continuación');
+});

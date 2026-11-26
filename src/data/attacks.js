@@ -26,7 +26,7 @@ export const ATK=[
  {id:'power',good:'small',bad:'fis',pos:'Pívot',sz:-1,name:'Juego de fuerza',attr:'fis',p:50,pts:2,usos:6,to:6,foul:28,zona:-6,pres:0,mm:'post',req:['fin',66],br:'Dominador',desc:'Buscas el contacto: muchísimos 2+1 y tiros libres.'},
  {id:'face',good:'fis',bad:'def',pos:'Pívot',sz:-.25,name:'Cara al aro',attr:'tf',p:50,pts:2,usos:6,to:4,foul:10,zona:-3,pres:0,mm:'post',req:['tiro',52],br:'Moderno',desc:'Desde el poste, te giras: tiro o bote según te defiendan.'},
  {id:'hpass',good:'def',bad:'small',pos:'Pívot',sz:0,name:'Pase desde el poste',attr:'pase',p:60,pts:2,usos:4,to:12,foul:3,zona:2,pres:2,pass:true,req:['pase',58],br:'Moderno',desc:'Doblan sobre ti y encuentras al tirador: asistencia y +8 % al siguiente ataque.'},
- {id:'spin',good:'fis',bad:'def',pos:'Pívot',sz:-1,name:'Reverso',attr:'fin',p:50,pts:2,usos:6,to:5,foul:12,zona:-6,pres:0,req:['fin',62],desc:'De espaldas, el defensor se apoya y giras hacia el otro lado. Castiga a los físicos; los listos lo leen.'},
+ {id:'spin',good:'fis',bad:'def',pos:'Pívot',sz:-1,name:'Reverso',attr:'fin',p:50,pts:2,usos:6,to:5,foul:12,zona:-6,pres:0,mm:'post',req:['fin',62],desc:'De espaldas, el defensor se apoya y giras hacia el otro lado. Castiga a los físicos; los listos lo leen.'},
  {id:'off3',pos:'Escolta',sz:1,name:'Triple tras indirecto',attr:'tiro',p:36,pts:3,usos:6,to:3,foul:2,zona:5,pres:-2,desc:'Sales de un bloqueo indirecto y tiras sin bote.'},
  {id:'cas',pos:'Escolta',sz:1,name:'Catch and shoot',attr:'tiro',p:37,pts:3,usos:6,to:2,foul:1,zona:8,pres:-4,desc:'Recibes y tiras: letal contra la zona, sufre contra la presión.'},
  {id:'mids',pos:'Escolta',sz:.5,name:'Tiro de media',attr:'tiro',p:42,pts:2,usos:6,to:2,foul:3,zona:3,pres:0,desc:'Tiro seguro de dos.'},

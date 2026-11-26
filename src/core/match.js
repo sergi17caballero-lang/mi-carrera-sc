@@ -57,6 +57,10 @@ export const catOf = a => (a.sz || 0) < 0 ? 'in' : (a.sz || 0) > 0 ? 'out' : nul
 export const versB = (S, C, a) => { const c = catOf(a); return C.pos === 'Alero' && S.lastCat && c && c !== S.lastCat ? 6 : 0; };
 /** Penalización por repetir: la defensa te lo espera. @param {Match} S @param {Attack} a */
 export const readPen = (S, a) => Math.round(7 * ((S.heat || {})[a.mm || a.id] || 0));
+/** Nombres de familia que no son el nombre de un movimiento. */
+const FAMILY_TXT = /** @type {Record<string, string>} */({ post: 'juego de poste' });
+/** Qué tipo de jugada te leen con este movimiento (los de la misma familia se penalizan juntos). @param {Attack} a */
+export const familyName = a => { const f = a.mm || a.id; return FAMILY_TXT[f] || (ATK.find(x => x.id === f)?.name || a.name).toLowerCase(); };
 /** @param {Match} S @param {Attack} a */
 const myTO = (S, a) => { let t = a.to; if (S.rp === 'pres') t += Math.max(2, 10 - (S.P.pase - 50) * .2); return t; };
 

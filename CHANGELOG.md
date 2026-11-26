@@ -12,6 +12,10 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Medido: con los mismos atributos, el mejor plan gana 5–15 puntos más que el peor contra casi todos los rivales. Base 57 %, pívot 62 % con los 4 iniciales.
 - Las posiciones ocultas siguen con la regla antigua del tamaño.
 
+### «Te lo esperan» explicado (duda de Sergi jugando)
+- El botón dice qué tipo de jugada te leen: «te esperan juego de poste −7 %». Los movimientos de la misma familia se penalizan juntos (poste bajo, juego de fuerza, cara al aro y reverso; continuación y mate; pick and roll y su lectura; triple tras bote y step-back; penetración y eurostep).
+- El Reverso pasa a la familia del juego de poste: antes se podía alternar con Poste bajo sin penalización.
+
 ## [1.0] · 26/11/2026 · v1 cerrada
 Todos los criterios de la v1 comprobados con el primer tester: acabó la temporada sin ayuda, empezó otra por su cuenta, entendió usos y % sin preguntar, partidos de 5 minutos o menos y victorias equilibradas.
 
