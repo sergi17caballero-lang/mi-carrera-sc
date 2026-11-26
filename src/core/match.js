@@ -105,7 +105,7 @@ export function startQuarter(S, C) {
   return { n, bg };
 }
 /** Defensa elegida al empezar. @param {Match} S @param {Plan} k */
-export function choosePlan(S, k) { S.plan = k; if (k === 'pres') S.presUsed++; say(S, `Defendéis en ${PLANS[k].toLowerCase()} todo el partido.`); }
+export function choosePlan(S, k) { S.plan = k; S.planSet = true; if (k === 'pres') S.presUsed++; say(S, `Defendéis en ${PLANS[k].toLowerCase()} todo el partido.`); }
 
 /** ¿Puedes atacar ahora? @param {Match} S */
 export const canAct = S => !S.busy && !S.over && S.yLeft > 0;
@@ -246,7 +246,7 @@ export function changePlan(S, k) {
 /** Aplica el partido terminado a la carrera (experiencia, puntos libres, estadísticas y jornada).
  * @param {Match} S @param {Career} C */
 export function finishMatch(S, C) {
-  S.over = true;
+  S.over = true; C.live = null;
   const win = S.y > S.r, opp = S.T.id;
   const pr = applyXP(C, S.xp), free = freeFor(C, win, S.y - S.r, opp); C.free += free;
   const pts = addCareerStats(C, S.st, win, opp);

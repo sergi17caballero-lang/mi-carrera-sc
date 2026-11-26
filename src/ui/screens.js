@@ -13,6 +13,8 @@ import { $, esc, modal } from './dom.js';
 import { progressHTML, jornadaHTML, resLine } from './parts.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
 import { app, career } from './state.js';
+import { liveOf } from '../core/live.js';
+import { resumeMatch } from './matchView.js';
 
 /** @typedef {import('../types').Career} Career */
 
@@ -24,7 +26,7 @@ const record = c => `${c.st.gp} partido${c.st.gp === 1 ? '' : 's'} · ${c.st.w}V
 export function showSlots() {
   store.load(); app.S = null;
   modal(`<h1>Mi carrera SC</h1><p class="sub">Jugador del SESE en 3ª FEB. Elige una carrera.</p>
-   <div class="pick">${store.slots.map((c, i) => c ? `<div class="opt"><b>${esc(c.name)} · #${esc(c.dorsal)}</b><small>${esc(c.pos || 'Base')} · ${c.lg ? LEAGUES[c.lg].name + ' · ' : ''}${c.sea ? 'Temporada ' + c.sea.n + ' · ' : ''}${record(c)}</small>
+   <div class="pick">${store.slots.map((c, i) => c ? `<div class="opt"><b>${esc(c.name)} · #${esc(c.dorsal)}</b><small>${esc(c.pos || 'Base')} · ${c.lg ? LEAGUES[c.lg].name + ' · ' : ''}${c.sea ? 'Temporada ' + c.sea.n + ' · ' : ''}${record(c)}${c.live ? ' · <b>partido a medias</b>' : ''}</small>
      <div class="row mt8"><button class="btn main" data-slot="${i}">Continuar</button><button class="btn" data-del="${i}">${app.delAsk === i ? '¿Seguro? Toca otra vez' : 'Borrar'}</button></div></div>`
     : `<button class="opt" data-new="${i}"><b>Ranura ${i + 1} · vacía</b><small>Empezar una carrera nueva</small></button>`).join('')}</div>
    ${app.newForm !== false ? `<div class="opt mt10"><b>Nueva carrera · ranura ${app.newForm + 1}</b><div class="row"><div><label for="fN">Nombre</label><input id="fN" value="Sergi" maxlength="16"></div>
@@ -43,7 +45,10 @@ export function deleteSlot(i) {
   showSlots();
 }
 /** @param {number} i */
-export function openSlot(i) { const c = store.slots[i]; if (!c) return; app.cur = i; app.C = K.migrate(c); app.delAsk = -1; showHub(); }
+export function openSlot(i) {
+  const c = store.slots[i]; if (!c) return; app.cur = i; app.C = K.migrate(c); app.delAsk = -1;
+  if (!resumeMatch()) showHub(); // con un partido a medias, se vuelve directamente a la pista
+}
 export function createCareer() {
   if (app.newForm === false) return;
   const n = /** @type {HTMLInputElement} */($('fN')).value.trim() || 'Jugador';
@@ -139,6 +144,7 @@ export function nextOpponent() {
 }
 
 export function simulateMine() {
+  if (liveOf(career())) return showHub(); // hay un partido a medias: se continúa, no se simula
   const C = career(), r = SE.simMine(C); save();
   app.moveFrom = r.rec.key; app.mapSel = ''; app.tab = 'mapa';
   modal(`<p class="bigstars">${starsTxt(r.rec.stars)}</p><h2>${r.win ? 'Victoria' : 'Derrota'} ${r.y}–${r.r} (simulado)</h2><p class="sub">SESE vs ${esc(K.tName(r.opp))} · ${esc(r.rec.title)} · ${r.pts} puntos tuyos (estimados)</p>

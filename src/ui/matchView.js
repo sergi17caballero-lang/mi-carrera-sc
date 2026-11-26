@@ -12,11 +12,15 @@ import { app, career, match } from './state.js';
 import { starsTxt } from './seasonMap.js';
 import { BOOSTS, wallet } from '../core/shop.js';
 import { store } from '../storage.js';
+import { keep, liveOf, thaw, settle } from '../core/live.js';
 
 /** @typedef {import('../types').Plan} Plan */
 
 /** Pausas entre jugadas (ms): tu jugada → turno rival → fin de cuarto. */
 const PAUSE = { rival: 950, quarter: 1100 };
+
+/** Guarda el partido tal como está (para poder dejarlo a medias). @param {import('../types').Match} S */
+function persist(S) { const C = career(); keep(S, C); store.put(app.cur, C); }
 
 /** Texto del emparejamiento por tamaño. @param {import('../types').Career} C @param {import('../types').PosName} sp */
 function matchTxt(C, sp) {
@@ -29,9 +33,9 @@ function matchTxt(C, sp) {
 /** Empieza un partido contra teamId, con las mejoras elegidas. @param {string} teamId @param {boolean} home @param {string[]} [boosts] */
 export function startMatch(teamId, home, boosts = []) {
   const C = career(), S = app.S = M.newMatch(C, teamId, home, boosts), T = S.T;
-  if (S.boosts.length) store.put(app.cur, C); // las mejoras usadas ya no están en el inventario
   buildScene(S, C);
   const { n, bg } = M.startQuarter(S, C);
+  persist(S); // desde aquí el partido existe: cerrar la pestaña no lo borra (ni devuelve las mejoras)
   const ctx = { ind: 'El rival defiende <b>individual</b>.', zona: 'El rival defiende en <b>zona</b>: tus triples valen más, penetrar cuesta más.', pres: 'El rival hace <b>presión a toda pista</b>: más riesgo de pérdida; el pase es clave.' }[S.rp];
   modal(`<h2>Salto inicial</h2>
     <p class="sub">${n} posesiones clave por equipo y cuarto</p>
@@ -44,10 +48,24 @@ export function startMatch(teamId, home, boosts = []) {
   render();
 }
 
+/** Continúa el partido guardado en la carrera. Devuelve false si no hay ninguno. */
+export function resumeMatch() {
+  const C = career(), L = liveOf(C); if (!L) return false;
+  closeModal(); // venga de donde venga (lista de carreras o mapa), se vuelve a la pista
+  const S = app.S = thaw(L);
+  buildScene(S, C);
+  if (settle(S, C) === 'over') { render(); endGame(); return true; }
+  M.say(S, 'Continúas el partido donde lo dejaste.');
+  persist(S); render();
+  if (!S.planSet) modal(`<h2>Partido a medias</h2><p class="sub">${esc(S.T.name)} · ${M.qName(S.q)} · ${S.y}–${S.r}</p>
+    <label>Elige tu defensa para todo el partido</label>${planPick('plan')}`);
+  return true;
+}
+
 /** @param {Plan} k */
-export function choosePlan(k) { M.choosePlan(match(), k); closeModal(); render(); }
+export function choosePlan(k) { const S = match(); M.choosePlan(S, k); persist(S); closeModal(); render(); }
 /** @param {Plan} k */
-export function changePlan(k) { if (M.changePlan(match(), k)) { closeModal(); render(); } }
+export function changePlan(k) { const S = match(); if (M.changePlan(S, k)) { persist(S); closeModal(); render(); } }
 
 /** Pulsar un ataque: los de lectura preguntan antes. @param {string} id */
 export function onAttack(id) {
@@ -70,13 +88,14 @@ export function onRead(mode) { closeModal(); if (mode !== 'no' && pendingRead) p
 function play(id, mode) {
   const S = match(), C = career();
   if (!M.shoot(S, C, findAtk(id), mode)) return;
+  persist(S); // antes de la animación: recargar no sirve para repetir el tiro
   render(); playFx(S);
   setTimeout(() => {
     if (app.S !== S) return;
-    M.rivalTurn(S, C); render(); playFx(S);
+    M.rivalTurn(S, C); persist(S); render(); playFx(S);
     if (M.quarterDone(S)) setTimeout(() => {
       if (app.S !== S) return;
-      if (M.endQuarter(S, C) === 'over') endGame(); else render();
+      if (M.endQuarter(S, C) === 'over') endGame(); else { persist(S); render(); }
     }, PAUSE.quarter);
   }, PAUSE.rival);
 }
@@ -93,7 +112,8 @@ export function timeoutMenu() {
 export function onTimeout(k) {
   if (k === 'no') return closeModal();
   if (k === 'def') return modal(`<h2>Cambiar de defensa</h2><p class="sub">Gasta el tiempo muerto. Se mantiene hasta el final.</p>${planPick('plan2')}`);
-  if (M.timeout(match(), k === 'uso' ? 'uso' : 'cut')) { closeModal(); render(); }
+  const S = match();
+  if (M.timeout(S, k === 'uso' ? 'uso' : 'cut')) { persist(S); closeModal(); render(); }
 }
 
 function endGame() {

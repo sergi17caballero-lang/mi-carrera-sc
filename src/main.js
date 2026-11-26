@@ -10,7 +10,7 @@ import { app } from './ui/state.js';
 /** Acciones de los botones con data-go="…". @type {Record<string, () => void>} */
 const GO = {
   create: SC.createCareer,
-  start: () => { const n = SC.nextOpponent(); if (n) { closeModal(); MV.startMatch(n.team, n.home, app.boosts); app.boosts = []; } },
+  start: () => { closeModal(); if (MV.resumeMatch()) return; const n = SC.nextOpponent(); if (n) { MV.startMatch(n.team, n.home, app.boosts); app.boosts = []; } },
   hub: SC.showHub,
   sim: SC.simulateMine,
   rest: SC.simulateRest,

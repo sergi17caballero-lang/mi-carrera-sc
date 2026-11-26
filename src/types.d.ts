@@ -77,7 +77,12 @@ export interface Career {
   attr: Attrs; xp: Attrs; free: number; eq: string[]; st: CareerStats;
   vs: Record<string, [number, number]>;
   shop?: ShopState;
+  /** partido a medias (se guarda en cada jugada) */
+  live?: LiveMatch | null;
 }
+
+/** Partido en curso guardado: el estado sin los ataques (van por id) ni el efecto visual. */
+export interface LiveMatch { v: number; key: string; atkIds: string[]; S: Omit<Match, 'atks' | 'fx'> & { fx?: Fx | null } }
 
 /** Efecto visual pendiente de la última jugada (lo consume la interfaz). */
 export interface Fx { s: 'y' | 'r'; v0: number; to: boolean }
@@ -91,6 +96,8 @@ export interface Match {
   lastCat: 'in' | 'out' | null; lastBg: [number, number];
   st: Stats; starPts: number; log: string[]; xp: Attrs;
   busy: boolean; over: boolean; fx: Fx | null;
+  /** ya se ha elegido la defensa del partido */
+  planSet?: boolean;
   /** mejoras de la tienda activas en este partido */
   maxUsos: Record<string, number>;
   boosts: string[]; noFatigue: boolean; firmaPen: number; clutch: number;

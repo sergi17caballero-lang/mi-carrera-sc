@@ -9,6 +9,8 @@ import { spr, SESE_KIT } from './scene.js';
 import { app } from './state.js';
 import { boostPicker } from './shopView.js';
 import { wallet } from '../core/shop.js';
+import { liveOf } from '../core/live.js';
+import { qName } from '../core/match.js';
 
 /** @typedef {import('../core/season.js').MapNode} MapNode */
 /** @typedef {import('../types').Career} Career */
@@ -101,12 +103,15 @@ function detail(C, n, nodes) {
   const card = (/** @type {string} */ body, cls = '') => `<div class="opt mapcard ${cls}">${head}${body}${close}</div>`;
 
   if (n.status === 'current' && t) {
+    const L = liveOf(C);
     const vs = C.vs[t.id];
     return card(`<small><span class="wide-only">${esc(t.style)} </span>Rival: ${esc(t.star.name)} (${esc(t.star.pos)})${t.id === K.favId(C) ? ' · favorito' : ''}${vs ? ` · ${vs[0]}V–${vs[1]}D` : ''}</small>
       ${objectives(0)}
-      ${boostPicker(C)}
+      ${L ? `<p class="note">Partido a medias: ${esc(qName(L.S.q))} · SESE ${L.S.y}–${L.S.r}.</p>
+      <div class="row"><button class="btn main wide full" data-go="start">Continuar el partido</button></div>`
+      : `${boostPicker(C)}
       <div class="row"><button class="btn main" data-go="start">Jugar</button><button class="btn center" data-go="sim">Simular</button></div>
-      <p class="note wide-only">Simular da menos experiencia y como mucho 1 estrella.</p>`, 'next');
+      <p class="note wide-only">Simular da menos experiencia y como mucho 1 estrella.</p>`}`, 'next');
   }
   if (n.status === 'done' && g && t) {
     return card(`<p class="bigres ${g.y > g.r ? 'good' : 'bad'}">${g.y > g.r ? 'Victoria' : 'Derrota'} ${g.y}–${g.r}${g.sim ? ' <small>(simulado)</small>' : ''}</p>
