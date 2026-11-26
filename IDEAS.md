@@ -25,7 +25,6 @@
 | ¿Liga o mapa «ganar a cada equipo»? | Pregunta a los testers: «¿mirabas la clasificación?» |
 | ¿Playoff a partido único o al mejor de 3? | Si los testers lo viven como injusto |
 | **¿Los usos sirven de algo?** Un base empieza con 26 usos, pero un partido solo tiene unos 12 ataques tuyos (medido con un bot en el navegador). No se pueden agotar, así que lo que de verdad limita es «te lo esperan». | Notas de las partidas: «¿me he quedado sin usos alguna vez?» |
-| Si cierras el navegador a mitad de partido, el partido se pierde y se puede repetir. Una derrota se borra cerrando la pestaña. | Fase 1: decidir si se guarda el partido en curso (entra en la v1 por el requisito de los ratos cortos) |
 
 ## Ocultas en la v1 (ya programadas; se vuelven a activar en `src/data/features.js`)
 
