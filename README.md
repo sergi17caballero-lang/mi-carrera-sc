@@ -2,6 +2,8 @@
 
 RPG de baloncesto por turnos al estilo Pokémon: eres un jugador del SESE y subes de 3ª FEB a la NBA.
 
+**Jugar:** <https://sergi17caballero-lang.github.io/mi-carrera-sc/> (se actualiza sola en cada cambio que pasa las pruebas).
+
 > **Objetivo de la v1:** un amigo del SESE abre un enlace en el móvil, crea un base o un pívot y juega una temporada entera de 3ª FEB sin que nadie le explique nada. Al acabar quiere jugar otra.
 >
 > Solo se programa lo que sirve a este objetivo. Las ideas nuevas van a [`IDEAS.md`](IDEAS.md). El plan está en [`docs/plan-v1.md`](docs/plan-v1.md).

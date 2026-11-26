@@ -17,6 +17,9 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Ritmo medido: 1,5 temporadas por ascenso; NBA hacia la temporada 8.
 - Prueba nueva: `tests/skill.test.mjs`.
 
+### Publicación
+- El juego se publica en GitHub Pages: <https://sergi17caballero-lang.github.io/mi-carrera-sc/>. Comprobado en el móvil.
+
 ### Fase 1: lista para que juegue un amigo
 - **Partido a medias:** se guarda en cada jugada dentro de la carrera (`src/core/live.js`). Si cierras el navegador, al volver sigues donde lo dejaste. Recargar no sirve para repetir un tiro ni para borrar una derrota.
 - **Recorte de la v1** con interruptores en `src/data/features.js` (solo afectan a la interfaz):

@@ -91,10 +91,10 @@ Regla de trabajo: **una tarea a la vez** y cada sesión termina con un commit.
 - [ ] Al menos 1 tester ha acabado la temporada sin ayuda.
 - [ ] Al menos 1 tester ha empezado una segunda temporada por voluntad propia.
 - [ ] Un partido dura como máximo 5 minutos de media en el móvil.
-- [ ] Se puede cerrar el navegador a mitad de partido y seguir donde se dejó.
+- [x] Se puede cerrar el navegador a mitad de partido y seguir donde se dejó (comprobado con Playwright).
 - [ ] El tester entiende los usos y el % de acierto en el primer partido sin preguntar.
 - [ ] Un jugador nuevo en 3ª FEB gana entre el 50 y el 65 % de los partidos, según el bot y confirmado jugando.
-- [ ] Pasan `npm run all` y las pruebas, y la versión está publicada desde GitHub.
+- [x] Pasan `npm run all` y las pruebas, y la versión está publicada desde GitHub (26/11/2026, comprobado en el móvil).
 
 ## Estado (26/11/2026)
 - Fase 0 hecha. Ajuste de habilidad y tamaño hecho tras la primera partida.
