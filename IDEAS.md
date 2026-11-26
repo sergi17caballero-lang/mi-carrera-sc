@@ -12,8 +12,8 @@
 | Versión | Contenido | Se empieza cuando… |
 |---|---|---|
 | v1 ✅ | 3ª FEB, base y pívot | Cerrada el 26/11/2026 |
-| v2 | **Árbol de movimientos y maestría** (`docs/v2-arbol-movimientos.md`) | Ahora (en diseño) |
-| v3 | + 2ª FEB (y revisar sus estilos y ataques firma) | La v2 está cerrada y probada |
+| v2 | **Árbol de movimientos y maestría** (`docs/v2-arbol-movimientos.md`) | Programada entera; se cierra cuando un tester confirme 2 criterios |
+| v3 | **Por decidir** al cerrar la v2: + 2ª FEB, o gráficos y animaciones (ver abajo) | La v2 está cerrada y probada |
 | v4 | + 1ª FEB | La v3 está cerrada y probada |
 | v5+ | ACB → Euroliga → NBA, y el resto de posiciones | … |
 
@@ -34,6 +34,19 @@
 - Elección de rama (sin ella, los ataques de las dos ramas se desbloquean entrenando; decidir en la v2 si la elección definitiva aporta algo)
 - 2ª FEB → NBA (el código está, pero no se ajusta ni se prueba en la v1)
 
+## Gráficos y animaciones (aparcado el 26/11/2026, candidato a v3)
+
+Ahora: muñecos SVG hechos con código (`src/ui/scene.js`, unas 75 líneas) y animaciones CSS (`src/styles.css`). El juego pesa unos 150 KB.
+Mejorarlos solo toca `src/ui`: no obliga a rehacer las reglas ni nada de lo que se haga antes.
+
+| Opción | Qué es | Riesgo |
+|---|---|---|
+| 1. Mejorar lo que hay (recomendada para empezar) | Poses según el movimiento (tiro, entrada, mate, reverso), animación propia por jugada, pista más bonita | Bajo: solo código, sigue siendo ligero |
+| 2. Ilustraciones dibujadas | Imágenes de verdad para jugadores y pista | Alto: hace falta quien dibuje con un estilo coherente, pesan más; si las genera una IA, revisar los derechos |
+| 3. Sonido | Bote, red, público | Medio |
+
+Ningún tester se ha quejado de los gráficos. Pasan a ser importantes si se publica fuera del círculo de amigos (y entonces también hay que inventar los nombres).
+
 ## Ampliaciones aparcadas
 
 | Idea | Origen |
@@ -42,7 +55,7 @@
 | Revisar estilos y ataques firma de la 2ª FEB | Pendiente de Sergi |
 | Compañeros de equipo con atributos y fichajes en el SESE | Diseño §13 |
 | Faltas personales del jugador | Diseño §13 |
-| Sonido | Diseño §13 |
+| Sonido (ver «Gráficos y animaciones») | Diseño §13 |
 | Aspecto del jugador personalizable | Diseño §13 |
 | Niveles de dificultad seleccionables | Diseño §13 |
 | Minijuego de tiros libres | Diseño §13 |

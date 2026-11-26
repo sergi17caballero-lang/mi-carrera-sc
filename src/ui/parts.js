@@ -2,9 +2,9 @@
 // Trozos de HTML que comparten varias pantallas.
 import { ANAMES, ATTR_KEYS, PLANS, PLAN_TXT } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
-import { capOf, tName, unlocked, buyable } from '../core/career.js';
+import { capOf, tName, unlocked, buyable, masteryOf, masteryUses } from '../core/career.js';
 import { wallet } from '../core/shop.js';
-import { moveCost } from '../data/moves.js';
+import { moveCost, MASTERY } from '../data/moves.js';
 import { esc } from './dom.js';
 import { FEATURES } from '../data/features.js';
 
@@ -22,6 +22,14 @@ export function progressHTML(C, pr, free) {
    ${pr.newU.map(a => `<p>🔓 <b>Disponible: ${esc(a.name)}</b> (★${moveCost(a)})${a.br && FEATURES.branches ? ` · ${esc(a.br)}` : ''}. Desbloquéalo en Jugador o en el plan de partido.</p>`).join('')}`;
 }
 
+/** Maestría de un movimiento: nivel, bonus y usos hacia el siguiente nivel.
+ * @param {Career} C @param {import('../types').Attack} a */
+export function masteryTxt(C, a) {
+  const n = masteryUses(C, a.id), l = masteryOf(C, a.id), next = MASTERY.uses[l];
+  const lvl = l ? `<b class="gold">${'★'.repeat(l)} ${MASTERY.names[l - 1]} +${MASTERY.bonus[l - 1]} %</b>` : 'Maestría';
+  return `${lvl} · <span class="soft">${next ? `${n}/${next} usos` : `${n} usos`}</span>`;
+}
+
 /** Tarjeta de un movimiento con sus tres estados: tuyo (se equipa), disponible (se compra con ★) o bloqueado.
  * @param {Career} C @param {import('../types').Attack} a
  * @param {'eq'|'pk'} toggle atributo data- que equipa (ficha o plan de partido) @param {string} info texto si es tuyo o disponible */
@@ -29,7 +37,7 @@ export function moveCard(C, a, toggle, info) {
   const name = `${esc(a.name)}${a.br && FEATURES.branches ? ` · <span class="soft">${esc(a.br)}</span>` : ''}`;
   if (unlocked(C, a)) {
     const on = C.eq.includes(a.id);
-    return `<button class="opt" data-${toggle}="${a.id}" aria-pressed="${on}"><b>${on ? '✓ ' : ''}${name}</b><small>${info}</small></button>`;
+    return `<button class="opt" data-${toggle}="${a.id}" aria-pressed="${on}"><b>${on ? '✓ ' : ''}${name}</b><small>${info}<br>${masteryTxt(C, a)}</small></button>`;
   }
   if (buyable(C, a)) {
     const cost = moveCost(a), can = wallet(C) >= cost;

@@ -6,6 +6,7 @@ import { POS, SIZE, ATTR_KEYS } from '../data/positions.js';
 import { LEAGUES, findTeam, leagueOf } from '../data/teams.js';
 import { clamp } from './rng.js';
 import { DIFF } from '../data/difficulty.js';
+import { MASTERY, masteryLevel } from '../data/moves.js';
 
 /** @typedef {import('../types').Career} Career */
 /** @typedef {import('../types').Attack} Attack */
@@ -19,7 +20,7 @@ export function newCareer(name, dorsal, pos = 'Base') {
     name, dorsal, pos, lg: '3feb', branch: null, mods: {}, sea: null, hist: [],
     attr: { ...POS[pos].attr }, xp: { tiro: 0, pase: 0, fin: 0, fis: 0, def: 0 }, free: 0, eq: POS[pos].eq.slice(),
     st: { gp: 0, w: 0, pts: 0, ast: 0, reb: 0, to: 0, m2: 0, a2: 0, m3: 0, a3: 0, ftm: 0, fta: 0 }, vs: {},
-    moves: { owned: [] },
+    moves: { owned: [], uses: {} },
   };
 }
 
@@ -30,8 +31,16 @@ export function migrate(C) {
   C.lg = C.lg || '3feb'; C.mods = C.mods || {}; C.hist = C.hist || []; C.vs = C.vs || {};
   // v2: antes, llegar al requisito bastaba. A las carreras anteriores se les regala lo que ya tenían.
   if (!C.moves) C.moves = { owned: ATK.filter(a => a.req && ownAtk(C, a) && reqMet(C, a)).map(a => a.id) };
+  if (!C.moves.uses) C.moves.uses = {};
   return C;
 }
+
+/** Usos acumulados de un movimiento en partidos jugados. @param {Career} C @param {string} id */
+export const masteryUses = (C, id) => (C.moves && C.moves.uses && C.moves.uses[id]) || 0;
+/** Nivel de maestría (0–3). @param {Career} C @param {string} id */
+export const masteryOf = (C, id) => masteryLevel(masteryUses(C, id));
+/** +% de acierto por maestría. @param {Career} C @param {Attack} a */
+export const masteryB = (C, a) => { const l = masteryOf(C, a.id); return l ? MASTERY.bonus[l - 1] : 0; };
 
 /** @param {Career} C */
 export const capOf = C => LEAGUES[C.lg].cap;

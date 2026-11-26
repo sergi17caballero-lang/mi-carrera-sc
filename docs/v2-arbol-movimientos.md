@@ -140,6 +140,11 @@ Después de cada entrega: pruebas, medir el % de victorias y el ritmo con el bot
 - [x] Un jugador nuevo gana el 50–65 % (bot: base 56 %, pívot 62 %).
 - [x] Tener todo el árbol cuesta 2 temporadas o más (bot: temporada 3–4).
 
+## Entrega 3: hecha (26/11/2026)
+- Maestría por usos en partidos jugados: +2/+4/+6 % a los 15/40/80 usos. Visible en botón, plan, Jugador y resumen del partido.
+- Medido: Aprendiz hacia el partido 3–4, Experto hacia el 7–9, Maestro en la 2ª temporada; no cambia el ritmo de ascensos.
+- **Con esto está todo programado.** La v2 se cierra cuando un tester confirme los dos criterios pendientes (cambiar el plan según el rival y elegir qué comprar).
+
 ## Entrega 2: hecha (26/11/2026)
 - Llegar al requisito deja el movimiento disponible; se desbloquea con ★ en Jugador o en el plan de partido. Precios por tramos en `src/data/moves.js`.
 - Las carreras guardadas conservan gratis lo que ya tenían.

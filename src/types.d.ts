@@ -86,8 +86,8 @@ export interface Career {
   shop?: ShopState;
   /** partido a medias (se guarda en cada jugada) */
   live?: LiveMatch | null;
-  /** movimientos comprados con estrellas (v2) */
-  moves?: { owned: string[] };
+  /** movimientos comprados con estrellas y usos acumulados para la maestría (v2) */
+  moves?: { owned: string[]; uses?: Record<string, number> };
 }
 
 /** Partido en curso guardado: el estado sin los ataques (van por id) ni el efecto visual. */
@@ -107,6 +107,8 @@ export interface Match {
   busy: boolean; over: boolean; fx: Fx | null;
   /** ya se ha elegido la defensa del partido */
   planSet?: boolean;
+  /** veces que has usado cada movimiento en este partido (para la maestría) */
+  used?: Record<string, number>;
   /** mejoras de la tienda activas en este partido */
   maxUsos: Record<string, number>;
   boosts: string[]; noFatigue: boolean; firmaPen: number; clutch: number;

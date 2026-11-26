@@ -4,6 +4,7 @@ import { PLANS } from '../data/positions.js';
 import { findAtk } from '../data/attacks.js';
 import { sizeD } from '../core/career.js';
 import * as K from '../core/career.js';
+import { MASTERY } from '../data/moves.js';
 import * as M from '../core/match.js';
 import { $, esc, modal, closeModal } from './dom.js';
 import { buildScene, playFx } from './scene.js';
@@ -163,6 +164,7 @@ function endGame() {
    <tr><td>Puntos de ${esc(S.T.star.name)} (firma)</td><td>${S.starPts}</td></tr></table>
    ${jornadaHTML(res.rec)}
    ${progressHTML(C, res.pr, res.free)}
+   ${res.mastery.map(m => `<p>⭐ <b>${esc(m.a.name)}: ${'★'.repeat(m.lvl)} ${MASTERY.names[m.lvl - 1]}</b> · +${MASTERY.bonus[m.lvl - 1]} % de acierto con este movimiento.</p>`).join('')}
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar: el progreso se perderá al cerrar.</p>'}
    <button class="btn main wide full" data-go="hub">Continuar</button>`);
 }
@@ -195,7 +197,8 @@ export function render() {
   const dis = !M.canAct(S);
   $('acts').innerHTML = S.atks.map((a, i) => {
     const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
-    const sbTxt = traitChips(C, S.T.star, a, '<br>');
+    const ml = a.id === 'bas' ? 0 : K.masteryOf(C, a.id);
+    const sbTxt = traitChips(C, S.T.star, a, '<br>') + (ml ? `<br><b class="gold">${'★'.repeat(ml)} maestría +${MASTERY.bonus[ml - 1]} %</b>` : '');
     return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${sbTxt}${rp ? `<br><b class="bad">te esperan ${esc(M.familyName(a))} −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
   }).join('') + `<button class="btn wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd><b>Tiempo muerto</b><small>Quedan ${S.tm}</small></button>`;
 }

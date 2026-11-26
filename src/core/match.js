@@ -5,7 +5,7 @@
 import { ATK } from '../data/attacks.js';
 import { PLANS } from '../data/positions.js';
 import { DIFF } from '../data/difficulty.js';
-import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats } from './career.js';
+import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats, masteryB, masteryOf } from './career.js';
 import { recordMine } from './season.js';
 import { shop, consumeBoosts, usesFor } from './shop.js';
 import { R, rnd, clamp } from './rng.js';
@@ -102,7 +102,7 @@ export function myProb(S, C, a) {
   let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * .3;
   if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
   p -= readPen(S, a);
-  p += traitB(S, C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
+  p += traitB(S, C, a) + masteryB(C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
   return Math.round(clamp(p, 8, 88));
 }
 
@@ -153,7 +153,7 @@ export const usesLeft = (S, a) => a.id === 'bas' ? Infinity : S.usos[a.id];
 export function shoot(S, C, a, mode) {
   if (!canAct(S)) return false;
   if (a.id !== 'bas' && S.usos[a.id] <= 0) return false;
-  if (a.id !== 'bas') S.usos[a.id]--;
+  if (a.id !== 'bas') { S.usos[a.id]--; S.used = S.used || {}; S.used[a.id] = (S.used[a.id] || 0) + 1; }
   S.busy = true; S.yLeft--; S.fx = { s: 'y', v0: S.y, to: false };
   const p = myProb(S, C, a), usedBoost = S.boost > 0;
   const fam = a.mm || a.id; for (const k in S.heat) S.heat[k] = Math.max(0, S.heat[k] - .5); S.heat[fam] = (S.heat[fam] || 0) + 1;
@@ -285,7 +285,15 @@ export function finishMatch(S, C) {
   const pr = applyXP(C, S.xp), free = freeFor(C, win, S.y - S.r, opp); C.free += free;
   const pts = addCareerStats(C, S.st, win, opp);
   const rec = recordMine(C, S.y, S.r, { starPts: S.starPts });
-  return { win, pts, pr, free, rec };
+  // Maestría: los usos de este partido se suman a la carrera (los simulados no pasan por aquí).
+  const uses = (C.moves = C.moves || { owned: [] }).uses = C.moves.uses || {};
+  /** @type {{a: Attack, lvl: number}[]} */ const mastery = [];
+  for (const [id, n] of Object.entries(S.used || {})) {
+    const before = masteryOf(C, id); uses[id] = (uses[id] || 0) + n;
+    const after = masteryOf(C, id), a = ATK.find(x => x.id === id);
+    if (after > before && a) mastery.push({ a, lvl: after });
+  }
+  return { win, pts, pr, free, rec, mastery };
 }
 
 /** Elección automática (mejor valor esperado). La usan las pruebas y la simulación de equilibrio.

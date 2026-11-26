@@ -12,6 +12,14 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Medido: con los mismos atributos, el mejor plan gana 5–15 puntos más que el peor contra casi todos los rivales. Base 57 %, pívot 62 % con los 4 iniciales.
 - Las posiciones ocultas siguen con la regla antigua del tamaño.
 
+### v2 · entrega 3: maestría
+- Cada movimiento cuenta sus usos en **partidos jugados** (los simulados no cuentan; el tiro básico no tiene maestría).
+- 15 / 40 / 80 usos → ★ Aprendiz +2 % · ★★ Experto +4 % · ★★★ Maestro +6 % de acierto con ese movimiento (`MASTERY` en `src/data/moves.js`).
+- Se ve en el botón del partido («★★ maestría +4 %»), en el plan de partido y en Jugador («Experto · 45/80 usos»), y al acabar el partido avisa si subes de nivel.
+- «Te lo esperan» sigue igual: dominar un movimiento no permite abusar de él dentro del partido.
+- Medido con el bot: el movimiento favorito llega a Aprendiz hacia el partido 3–4, a Experto hacia el 7–9 y a Maestro en la 2ª temporada. Un jugador nuevo no cambia y el ritmo de ascensos tampoco (1,2–1,4 temporadas).
+- 47 pruebas (5 nuevas en `tests/mastery.test.mjs`).
+
 ### v2 · entrega 2: los movimientos se compran con estrellas
 - Llegar al requisito deja el movimiento **disponible**; para usarlo hay que **desbloquearlo con ★**, en la pestaña Jugador o en el mismo plan de partido.
 - Precio según el requisito (`src/data/moves.js`): hasta 60 → ★6, hasta 66 → ★9, más → ★12. Árbol completo: base ★42, pívot ★39.
