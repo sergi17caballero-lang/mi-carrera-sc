@@ -14,7 +14,7 @@ const ORDER = ['3feb', '2feb', '1feb', 'acb', 'euro', 'nba'];
 /** Compra (lo más barato primero) y equipa los ataques de rama en cuanto llega a su requisito.
  * Desde la v2 hay que pagarlos con estrellas: así el ritmo medido tiene en cuenta el gasto.
  * @param {import('../src/types').Career} C */
-function autoEquip(C) {
+export function autoEquip(C) {
   const want = ATK.filter(a => ownAtk(C, a) && a.br && a.br === C.branch && buyable(C, a)).sort((x, y) => moveCost(x) - moveCost(y));
   for (const a of want) SHOP.buyMove(C, a.id);
   for (const a of ATK) if (ownAtk(C, a) && a.br && a.br === C.branch && unlocked(C, a) && !C.eq.includes(a.id)) {
