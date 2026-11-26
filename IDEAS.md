@@ -14,7 +14,7 @@
 | v1 ✅ | 3ª FEB, base y pívot | Cerrada el 26/11/2026 |
 | v2 ✅ | Árbol de movimientos y maestría (`docs/v2-arbol-movimientos.md`) | Cerrada el 26/11/2026 |
 | v3 ✅ | 2ª FEB: perfiles de las estrellas, estilos y firmas revisados | Cerrada el 26/11/2026 (falta que un tester juegue una temporada entera) |
-| v4 | **Árbol por ligas**: pestaña Árbol, 6 niveles (uno por liga), elegir 1 de 2 en cada nivel, movimientos de élite (`docs/v4-arbol-ligas.md`) | Ahora (diseño pendiente de revisar por Sergi) |
+| v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | Ahora (diseño pendiente de revisar por Sergi) |
 | v5 | Por decidir: gráficos y animaciones (ver abajo) o perfiles de 1ª FEB → NBA | La v4 está cerrada y probada |
 | v6+ | El resto de posiciones (escolta, alero, ala-pívot) con su árbol | … |
 

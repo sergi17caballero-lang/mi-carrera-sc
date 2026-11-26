@@ -1,58 +1,83 @@
-# v4: árbol por ligas
+# v4: árbol por facetas y especialización
 
 > Estado: **diseño pendiente de que Sergi revise la tabla de movimientos.** No se programa nada hasta entonces.
-> Idea de Sergi (26/11/2026): una pestaña con todo el árbol a la vista, elecciones que cierran caminos y una progresión que se note mucho desde la 2ª FEB hasta la NBA.
+> Ideas de Sergi (26/11/2026):
+> - una pestaña con todo el árbol a la vista;
+> - una progresión que se note mucho de la 2ª FEB a la NBA;
+> - al final, **ser especialista** (un pívot es un gran pívot, con cosas de pívot) **pero también bueno en lo demás** (un tiro decente), **sin llegar a tenerlo todo**.
+> - Estructura elegida: **facetas + especialización** (sustituye al borrador «1 de 2 por nivel»).
 
 ## Por qué hace falta (medido)
-- Con los 5 movimientos de la v2, **el árbol completo se tiene hacia la temporada 3–4**, cuando aún estás en 2ª o 1ª FEB. De ahí a la NBA no hay nada nuevo que desbloquear.
-- Los atributos sí suben mucho (de unos 53 a más de 90), pero los rivales también. Ganas un 55–65 % en todas las ligas, así que **los números no transmiten la mejora**. Decisión de Sergi: que se note con **movimientos de élite** en las ligas altas.
+- Con los 5 movimientos de la v2, **el árbol completo se tiene hacia la temporada 3–4**, aún en 2ª o 1ª FEB. Después no hay nada que desbloquear hasta la NBA.
+- Los atributos ya pueden subir en todas las facetas (puntos libres y experiencia), pero **sin movimientos de esa faceta el atributo sirve de poco**. Ejemplo: un pívot solo tiene 2 movimientos de tiro. La versatilidad tiene que venir del árbol.
+- Los rivales suben con cada liga y ganas un 55–65 % en todas, así que la mejora se tiene que notar en **movimientos de élite**, no en los porcentajes.
 
 ## Reglas
-- **6 niveles, uno por liga** (3ª FEB → NBA). El nivel N se abre al jugar en la liga N o en una superior, y además pide un atributo.
-- **En cada nivel hay 2 movimientos y se coge solo 1.** El otro queda **descartado para siempre**. Antes de pagar se avisa: «Al coger X renuncias a Y».
-- Requisitos según el techo de cada liga: N1 52–58 · N2 62–66 · N3 70–74 · N4 78–82 · N5 85–88 · N6 91–94.
-- Precio por nivel: ★6 · 9 · 12 · 15 · 18 · 22. Con unas 16 ★ por temporada y 1–2 temporadas por liga, da para un nivel por liga.
-- **Élite:** los niveles altos tienen más acierto base (unos +3 por nivel) y efectos más marcados. Siguen teniendo **una ventaja y una debilidad** cada uno.
-- No cambia: la maestría, «te lo esperan» (familias), el plan de partido, los 4 movimientos que llevas y la compra con ★.
+- Cada posición tiene **3 facetas**. Cada faceta es una columna con **6 niveles, uno por liga**: 3ª FEB · 2ª FEB · 1ª FEB · ACB · Euroliga · NBA.
+- El nivel de una liga se abre al **jugar en esa liga o en una superior**, y además pide un **atributo**. Dentro de una faceta hay que ir **en orden**: para el nivel 3 hace falta el 2.
+- **Niveles 1–4 (hasta ACB): se pueden coger en las 3 facetas.** Es lo que te hace bueno en todo.
+- **Niveles 5–6 (Euroliga y NBA, élite): solo en UNA faceta, tu especialización.** Se elige al comprar el primer movimiento de élite, con un aviso: «Tu especialización será Poste. Las otras facetas se quedan en el nivel ACB para siempre.»
+- **Máximo al final:** 12 movimientos normales + 2 de élite = **14 de 18 (78 %)**. Nunca se tiene todo, y la élite marca qué eres.
+- **Élite:** más acierto base (unos +3 por nivel) y efectos más marcados. Siguen teniendo **una ventaja y una debilidad** cada uno.
+- **Precio en ★** según el nivel. Se ajusta midiendo para que, a ritmo normal, se compre **más o menos un movimiento por faceta y liga**, y llegues a la NBA sin poder haberlo comprado todo justo al entrar.
+- No cambia: los 4 movimientos que llevas al partido, el plan de partido, «te lo esperan» (familias) y la maestría.
+- Los 4 movimientos iniciales de cada posición no son del árbol: los tienes siempre.
 
-## Borrador del árbol (Sergi: revisa nombres, parejas y qué hace cada uno)
+## Propuesta de árbol (Sergi: revisa nombres, facetas y orden)
+✓ = ya existe (a veces con el requisito bajado para que encaje en su nivel). El resto son nuevos.
 
-| Nivel · liga | Base: opción A | Base: opción B | Pívot: opción A | Pívot: opción B |
-|---|---|---|---|---|
-| 1 · 3ª FEB | Parar y cruzar pierna | Eurostep | Reverso | Cara al aro |
-| 2 · 2ª FEB | Step-back de 3 | Pick and roll con lectura | Mate | Pase desde el poste |
-| 3 · 1ª FEB | Pase sin mirar | ***Bombita (floater)*** | Juego de fuerza | ***Gancho a la media vuelta*** |
-| 4 · ACB | ***Crossover y triple*** | ***Penetración y doble paso*** | ***Finta en el poste (dream shake)*** | ***Pick and pop de 3*** |
-| 5 · Euroliga | ***Pick and roll de élite*** | ***Tiro tras finta*** | ***Tapón y salida*** | ***Poste alto creador*** |
-| 6 · NBA | ***Triple desde el logo*** | ***Mate en carrera*** | ***Mate tras giro*** | ***Triple de pívot moderno*** |
+**Base**
 
-En negrita y cursiva, los 14 movimientos nuevos. Las parejas enfrentan estilos distintos (tirador contra creador, interior contra exterior), así que **al final de la carrera cada jugador es distinto**.
+| Nivel · liga | Bote y penetración (Finalización) | Tiro | Dirección (Pase) |
+|---|---|---|---|
+| 1 · 3ª FEB | Parar y cruzar pierna ✓ | Tiro tras bloqueo | Pick and roll con lectura ✓ |
+| 2 · 2ª FEB | Eurostep ✓ | Step-back de 3 ✓ | Pase sin mirar ✓ |
+| 3 · 1ª FEB | Bombita (floater) | Crossover y triple | Pase picado en el bote |
+| 4 · ACB | Penetración y doble paso | Tiro tras finta | Pick and roll de élite |
+| 5 · Euroliga ★ | Spin y bandeja | Triple en transición de élite | Pase por la espalda |
+| 6 · NBA ★ | Mate en carrera | Triple desde el logo | Asistencia imposible |
+
+**Pívot**
+
+| Nivel · liga | Poste (Finalización) | Aro y físico (Físico) | Tiro y pase (Tiro / Pase) |
+|---|---|---|---|
+| 1 · 3ª FEB | Reverso ✓ | Mate ✓ | Cara al aro ✓ |
+| 2 · 2ª FEB | Juego de fuerza ✓ | Palmeo (rebote ofensivo) | Pase desde el poste ✓ |
+| 3 · 1ª FEB | Gancho a la media vuelta | Mate con contacto | Pick and pop de 3 |
+| 4 · ACB | Finta en el poste (dream shake) | Alley-oop | Poste alto creador |
+| 5 · Euroliga ★ | Gancho del cielo | Mate destructor | Triple de pívot moderno |
+| 6 · NBA ★ | Mate tras giro | Dominio de la pintura | Pívot director |
+
+Ejemplo del final de una carrera de pívot con especialización en Poste: tiene todo el Poste (incluido el Mate tras giro de la NBA) y, en las otras dos facetas, hasta ACB: Alley-oop, Pick and pop de 3, Poste alto creador… **Es el mejor pívot y tiene un tiro decente.**
 
 ## Pestaña «Árbol» (nueva, entre Jugador y Liga)
-- Arriba, el progreso: «Nivel 2/6 · 3 movimientos tuyos · media 64».
-- Los niveles van de arriba a abajo, con el nombre de su liga, y cada uno tiene sus 2 nodos unidos por una línea.
+- Arriba, el progreso: «Especialización: Poste · 9/14 movimientos · media 78».
+- **3 columnas (facetas) × 6 filas (ligas)**, de abajo (3ª FEB) arriba (NBA), con líneas entre niveles. Las filas de élite van marcadas con ★ y una línea separadora.
 - Estados de cada nodo:
   - **tuyo** (con su maestría);
   - **disponible** (★N);
-  - **descartado** (✖ «elegiste X»);
-  - **bloqueado por atributo** («Pase 72, tienes 66»);
-  - **bloqueado por liga** («se abre en ACB»).
-- Al tocar un nodo se abre su ficha: qué hace, ventaja y debilidad, requisito, precio y maestría, con «Desbloquear ★N» y el aviso de lo que pierdes.
-- **Solo se compra aquí**, porque la elección es para siempre. El plan de partido deja de vender y enlaza al árbol.
+  - **bloqueado por atributo** («Tiro 72, tienes 60»);
+  - **bloqueado por liga** («se abre en ACB»);
+  - **falta el anterior**;
+  - **cerrado** (✖ élite de otra faceta, cuando ya tienes especialización).
+- Al tocar un nodo se abre su ficha: qué hace, ventaja y debilidad, requisito, precio y maestría, con «Desbloquear ★N» y, si es el primer movimiento de élite, el aviso de especialización.
+- **Solo se compra aquí.** El plan de partido deja de vender y enlaza al árbol.
 
 ## Migración
-Las carreras actuales conservan todo lo que tienen. Si alguien ya tiene los dos movimientos de una pareja, se los queda; la exclusividad solo cuenta para las compras nuevas.
+Las carreras actuales conservan los movimientos que tienen. Como algunos requisitos bajan, ninguno se pierde.
 
 ## Equilibrio (al programar)
-- `tools/entry.mjs` en todas las ligas: quien llega a cada una gana el 50–65 %, ajustando `DIFF.leagueAdj`. En 2ª FEB ya está medido: base 59 %, pívot 65 % (en el límite).
-- Que el árbol **no se acabe antes de la NBA**.
+- `tools/entry.mjs` en todas las ligas: quien llega a cada una gana el 50–65 %, ajustando `DIFF.leagueAdj`. En la 2ª FEB ya está medido: base 59 %, pívot 65 % (en el límite).
+- Que el árbol no se acabe antes de la NBA y que, al llegar a ella, aún quede algo por comprar.
+- Que la élite se note: con el mismo jugador, gana claramente más con sus 2 movimientos de élite que sin ellos.
 
 ## Criterios para cerrar la v4
-- [ ] Un tester entiende sin ayuda que coger un movimiento descarta el otro.
+- [ ] Un tester entiende sin ayuda las facetas y que la élite solo se puede tener en una.
 - [ ] En cada liga hay algo nuevo que desbloquear.
 - [ ] Quien llega a cada liga gana el 50–65 % (bot).
-- [ ] El tester nota que su jugador en la NBA es mucho mejor que el que era en 2ª FEB.
+- [ ] El tester nota que su jugador de la NBA es mucho mejor que el de la 2ª FEB, y que es especialista en algo.
 
 ## Entregas
-1. Niveles, exclusividad y pestaña Árbol con los 10 movimientos actuales (niveles 1–3).
-2. Los 14 movimientos nuevos (niveles 3–6) y el equilibrio de todas las ligas.
+1. Facetas, niveles por liga y pestaña Árbol con los 10 movimientos actuales recolocados (niveles 1–2).
+2. Los movimientos nuevos de los niveles 1–4 y el equilibrio hasta ACB.
+3. La élite (niveles 5–6), la especialización y el equilibrio de Euroliga y NBA.

@@ -2,7 +2,7 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Sin publicar] · v4: árbol por ligas (en diseño, `docs/v4-arbol-ligas.md`)
+## [Sin publicar] · v4: árbol por facetas y especialización (en diseño, `docs/v4-arbol-ligas.md`)
 
 ## [3.0] · 26/11/2026 · v3 cerrada: 2ª FEB
 - Las 5 estrellas de la 2ª FEB tienen Físico propio y perfiles distintos para el plan de partido (aprobados por Sergi): Orrit (mucha Defensa), Kai Johnson (mucho de todo), Medor y Amabilino (mucho Físico), Zion Williams (poco de todo).
