@@ -2,6 +2,16 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
+## [Sin publicar] · v2 en construcción
+
+### v2 · entrega 1: ventaja y debilidad por movimiento, y plan de partido
+- Cada movimiento de base y pívot tiene **una ventaja y una debilidad** contra un rasgo de la estrella rival: Tamaño, Físico o Defensa (`good`/`bad` en `src/data/attacks.js`). Se ve en el botón: «+8 % Físico», «−6 % Defensa».
+- Las estrellas de 3ª FEB tienen **Físico** y perfiles distintos (`src/data/teams.js`). Las de otras ligas usan el Físico de su equipo.
+- **Plan de partido:** al pulsar Jugar ves a la estrella rival y eliges tus 4 movimientos, marcados en verde o rojo contra ella.
+- Movimientos nuevos: **Parar y cruzar pierna** (base, Finalización 52) y **Reverso** (pívot, Finalización 62).
+- Medido: con los mismos atributos, el mejor plan gana 5–15 puntos más que el peor contra casi todos los rivales. Base 57 %, pívot 62 % con los 4 iniciales.
+- Las posiciones ocultas siguen con la regla antigua del tamaño.
+
 ## [1.0] · 26/11/2026 · v1 cerrada
 Todos los criterios de la v1 comprobados con el primer tester: acabó la temporada sin ayuda, empezó otra por su cuenta, entendió usos y % sin preguntar, partidos de 5 minutos o menos y victorias equilibradas.
 

@@ -8,6 +8,8 @@ export type PosName = 'Base' | 'Escolta' | 'Alero' | 'Ala-pívot' | 'Pívot';
 
 export interface Star {
   name: string; pos: PosName; def: number;
+  /** físico de la estrella (si falta, el del equipo) */
+  fis?: number;
   firma: string; pts: number; p: number; near: boolean; usos: number; ppg: number;
   reb?: number; creator?: boolean; hard?: boolean;
 }
@@ -23,12 +25,17 @@ export interface Team extends Attrs {
 export interface League {
   name: string; cap: number; teams: Team[]; next?: string; prev?: string;
 }
+/** Rasgo de la estrella rival: más grande, más pequeña, mucho físico, mucha defensa. */
+export type Trait = 'big' | 'small' | 'fis' | 'def';
+
 export interface Attack {
   id: string; name: string; pos?: PosName; sz?: number;
   /** atributo que usa; pf/ff/tf son mezclas (pase+fin, fin+fis, tiro+fin) */
   attr: AttrKey | 'pf' | 'ff' | 'tf';
   p: number; pts: number; usos: number; to: number; foul: number; zona: number; pres: number;
   mm?: string; mmHalf?: boolean; big?: number;
+  /** ventaja y debilidad contra un rasgo de la estrella rival (v2) */
+  good?: Trait; bad?: Trait;
   split?: boolean; read?: boolean; pass?: boolean;
   req?: [AttrKey, number]; br?: string; desc?: string;
 }

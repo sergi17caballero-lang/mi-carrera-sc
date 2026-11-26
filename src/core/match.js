@@ -60,11 +60,37 @@ export const readPen = (S, a) => Math.round(7 * ((S.heat || {})[a.mm || a.id] ||
 /** @param {Match} S @param {Attack} a */
 const myTO = (S, a) => { let t = a.to; if (S.rp === 'pres') t += Math.max(2, 10 - (S.P.pase - 50) * .2); return t; };
 
-/** Ventaja o desventaja por tamaño contra la estrella rival. @param {Match} S @param {Career} C @param {Attack} a */
-export const sizeB = (S, C, a) => {
-  const dz = sizeD(C, S.T.star.pos); let mm = DIFF.sizeW * dz * (a.sz || 0); if (a.big && dz >= 3) mm += a.big;
-  return Math.round(mm) || 0; // evita -0
-};
+/** Etiqueta de cada rasgo para la interfaz. */
+export const TRAIT_TXT = { big: 'tamaño', small: 'tamaño', fis: 'Físico', def: 'Defensa' };
+
+/** Cuánto pesa un rasgo de la estrella rival (0 si no se da). Positivo siempre: el signo lo pone good/bad.
+ * @param {Career} C @param {import('../types').Star} star @param {import('../types').Trait} t */
+export function traitAmount(C, star, t) {
+  const dz = sizeD(C, star.pos);
+  if (t === 'big') return DIFF.sizeW * Math.max(0, dz);
+  if (t === 'small') return DIFF.sizeW * Math.max(0, -dz);
+  const v = t === 'fis' ? (star.fis ?? 50) : star.def;
+  return Math.min(DIFF.traitCap, DIFF.traitW * Math.max(0, v - 50));
+}
+
+/** Ventaja y debilidad de un movimiento contra esta estrella: [{t, v}] con v > 0 bueno y v < 0 malo.
+ * Los ataques sin good/bad (posiciones ocultas) siguen con la regla antigua del tamaño.
+ * @param {Career} C @param {import('../types').Star} star @param {Attack} a @returns {{t: string, v: number}[]} */
+export function traitParts(C, star, a) {
+  if (!a.good && !a.bad) {
+    const dz = sizeD(C, star.pos); let mm = DIFF.sizeW * dz * (a.sz || 0); if (a.big && dz >= 3) mm += a.big;
+    const v = Math.round(mm) || 0;
+    return v ? [{ t: 'tamaño', v }] : [];
+  }
+  const out = [];
+  // El tamaño pesa según el movimiento (un triple ±12 % contra un pívot, un tiro de media ±6 %), como antes de la v2.
+  const k = /** @param {import('../types').Trait} t */ t => (t === 'big' || t === 'small') ? (Math.abs(a.sz || 0) || .5) : 1;
+  if (a.good) { const v = Math.round(traitAmount(C, star, a.good) * k(a.good)); if (v) out.push({ t: TRAIT_TXT[a.good], v }); }
+  if (a.bad) { const v = Math.round(traitAmount(C, star, a.bad) * k(a.bad)); if (v) out.push({ t: TRAIT_TXT[a.bad], v: -v }); }
+  return out;
+}
+/** Suma de ventaja y debilidad contra la estrella del partido. @param {Match} S @param {Career} C @param {Attack} a */
+export const traitB = (S, C, a) => traitParts(C, S.T.star, a).reduce((n, x) => n + x.v, 0);
 
 /** Tu probabilidad de acierto con un ataque (8–88 %). @param {Match} S @param {Career} C @param {Attack} a */
 export function myProb(S, C, a) {
@@ -72,7 +98,7 @@ export function myProb(S, C, a) {
   let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * .3;
   if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
   p -= readPen(S, a);
-  p += sizeB(S, C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
+  p += traitB(S, C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
   return Math.round(clamp(p, 8, 88));
 }
 

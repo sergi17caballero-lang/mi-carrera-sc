@@ -12,15 +12,15 @@
 /** @type {Team[]} */
 export const TEAMS3FEB=[
  {id:'tgn',col:['#c62f2f','#fff'],sn:15,name:'CB Tarragona',short:'Tarragona',style:'Muy completo, gran 1c1. Flojo en defensa.',tiro:70,pase:65,fin:70,fis:70,def:50,ritmo:4,plan:{ind:.5,zona:.2,pres:.3},
-  star:{name:'Loras',pos:'Pívot',def:55,firma:'Pick and pop',pts:3,p:46,near:false,usos:2,ppg:18},tip:'Loras: pívot tirador y muy físico.'},
+  star:{name:'Loras',pos:'Pívot',fis:72,def:50,firma:'Pick and pop',pts:3,p:46,near:false,usos:2,ppg:18},tip:'Loras: pívot tirador y muy físico.'},
  {id:'mat',col:['#1d3f94','#ffd23f'],sn:10,name:'Mataró',short:'Mataró',style:'Triplistas y físicos, muy poco defensivos.',tiro:72,pase:50,fin:60,fis:70,def:40,ritmo:4,plan:{ind:.6,zona:.1,pres:.3},
-  star:{name:'Joanola',pos:'Alero',def:50,firma:'Ataque al aro',pts:2,p:62,near:true,usos:2,ppg:20},tip:'Joanola: finalizador de élite.'},
+  star:{name:'Joanola',pos:'Alero',fis:58,def:48,firma:'Ataque al aro',pts:2,p:62,near:true,usos:2,ppg:20},tip:'Joanola: finalizador de élite.'},
  {id:'inc',col:['#2b2b2e','#ff8a3d'],sn:33,name:'Inca',short:'Inca',style:'Juegan muy rápido: muchas posesiones y mucho triple.',tiro:68,pase:55,fin:55,fis:60,def:50,ritmo:5,plan:{ind:.3,zona:.2,pres:.5},
-  star:{name:'Víctor Serrano',pos:'Pívot',def:60,firma:'Dominio del rebote',pts:2,p:52,near:true,usos:2,reb:15,ppg:15},tip:'Víctor Serrano: pívot enorme, domina el rebote.'},
+  star:{name:'Víctor Serrano',pos:'Pívot',fis:66,def:68,firma:'Dominio del rebote',pts:2,p:52,near:true,usos:2,reb:15,ppg:15},tip:'Víctor Serrano: pívot enorme, domina el rebote.'},
  {id:'mol',col:['#1f7a4d','#fff'],sn:21,name:'Mollet',short:'Mollet',style:'Muy táctico, muchos pases, muy poco físico.',tiro:55,pase:75,fin:60,fis:40,def:60,ritmo:3,plan:{ind:.3,zona:.5,pres:.2},
-  star:{name:'Soto',pos:'Pívot',def:55,firma:'Poste creador',pts:2,p:58,near:true,usos:2,creator:true,ppg:16},tip:'Soto: pasa muy bien desde el poste y finaliza fuerte.'},
+  star:{name:'Soto',pos:'Pívot',fis:45,def:64,firma:'Poste creador',pts:2,p:58,near:true,usos:2,creator:true,ppg:16},tip:'Soto: pasa muy bien desde el poste y finaliza fuerte.'},
  {id:'esp',col:['#6b2fa0','#fff'],sn:30,name:'Esparreguera',short:'Esparreguera',style:'No defienden, corren mucho, tiran mal pero finalizan y son físicos.',tiro:45,pase:50,fin:68,fis:70,def:35,ritmo:5,plan:{ind:.3,zona:.1,pres:.6},
-  star:{name:'Víctor Castellón',pos:'Base',def:45,firma:'Triple lejano',pts:3,p:48,near:false,usos:2,hard:true,ppg:22},tip:'Víctor Castellón: tirador de 3 estilo Curry. Duelo de bases.'}
+  star:{name:'Víctor Castellón',pos:'Base',fis:50,def:45,firma:'Triple lejano',pts:3,p:48,near:false,usos:2,hard:true,ppg:22},tip:'Víctor Castellón: tirador de 3 estilo Curry. Duelo de bases.'}
 ];
 /** @type {Team[]} */
 export const TEAMS2FEB=[

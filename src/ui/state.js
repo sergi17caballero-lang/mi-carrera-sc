@@ -15,6 +15,7 @@ export const app = {
   /** mejoras elegidas para el próximo partido @type {string[]} */ boosts: [],
   /** nodo del mapa seleccionado ('' = el que toca) */ mapSel: '',
   /** partido recién jugado: el muñeco avanza desde ahí */ moveFrom: '',
+  /** partido elegido en el plan de partido, antes de empezar */ plan: /** @type {{team: string, home: boolean}|null} */(null),
   /** no recentrar el mapa al repintar (al tocar un nodo) */ keepMapScroll: false,
 };
 

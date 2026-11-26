@@ -57,6 +57,7 @@ export function teamEff(C, id) {
   const t = structuredClone(findTeam(id)), m = ((C.mods && C.mods[id]) || 0) + (DIFF.leagueAdj[leagueOf(id)] || 0);
   for (const k of ATTR_KEYS) t[k] = clamp(t[k] + m, 20, 95);
   t.star.def = clamp(t.star.def + m, 20, 95); t.star.p += m * .4;
+  t.star.fis = t.star.fis === undefined ? t.fis : clamp(t.star.fis + m, 20, 95);
   return t;
 }
 /** Favorito de la liga actual. @param {Career} C */

@@ -133,6 +133,18 @@ Con los 4 iniciales, cada posición tiene **9 movimientos y lleva 4**: por eso e
 
 Después de cada entrega: pruebas, medir el % de victorias y el ritmo con el bot, publicar, y que lo pruebe el tester.
 
+## Entrega 1: hecha (26/11/2026)
+- Ventajas y debilidades, perfiles de las estrellas, plan de partido y los 2 movimientos nuevos.
+- **Cambios respecto al borrador:**
+  - El pívot es la posición más grande, así que una debilidad de «más grande» nunca le afectaría. Sus debilidades son de Físico o de Defensa.
+  - El tamaño pesa según cada movimiento (triple ±12 % contra un pívot, tiro de media ±6 %), como en la v1.
+  - El cruce de piernas pide Finalización 52 (no 56), para que el base tenga algo que elegir pronto.
+- **Medido:** el mejor plan gana 5–15 puntos más que el peor (con los mismos atributos).
+- **A vigilar con el tester:**
+  - Un jugador nuevo solo tiene sus 4 movimientos iniciales: el plan empieza a ser una decisión cuando desbloquea el 5º.
+  - «Pase sin mirar» sale en el mejor plan contra todos los rivales (seguramente porque el cálculo no cuenta su riesgo de pérdida). Si los jugadores lo llevan siempre, hay que bajarlo.
+  - En el móvil, el botón «Empezar» queda debajo de 9 movimientos. Mirar si el tester lo encuentra.
+
 ## Decisiones tomadas (26/11/2026)
 - Rasgos: Tamaño, Físico y Defensa.
 - Plan: se eligen 4 movimientos antes de cada partido y no se cambian durante el partido.

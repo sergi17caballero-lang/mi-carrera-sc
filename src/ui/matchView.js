@@ -2,8 +2,9 @@
 // Pantalla de partido: marcador, chips de contexto, narración, botones y el ritmo de las jugadas.
 import { PLANS } from '../data/positions.js';
 import { findAtk } from '../data/attacks.js';
-import { DIFF } from '../data/difficulty.js';
 import { sizeD } from '../core/career.js';
+import * as K from '../core/career.js';
+import { ANAMES } from '../data/positions.js';
 import * as M from '../core/match.js';
 import { $, esc, modal, closeModal } from './dom.js';
 import { buildScene, playFx } from './scene.js';
@@ -23,12 +24,41 @@ const PAUSE = { rival: 950, quarter: 1100 };
 /** Guarda el partido tal como está (para poder dejarlo a medias). @param {import('../types').Match} S */
 function persist(S) { const C = career(); keep(S, C); store.put(app.cur, C); }
 
-/** Texto del emparejamiento por tamaño. @param {import('../types').Career} C @param {import('../types').PosName} sp */
-function matchTxt(C, sp) {
-  const d = sizeD(C, sp), x = DIFF.sizeW * Math.abs(d);
-  if (!d) return 'mismo tamaño: duelo directo, sin ventajas';
-  return d > 0 ? `es más grande que tú: tus tiros de fuera hasta +${x} %, tus ataques cerca del aro hasta −${x} %; cerca del aro te castiga (+${x} %)`
-    : `es más pequeño que tú: tu juego interior hasta +${x} %, tus tiros de fuera hasta −${x} %; desde fuera te castiga (+${x} %)`;
+/** Ventaja (verde) y debilidad (roja) de un movimiento contra una estrella.
+ * @param {import('../types').Career} C @param {import('../types').Star} star @param {import('../types').Attack} a @param {string} sep */
+function traitChips(C, star, a, sep) {
+  return M.traitParts(C, star, a).map(x => `${sep}<b class="${x.v > 0 ? 'good' : 'bad'}">${x.v > 0 ? '+' : '−'}${Math.abs(x.v)} % ${esc(x.t)}</b>`).join('');
+}
+/** Texto del tamaño de la estrella respecto a ti. @param {import('../types').Career} C @param {import('../types').PosName} sp */
+const sizeTxt = (C, sp) => { const d = sizeD(C, sp); return d > 0 ? 'más grande que tú' : d < 0 ? 'más pequeño que tú' : 'de tu tamaño'; };
+
+/** Plan de partido: ves a la estrella rival y eliges los 4 movimientos que llevas. @param {string} teamId @param {boolean} home */
+export function showPlan(teamId, home) {
+  const C = career(), T = K.teamEff(C, teamId), st = T.star;
+  app.plan = { team: teamId, home };
+  const pl = T.plan, often = /** @type {Plan[]} */(['ind', 'zona', 'pres']).filter(k => pl[k] >= .3).map(k => PLANS[k].toLowerCase()).join(' o ');
+  const moves = K.availableAtks(C);
+  modal(`<h2>Plan de partido</h2><p class="sub">${home ? 'En casa' : 'Fuera'} vs ${esc(T.name)}</p>
+   <div class="opt"><b>${esc(st.name)} · ${esc(st.pos)}</b><small>${sizeTxt(C, st.pos)} · Físico <b>${Math.round(st.fis ?? 50)}</b> · Defensa <b>${Math.round(st.def)}</b><br>${esc(T.tip)} Su equipo suele defender ${esc(often || 'individual')}.</small></div>
+   <label>Elige 4 movimientos · llevas ${C.eq.length}/4</label>
+   <div class="pick atkgrid">${moves.map(a => {
+     const u = K.unlocked(C, a), on = C.eq.includes(a.id), fx = traitChips(C, st, a, ' ');
+     return `<button class="opt${u ? '' : ' locked'}" data-pk="${a.id}" aria-pressed="${on}" ${u ? '' : 'disabled'}><b>${on ? '✓ ' : ''}${esc(a.name)}</b>
+       <small>${u ? (fx || '<span class="soft">sin ventaja ni debilidad contra él</span>') : `Bloqueado: ${a.req ? ANAMES[a.req[0]] + ' ' + a.req[1] + ' (tienes ' + C.attr[a.req[0]] + ')' : ''}`}</small></button>`;
+   }).join('')}</div>
+   ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : '<p class="note">El tiro básico va siempre. Verde: te favorece contra este rival. Rojo: te perjudica.</p>'}
+   <div class="row"><button class="btn main" data-go="kick">Empezar</button><button class="btn center" data-go="hub">Volver</button></div>`);
+  app.hubMsg = '';
+}
+/** Marca o desmarca un movimiento en el plan. @param {string} id */
+export function planToggle(id) {
+  const C = career(); app.hubMsg = K.toggleEquip(C, id); store.put(app.cur, C);
+  if (app.plan) showPlan(app.plan.team, app.plan.home);
+}
+/** Empieza el partido con el plan elegido. */
+export function kickOff() {
+  const p = app.plan; if (!p) return;
+  app.plan = null; closeModal(); startMatch(p.team, p.home, app.boosts); app.boosts = [];
 }
 
 /** Empieza un partido contra teamId, con las mejoras elegidas. @param {string} teamId @param {boolean} home @param {string[]} [boosts] */
@@ -40,7 +70,7 @@ export function startMatch(teamId, home, boosts = []) {
   const ctx = { ind: 'El rival defiende <b>individual</b>.', zona: 'El rival defiende en <b>zona</b>: tus triples valen más, penetrar cuesta más.', pres: 'El rival hace <b>presión a toda pista</b>: más riesgo de pérdida; el pase es clave.' }[S.rp];
   modal(`<h2>Salto inicial</h2>
     <p class="sub">${n} posesiones clave por equipo y cuarto</p>
-    <p>Tu rival directo es <b>${esc(T.star.name)}</b> (${esc(T.star.pos.toLowerCase())}). ${esc(T.tip)} Emparejamiento: ${esc(matchTxt(C, T.star.pos))}.</p>
+    <p>Tu rival directo es <b>${esc(T.star.name)}</b> (${esc(T.star.pos.toLowerCase())}, ${sizeTxt(C, T.star.pos)} · Físico ${Math.round(T.star.fis ?? 50)} · Defensa ${Math.round(T.star.def)}). ${esc(T.tip)}</p>
     ${bg ? `<p>Primeros minutos del cuarto (juega el equipo): <b>SESE +${bg[0]}</b> · <b>${esc(T.name)} +${bg[1]}</b>. Ahora entras tú en las posesiones clave.</p>` : ''}
     <p>${ctx}</p>
     ${S.boosts.length ? `<p>Mejoras activas: ${S.boosts.map(id => { const b = BOOSTS.find(x => x.id === id); return b ? `<b>${b.icon} ${esc(b.name)}</b>` : ''; }).join(' · ')}.</p>` : ''}
@@ -169,8 +199,8 @@ export function render() {
   $('log').innerHTML = S.log.map(t => `<p>${esc(t)}</p>`).join('') || '<p>Elige tu primer ataque.</p>';
   const dis = !M.canAct(S);
   $('acts').innerHTML = S.atks.map((a, i) => {
-    const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a), sb = M.sizeB(S, C, a);
-    const sbTxt = sb > 0 ? `<br><b class="good">${sb >= 6 ? 'ventaja de tamaño' : 'tamaño'} +${sb} %</b>` : sb < 0 ? `<br><b class="bad">tamaño −${-sb} %</b>` : '';
+    const u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + M.maxUses(S, a), none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
+    const sbTxt = traitChips(C, S.T.star, a, '<br>');
     return `<button class="btn${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(a.name)}</b><small>≈${M.myProb(S, C, a)} % · ${a.pts} pts · usos ${u}${sbTxt}${rp ? `<br><b class="bad">te lo esperan −${rp} %</b>` : ''}${vb ? '<br><b class="good">versátil +6 %</b>' : ''}</small></button>`;
   }).join('') + `<button class="btn wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd><b>Tiempo muerto</b><small>Quedan ${S.tm}</small></button>`;
 }

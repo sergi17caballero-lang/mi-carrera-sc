@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newCareer } from '../src/core/career.js';
 import { newSeason } from '../src/core/season.js';
-import { newMatch, myProb, sizeB } from '../src/core/match.js';
+import { newMatch, myProb, traitB, traitParts } from '../src/core/match.js';
 import { findAtk } from '../src/data/attacks.js';
 import { DIFF } from '../src/data/difficulty.js';
 
@@ -16,13 +16,15 @@ function vsPivot(pos, tiro) {
 test('un base contra un pívot: el triple gana y la penetración pierde por tamaño', () => {
   const { C, S } = vsPivot('Base');
   const t3 = findAtk('t3'), pen = findAtk('pen');
-  assert.equal(sizeB(S, C, t3), DIFF.sizeW * 4, 'triple: +sizeW × 4');
-  assert.equal(sizeB(S, C, pen), -DIFF.sizeW * 4, 'penetración: −sizeW × 4');
+  assert.equal(traitB(S, C, t3), DIFF.sizeW * 4, 'triple: +sizeW × 4');
+  assert.equal(traitB(S, C, pen), -DIFF.sizeW * 4, 'penetración: −sizeW × 4');
 });
 
 test('un pívot contra otro pívot: sin ventaja de tamaño', () => {
   const { C, S } = vsPivot('Pívot');
-  assert.equal(sizeB(S, C, findAtk('post')), 0);
+  const parts = traitParts(C, S.T.star, findAtk('post'));
+  assert.ok(!parts.some(x => x.t === 'tamaño'), 'sin ventaja ni debilidad de tamaño');
+  assert.ok(parts.some(x => x.t === 'Físico' && x.v < 0), 'Loras es muy físico: el poste sufre');
 });
 
 test('un gran tirador acierta bastante más que un tirador normal', () => {
@@ -30,4 +32,29 @@ test('un gran tirador acierta bastante más que un tirador normal', () => {
   const diff = myProb(b.S, b.C, t3) - myProb(a.S, a.C, t3);
   assert.ok(Math.abs(diff - (70 - a.C.attr.tiro) * DIFF.attrW) <= 1, `diferencia ${diff} %`);
   assert.ok(diff >= 8, 'de Tiro 58 a 70 se tiene que notar (≥ 8 %)');
+});
+
+test('cada movimiento de base y pívot tiene una ventaja y una debilidad distintas', async () => {
+  const { ATK } = await import('../src/data/attacks.js');
+  for (const a of ATK.filter(x => x.pos === 'Base' || x.pos === 'Pívot')) {
+    assert.ok(a.good && a.bad, `${a.name}: falta ventaja o debilidad`);
+    assert.notEqual(a.good, a.bad, a.name);
+  }
+});
+
+test('parar y cruzar pierna: bien contra mucha Defensa, mal contra mucho Físico; el reverso al revés', () => {
+  const C = newCareer('X', 7, 'Base'); newSeason(C);
+  const fisico = /** @type {any} */({ pos: 'Base', fis: 70, def: 50 }), defensor = /** @type {any} */({ pos: 'Base', fis: 50, def: 70 });
+  const cross = findAtk('cross'), spin = findAtk('spin');
+  const sum = (star, a) => traitParts(C, star, a).reduce((n, x) => n + x.v, 0);
+  assert.equal(sum(fisico, cross), -DIFF.traitCap);
+  assert.equal(sum(defensor, cross), DIFF.traitCap);
+  assert.equal(sum(fisico, spin), DIFF.traitCap);
+  assert.equal(sum(defensor, spin), -DIFF.traitCap);
+});
+
+test('las estrellas de 3ª FEB tienen físico y un rival sin dato usa el del equipo', async () => {
+  const { teamEff } = await import('../src/core/career.js');
+  const C = newCareer('X', 7, 'Base'); newSeason(C);
+  for (const id of ['tgn', 'mat', 'inc', 'mol', 'esp']) assert.ok(typeof teamEff(C, id).star.fis === 'number', id);
 });

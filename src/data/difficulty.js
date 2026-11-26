@@ -21,4 +21,8 @@ export const DIFF = {
   /** Azar que queda en los minutos simulados del equipo (1 = todo, 0 = cada equipo anota justo lo esperado).
    *  Con 1, el azar del equipo pesaba más del doble que tu duelo. Con 0,5: ganas tu duelo de 6+ → ganas el 85–100 %. */
   bgLuck: 0.5,
+  /** Ventaja o debilidad de un movimiento contra el Físico o la Defensa de la estrella rival:
+   *  traitW × (rasgo − 50), solo si el rasgo pasa de 50, y como mucho traitCap. */
+  traitW: 0.5,
+  traitCap: 10,
 };
