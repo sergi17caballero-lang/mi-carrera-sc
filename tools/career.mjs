@@ -2,7 +2,7 @@
 // Mide en qué temporada se llega a cada liga y cuántas estrellas se ganan.
 // Uso: node tools/career.mjs [carreras] [temporadas] [tienda: no|si]
 import { pathToFileURL } from 'node:url';
-import { newCareer, chooseBranch, spendPoint, unlocked, buyable, ownAtk, capOf } from '../src/core/career.js';
+import { newCareer, spendPoint, unlocked, buyable, ownAtk, capOf } from '../src/core/career.js';
 import { moveCost } from '../src/data/moves.js';
 import { treeSlot, TREE, ELITE_LEVEL } from '../src/data/tree.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea, seasonStars } from '../src/core/season.js';
@@ -13,7 +13,7 @@ import * as SHOP from '../src/core/shop.js';
 
 const ORDER = ['3feb', '2feb', '1feb', 'acb', 'euro', 'nba'];
 
-/** ¿El bot quiere este movimiento? Base y pívot: todo su árbol (v4). Las demás: los de su rama. @param {import('../src/types').Career} C @param {import('../src/types').Attack} a */
+/** ¿El bot quiere este movimiento? Todo el árbol de su posición (v7: las cinco tienen árbol). @param {import('../src/types').Career} C @param {import('../src/types').Attack} a */
 const wanted = (C, a) => ownAtk(C, a) && !!a.req && (treeSlot(a.pos, a.id) ? true : !!a.br && a.br === C.branch);
 
 /** Compra (lo más barato primero) y equipa los movimientos que quiere en cuanto puede.
@@ -68,7 +68,6 @@ export function runCareer(pos, seasons, useShop) {
     }
     stars.push(seasonStars(C));
     offseason(C);
-    if (!C.branch) chooseBranch(C, POS[pos].br[0][0]);
     nextSeason(C);
     if (!(C.lg in reach)) reach[C.lg] = s + 2;
   }
@@ -89,7 +88,6 @@ export function runCareerLog(pos, seasons) {
     }
     const o = offseason(C);
     log.push({ lg, pav, champ: o.champ === 'sese', pos: o.pos });
-    if (!C.branch) chooseBranch(C, POS[pos].br[0][0]);
     nextSeason(C);
   }
   return log;

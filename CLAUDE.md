@@ -33,13 +33,17 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/v4-arbol-ligas.md` | v4: árbol por facetas y especialización (cerrada) |
 | `docs/v5-menu.md` | v5: menú principal, «Mi jugador» y personalización |
 | `docs/v6-videojuego.md` | v6: salto a videojuego (cerrada) (dirección de arte, equipos de agentes y contrato del muñeco `drawPlayer`) |
-| `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
+| `docs/v7-posiciones.md` | **v7 (actual, rama `v7`):** las cinco posiciones, su papel en el partido, árboles nuevos, perfiles y guía |
+| `src/data/features.js` | Interruptores (posiciones que se pueden elegir, tienda y ramas ocultas) |
+| `src/data/positions.js` | Cada posición: atributos, papel en el partido (`role`), pesos de la media, perfiles y textos de la guía |
 
 ## Estado (28/11/2026, al cerrar la sesión)
 - **v1 ✅** 3ª FEB · **v2 ✅** árbol de movimientos y maestría · **v3 ✅** 2ª FEB con perfiles · **v4 ✅** árbol por facetas y especialización (etiquetas `v4.0` y `v4.1`; la v4.0 apunta por error a la versión anterior al arreglo del final de carrera, la v4.1 es la buena).
 - **v5** (`docs/v5-menu.md`): menú principal, «Mi jugador» (ficha, estadísticas, palmarés) y personalización. **Publicada.**
 - **v6 ✅** salto a videojuego (`docs/v6-videojuego.md`), etiqueta `v6.0`. Probada y aprobada por Sergi el 28/11/2026 («está perfecta, trabajo excelente»). La ronda 3 del revisor no se puntuó y la página «antes y después» se descartó, ambas por decisión de Sergi. 76 pruebas; sin cambios de reglas; 275 KB (límite 290 KB).
-- **Siguiente:** elegir la v7 entre las ideas de `IDEAS.md` (diseñar primero y que Sergi lo revise).
+- **v7: las cinco posiciones** (`docs/v7-posiciones.md`). **Programada en la rama `v7` (27/11/2026), sin publicar ni subir.** Escolta, alero y ala-pívot con árbol y recursos técnicos de Sergi; papel propio de cada posición en el partido; perfiles; guía. Medido y con 79 pruebas.
+  - **Pendiente:** que Sergi la revise; decidir el límite de peso (304 KB, el límite era 290); un tester; después, unir a `main` y etiquetar `v7.0`.
+  - **Después:** el salto al 3D (Sergi lo pidió y lo aplazó; idea apuntada en `IDEAS.md`).
 - **Sin subir:** `docs/resumen-para-ia.md` (Sergi pidió no subirlo). Está desfasado: no incluye la v6.
 - **Pendientes antiguos con testers:** una temporada entera de 2ª FEB (v3), y saber si se entiende la maestría.
 - **Ideas para después (en `IDEAS.md`):** edad y retiro (daría un final a la carrera), el resto de posiciones (escolta, alero, ala-pívot), los perfiles de las estrellas de Euroliga y NBA.

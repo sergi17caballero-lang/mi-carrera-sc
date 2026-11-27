@@ -306,8 +306,10 @@ export function render() {
   // Rótulos de contexto (los de ventaja, en naranja)
   const c = [`Vs ${T.star.name} (${T.star.pos.toLowerCase()})`, `Rival: ${PLANS[S.rp].toLowerCase()}`, `Tu defensa: ${PLANS[S.plan].toLowerCase()}`, S.home ? 'En casa' : 'Fuera'];
   for (const id of S.boosts) { const b = BOOSTS.find(x => x.id === id); if (b) c.push(`${b.icon} ${b.name}`); }
-  if (S.bonus) c.push('Bonus'); if (S.q >= 4) c.push('Cansancio'); if (S.boost) c.push('Asistencia: +8 %'); if (S.yourFast) c.push('Contraataque +10 %');
-  if (S.dreb) c.push('Rebote: corres +8 %'); if (C.pos === 'Alero' && S.lastCat) c.push(`Versátil: ataca ${S.lastCat === 'in' ? 'desde fuera' : 'por dentro'} +6 %`);
+  const role = K.roleOf(C), hb = M.hotB(S, C);
+  if (S.bonus) c.push('Bonus'); if (S.q >= 4) c.push('Cansancio'); if (S.boost) c.push(`Asistencia: +${S.boost} %`); if (S.yourFast) c.push('Contraataque +10 %');
+  if (hb) c.push(`🔥 Racha: +${hb} %`);
+  if (S.dreb) c.push(`Rebote: corres +${S.dreb} %`); if (role.vers && S.lastCat) c.push(`Versátil: ataca ${S.lastCat === 'in' ? 'desde fuera' : 'por dentro'} +${role.vers} %`);
   $('chips').innerHTML = c.map((x, i) => `<span class="lt${i === 0 ? ' vs' : i < 3 || /\+/.test(x) ? ' hot' : ''}">${esc(x)}</span>`).join('');
   // Narración: la última jugada grande, las anteriores atenuadas
   $('log').innerHTML = `<div class="tk-h"><span class="livedot"></span>Jugada a jugada<span class="tk-q">${quarterLabel(S.q)} · ${S.y}–${S.r}</span></div>`
@@ -321,7 +323,7 @@ export function render() {
     const max = M.maxUses(S, a), u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + max, none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
     const ml = a.id === 'bas' ? 0 : K.masteryOf(C, a.id), p = M.myProb(S, C, a);
     const extra = (ml ? `<b class="tg gold">${'★'.repeat(ml)} maestría +${MASTERY.bonus[ml - 1]} %</b>` : '')
-      + (rp ? `<b class="tg bad">te esperan ${esc(M.familyName(a))} −${rp} %</b>` : '') + (vb ? '<b class="tg good">versátil +6 %</b>' : '');
+      + (rp ? `<b class="tg bad">te esperan ${esc(M.familyName(a))} −${rp} %</b>` : '') + (vb ? `<b class="tg good">versátil +${vb} %</b>` : '');
     const chips = traitChips(C, S.T.star, a) + extra;
     return `<button class="acard${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}${none ? ' empty' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}>
       <kbd>${i + 1}</kbd>${ring(p)}

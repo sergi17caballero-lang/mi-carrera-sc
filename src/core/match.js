@@ -5,7 +5,7 @@
 import { ATK } from '../data/attacks.js';
 import { PLANS } from '../data/positions.js';
 import { DIFF } from '../data/difficulty.js';
-import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats, masteryB, masteryOf, starMean } from './career.js';
+import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats, masteryB, masteryOf, starMean, roleOf } from './career.js';
 import { recordMine } from './season.js';
 import { shop, consumeBoosts, usesFor } from './shop.js';
 import { R, rnd, clamp } from './rng.js';
@@ -53,16 +53,18 @@ const fatigue = S => S.q >= 4 && !S.noFatigue ? Math.max(0, 60 - S.P.fis) * 0.3 
 
 /** @param {Attack} a @returns {'in'|'out'|null} */
 export const catOf = a => (a.sz || 0) < 0 ? 'in' : (a.sz || 0) > 0 ? 'out' : null;
-/** Bonus de versatilidad del alero. @param {Match} S @param {Career} C @param {Attack} a */
-export const versB = (S, C, a) => { const c = catOf(a); return C.pos === 'Alero' && S.lastCat && c && c !== S.lastCat ? 6 : 0; };
+/** Bonus de versatilidad (el alero, desde su papel). @param {Match} S @param {Career} C @param {Attack} a */
+export const versB = (S, C, a) => { const c = catOf(a); return S.lastCat && c && c !== S.lastCat ? roleOf(C).vers : 0; };
+/** Racha (v7, sobre todo el escolta): + % por cada canasta tuya seguida. @param {Match} S @param {Career} C */
+export const hotB = (S, C) => roleOf(C).hot * Math.min(3, S.hot || 0);
 /** Penalización por repetir: la defensa te lo espera. @param {Match} S @param {Attack} a */
 export const readPen = (S, a) => Math.round(7 * ((S.heat || {})[a.mm || a.id] || 0));
 /** Nombres de familia que no son el nombre de un movimiento. */
-const FAMILY_TXT = /** @type {Record<string, string>} */({ post: 'juego de poste' });
+const FAMILY_TXT = /** @type {Record<string, string>} */({ post: 'juego de poste', sbk3: 'step back', pasp: 'cambio de ritmo', blkfb: 'robo y contraataque', semi: 'semigancho', fade4: 'fade away de espaldas', fadea: 'fade away' });
 /** Qué tipo de jugada te leen con este movimiento (los de la misma familia se penalizan juntos). @param {Attack} a */
 export const familyName = a => { const f = a.mm || a.id; return FAMILY_TXT[f] || (ATK.find(x => x.id === f)?.name || a.name).toLowerCase(); };
-/** @param {Match} S @param {Attack} a */
-const myTO = (S, a) => { let t = a.to; if (S.rp === 'pres') t += Math.max(2, 10 - (S.P.pase - 50) * .2); return t; };
+/** @param {Match} S @param {Career} C @param {Attack} a */
+const myTO = (S, C, a) => { let t = a.to; if (S.rp === 'pres') t += Math.max(2, 10 - (S.P.pase - 50) * .2) * (1 - roleOf(C).pressRes); return t; };
 
 /** Etiqueta de cada rasgo para la interfaz. */
 export const TRAIT_TXT = { big: 'tamaño', small: 'tamaño', fis: 'Físico', def: 'Defensa' };
@@ -102,7 +104,7 @@ export function myProb(S, C, a) {
   let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * DIFF.defW;
   if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
   p -= readPen(S, a);
-  p += traitB(S, C, a) + masteryB(C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
+  p += traitB(S, C, a) + masteryB(C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + hotB(S, C) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
   return Math.round(clamp(p, 8, 88));
 }
 
@@ -159,11 +161,11 @@ export function shoot(S, C, a, mode) {
   const fam = a.mm || a.id; for (const k in S.heat) S.heat[k] = Math.max(0, S.heat[k] - .5); S.heat[fam] = (S.heat[fam] || 0) + 1;
   S.boost = 0; S.yourFast = 0; S.dreb = 0; const cat = catOf(a); if (cat) S.lastCat = cat;
   const nm = a.name.toLowerCase();
-  if (R() < myTO(S, a)) { S.fx.to = true; S.st.to++; S.rivalFast = 15; say(S, `${me(S)} intenta ${nm}… ¡pérdida! Contraataque rival.`); return true; }
+  if (R() < myTO(S, C, a)) { S.hot = 0; S.fx.to = true; S.st.to++; S.rivalFast = 15; say(S, `${me(S)} intenta ${nm}… ¡pérdida! Contraataque rival.`); return true; }
   const made = R() < p + (a.read && mode === 'pass' ? 4 : 0);
   const passMode = a.pass || (a.read ? mode === 'pass' : a.split && R() < 50);
   if (passMode) {
-    if (made) { S.y += 2; S.st.ast++; S.boost = 8; addXP(S, 'pase', 3); say(S, `${me(S)} — ${nm}: ¡canasta y asistencia! Tu próximo ataque, +8 %.`); }
+    if (made) { const b = roleOf(C).astB; S.y += 2; S.st.ast++; S.boost = b; addXP(S, 'pase', 3); say(S, `${me(S)} — ${nm}: ¡canasta y asistencia! Tu próximo ataque, +${b} %.`); }
     else { addXP(S, 'pase', 1); say(S, `${me(S)} — ${nm}: buen pase, pero falla el compañero.`); offReb(S, C); }
     return true;
   }
@@ -171,12 +173,14 @@ export function shoot(S, C, a, mode) {
   if (a.pts === 3) S.st.a3++; else S.st.a2++;
   if (made) {
     if (a.pts === 3) S.st.m3++; else S.st.m2++;
+    S.hot = Math.min(3, (S.hot || 0) + 1);
+    const hb = hotB(S, C);
     S.y += a.pts; S.st.pts += a.pts; addXP(S, xk, 3);
-    let t = `${me(S)} — ${nm}: ¡${a.pts === 3 ? 'triple' : 'canasta'}!` + (usedBoost ? ' (con ventaja de base)' : '');
+    let t = `${me(S)} — ${nm}: ¡${a.pts === 3 ? 'triple' : 'canasta'}!` + (usedBoost ? ' (con ventaja de base)' : '') + (S.hot >= 2 && hb ? ` ¡En racha! +${hb} % en la siguiente.` : '');
     if (R() < a.foul) { addXP(S, 'fis', 2); const m = ft(S, 1); t += m ? ' ¡2+1!' : ' Falla el adicional.'; }
     say(S, t);
   } else {
-    addXP(S, xk, 1);
+    S.hot = 0; addXP(S, xk, 1);
     if (S.bonus && a.pts === 2 && R() < 25) { addXP(S, 'fis', 2); const m = ft(S, 2); say(S, `${me(S)} recibe falta en ${nm}: ${m} de 2 tiros libres.`); }
     else { say(S, `${me(S)} — ${nm}: falla.`); offReb(S, C); }
   }
@@ -191,9 +195,9 @@ function ft(S, n) {
 }
 /** Rebote ofensivo tras tu fallo. @param {Match} S @param {Career} C */
 function offReb(S, C) {
-  const piv = C.pos === 'Pívot';
-  if (R() < 13 + (S.P.fis - 50) * .2 + (piv ? 18 : C.pos === 'Ala-pívot' ? 6 : 0)) {
-    const mine = R() < (piv ? 75 : 35); if (mine) { S.st.reb++; addXP(S, 'fis', 2); }
+  const role = roleOf(C);
+  if (R() < 13 + (S.P.fis - 50) * .2 + role.oreb) {
+    const mine = R() < role.orebMine; if (mine) { S.st.reb++; addXP(S, 'fis', 2); }
     const ok = R() < 45; if (ok) S.y += 2;
     say(S, `Rebote ofensivo ${mine ? 'de ' + me(S) : 'del SESE'}: ${ok ? '¡segunda oportunidad anotada!' : 'pero no entra.'}`);
   }
@@ -213,7 +217,7 @@ export function rivalTurn(S, C) {
   S.rLeft--; S.fx = { s: 'r', v0: S.r, to: false };
   /** @type {Record<string, number>} */ const base = { triple: 34, pen: 50, poste: 48, bas: 40 };
   /** @type {Record<string, import('../types').AttrKey>} */ const attrOf = { triple: 'tiro', pen: 'fin', poste: 'fin', bas: 'tiro' };
-  const firma = type === 'firma', star = T.star;
+  const firma = type === 'firma', star = T.star, role = roleOf(C);
   let pts = type === 'triple' ? 3 : 2, p, near, label;
   if (firma) {
     S.firma--; near = star.near; pts = star.pts; p = star.p; label = `${star.name} — ${star.firma}`;
@@ -230,9 +234,10 @@ export function rivalTurn(S, C) {
   if (firma) {
     const dz = sizeD(C, star.pos); if (near) eff += DIFF.sizeW * dz; else if (dz < 0) eff -= DIFF.sizeW * dz;
     eff -= S.firmaPen;
-    if (C.pos === 'Escolta') eff -= 6; if (C.branch === 'Especialista defensivo') eff -= 6; if (C.branch === '3&D') eff -= 4;
-  }
-  if (C.branch === 'Especialista defensivo') to += 4;
+    eff -= role.sigCut;
+  } else if (type === 'triple' || type === 'pen') eff -= role.perim;
+  if (near) eff -= role.rimCut;
+  to += role.steal;
   p = clamp(p - d + eff + (S.home ? 0 : 2.5) + S.rivalFast - S.cut - S.oppPen, 8, 88);
   S.rivalFast = 0; S.cut = 0;
   const who = firma ? '' : T.name + ': ';
@@ -240,12 +245,12 @@ export function rivalTurn(S, C) {
   else if (R() < p) { S.r += pts; if (firma) S.starPts += pts; say(S, `${who}${label}: ${pts === 3 ? '¡triple!' : 'canasta.'}`); }
   else {
     addXP(S, 'def', 1.5);
-    const orc = 22 + (T.fis - 50) * .3 + (star.reb || 0) - (C.pos === 'Pívot' ? 8 : 0);
+    const orc = 22 + (T.fis - 50) * .3 + (star.reb || 0) - role.orcCut;
     if (R() < orc) { const ok = R() < 45; if (ok) S.r += 2; say(S, `${who}${label}: falla, pero ${star.reb ? star.name + ' coge' : 'cogen'} el rebote ofensivo${ok ? ' y anotan.' : '. No entra.'}`); }
     else {
-      const mine = R() < (C.pos === 'Pívot' ? 55 : C.pos === 'Ala-pívot' ? 45 : 18) + (S.P.fis - 50) * .2;
-      if (mine) { S.st.reb++; addXP(S, 'fis', 2); if (C.pos === 'Ala-pívot') S.dreb = 8; }
-      say(S, `${who}${label}: falla. Rebote ${mine ? 'de ' + me(S) : 'del SESE'}.`);
+      const mine = R() < role.dreb + (S.P.fis - 50) * .2;
+      if (mine) { S.st.reb++; addXP(S, 'fis', 2); if (role.drebB) S.dreb = role.drebB; }
+      say(S, `${who}${label}: falla. Rebote ${mine ? 'de ' + me(S) : 'del SESE'}.${mine && role.drebB ? ` Sales corriendo: +${role.drebB} % en tu ataque.` : ''}`);
     }
   }
   S.busy = false;

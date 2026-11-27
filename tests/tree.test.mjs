@@ -16,9 +16,9 @@ function rich(n, pos = 'Base', lg = '3feb') {
   return C;
 }
 
-test('el árbol: 3 facetas × 6 niveles, y todos los movimientos de base y pívot con requisito están en él una sola vez', () => {
+test('el árbol: 3 facetas × 6 niveles, y todos los movimientos con requisito de las cinco posiciones están en él una sola vez', () => {
   assert.deepEqual(LEVEL_LEAGUES, Object.keys(LEAGUES), 'un nivel por liga, en orden');
-  for (const pos of /** @type {const} */(['Base', 'Pívot'])) {
+  for (const pos of /** @type {const} */(['Base', 'Escolta', 'Alero', 'Ala-pívot', 'Pívot'])) {
     const T = TREE[pos]; assert.ok(T);
     assert.equal(T.length, 3, pos);
     const ids = [];
@@ -31,7 +31,7 @@ test('el árbol: 3 facetas × 6 niveles, y todos los movimientos de base y pívo
         assert.equal(a.pos, pos, m); assert.ok(a.req, `${m}: los del árbol tienen requisito`);
         assert.ok(a.good && a.bad && a.good !== a.bad, `${m}: ventaja y debilidad`);
         // Nadie es más pequeño que un base ni más grande que un pívot: esos rasgos no se aplicarían nunca.
-        const never = pos === 'Base' ? 'small' : 'big';
+        const never = pos === 'Base' ? 'small' : pos === 'Pívot' ? 'big' : '';
         assert.ok(a.good !== never && a.bad !== never, `${m}: rasgo que nunca se aplica`);
         ids.push(m);
       }

@@ -3,7 +3,6 @@
 import { POS, ANAMES, ATTR_KEYS } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import { TREE } from '../data/tree.js';
-import { FEATURES } from '../data/features.js';
 import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import * as SH from '../core/shop.js';
@@ -15,6 +14,7 @@ import { SKINS, HAIRS, HAIR_COLORS, SHOE_COLORS } from '../data/looks.js';
 import { playerFigure } from './homeView.js';
 import { esc } from './dom.js';
 import { app } from './state.js';
+import { nb } from './guideView.js';
 
 /** @typedef {import('../types').Career} Career */
 /** @typedef {'ficha'|'stats'|'palmares'|'aspecto'} PlayerSub */
@@ -29,7 +29,7 @@ export function specTxt(C) {
 
 /** Carta grande del jugador, al estilo cromo, y su resumen. @param {Career} C */
 function bigCard(C) {
-  const t = C.st, sp = specTxt(C), m = Math.round(K.pav(C));
+  const t = C.st, sp = specTxt(C), m = Math.round(K.ovr(C));
   return `<div class="pl-top">
     <div class="tcard r-${tierOf(m)}">
      <div class="tc-top"><span class="tc-rate"><b>${m}</b><small>${esc(C.pos)}</small></span>${crest(SESE_KIT, 'SESE')}</div>
@@ -58,8 +58,12 @@ export function playerTab(C) {
 
 /** Ficha: atributos, puntos libres y movimientos (lo que antes era la pestaña Jugador). @param {Career} C */
 function fichaPart(C) {
-  const cap = K.capOf(C), L = LEAGUES[C.lg];
-  return `<label>Atributos${C.free ? ` · <span class="hl">${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : ''}</label>
+  const cap = K.capOf(C), L = LEAGUES[C.lg], P = POS[C.pos], T = TREE[C.pos], sp = K.specOf(C);
+  const arch = P.arch.find(a => a.id === C.arch);
+  const perk = T && sp >= 0 ? T[sp].perkTxt : '';
+  return `<div class="gmech role"><span class="tile-ico">${ico('ball')}</span><p><b>Tu papel · ${esc(C.pos)}${arch && arch.id !== 'eq' ? ` ${esc(arch.name.toLowerCase())}` : ''}</b>${nb(P.mech)}${perk ? `<br><span class="good">Especialización: ${nb(perk)}</span>` : ''}
+    <button class="link" data-tab="guia">Ver la guía de posiciones</button></p></div>
+   <label>Atributos${C.free ? ` · <span class="hl">${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : ''}</label>
    <div class="attrs">${ATTR_KEYS.map(k => `<div class="arow"><span class="an">${ANAMES[k]}</span><div class="abar r-${tierOf(C.attr[k])}"><i style="width:${C.attr[k] / 99 * 100}%"></i><em style="left:${cap / 99 * 100}%" title="Techo ${cap}"></em></div><b class="av">${C.attr[k]}</b>
      <button class="btn up" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}</div>
    <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap} (la raya de cada barra).</p>
@@ -68,7 +72,7 @@ function fichaPart(C) {
    ${treeLink(C)}
    <p class="note">${TREE[C.pos] ? 'Toca un movimiento para llevarlo o no al partido. Los nuevos se desbloquean en el Árbol con las estrellas que ganas.' : 'Al llegar al nivel que pide un movimiento, se desbloquea con las estrellas que ganas en los partidos.'}</p>
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
-   <p class="note">El tiro básico va siempre incluido.${C.branch || !FEATURES.branches ? '' : ` Al final de esta temporada eliges rama (${POS[C.pos].br.map(b => b[0]).join(' o ')}) y pierdes los movimientos de la otra.`}</p>`;
+   <p class="note">El tiro básico va siempre incluido.</p>`;
 }
 
 /** Estadísticas de carrera y por temporada. @param {Career} C */

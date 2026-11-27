@@ -2,7 +2,7 @@
 // La carrera del jugador: creación, atributos, progresión y estadísticas.
 // Sin DOM: todo recibe la carrera (C) como parámetro.
 import { ATK, findAtk } from '../data/attacks.js';
-import { POS, SIZE, ATTR_KEYS } from '../data/positions.js';
+import { POS, SIZE, ATTR_KEYS, ROLE0 } from '../data/positions.js';
 import { LEAGUES, findTeam, leagueOf } from '../data/teams.js';
 import { clamp } from './rng.js';
 import { DIFF } from '../data/difficulty.js';
@@ -16,11 +16,17 @@ import { leagueId } from './record.js';
 /** @typedef {import('../types').PosName} PosName */
 /** @typedef {import('../types').Stats} Stats */
 
-/** @param {string} name @param {number} dorsal @param {PosName} [pos] @returns {Career} */
-export function newCareer(name, dorsal, pos = 'Base') {
+/** Atributos de salida de una posición con un perfil (v7). @param {PosName} pos @param {string} [arch] */
+export function startAttrs(pos, arch) {
+  const a = { ...POS[pos].attr }, ar = POS[pos].arch.find(x => x.id === arch);
+  if (ar) for (const k of ATTR_KEYS) a[k] += ar.mod[k] || 0;
+  return a;
+}
+/** @param {string} name @param {number} dorsal @param {PosName} [pos] @param {string} [arch] perfil (v7) @returns {Career} */
+export function newCareer(name, dorsal, pos = 'Base', arch = 'eq') {
   return {
-    name, dorsal, pos, lg: '3feb', branch: null, mods: {}, sea: null, hist: [],
-    attr: { ...POS[pos].attr }, xp: { tiro: 0, pase: 0, fin: 0, fis: 0, def: 0 }, free: 0, eq: POS[pos].eq.slice(),
+    name, dorsal, pos, arch, lg: '3feb', branch: null, mods: {}, sea: null, hist: [],
+    attr: startAttrs(pos, arch), xp: { tiro: 0, pase: 0, fin: 0, fis: 0, def: 0 }, free: 0, eq: POS[pos].eq.slice(),
     st: { gp: 0, w: 0, pts: 0, ast: 0, reb: 0, to: 0, m2: 0, a2: 0, m3: 0, a3: 0, ftm: 0, fta: 0 }, vs: {},
     moves: { owned: [], uses: {} },
   };
@@ -34,6 +40,8 @@ export function migrate(C) {
   // v2: antes, llegar al requisito bastaba. A las carreras anteriores se les regala lo que ya tenían.
   if (!C.moves) C.moves = { owned: ATK.filter(a => a.req && ownAtk(C, a) && reqMet(C, a)).map(a => a.id) };
   if (!C.moves.uses) C.moves.uses = {};
+  // v7: movimientos retirados al pasar las ramas al árbol.
+  C.moves.owned = C.moves.owned.filter(id => ATK.some(a => a.id === id));
   return C;
 }
 
@@ -87,13 +95,26 @@ export function treeBlock(C, a) {
 export const reachable = (C, a) => !!a.req && reqMet(C, a) && !treeBlock(C, a);
 /** Disponible para comprar: llegas al requisito, el árbol te deja y aún no es tuyo. @param {Career} C @param {Attack} a */
 export const buyable = (C, a) => reachable(C, a) && !owned(C, a);
-/** Ataques que puedes ver en la ficha (los de tu posición y tu rama). @param {Career} C */
-export const availableAtks = C => ATK.filter(a => a.id !== 'bas' && ownAtk(C, a) && (!C.branch || !a.br || a.br === C.branch));
+/** Ataques que puedes ver en la ficha (los de tu posición). @param {Career} C */
+export const availableAtks = C => ATK.filter(a => a.id !== 'bas' && ownAtk(C, a));
+
+/** Tu papel en el partido (v7): el de cualquier jugador, cambiado por tu posición y, si ya la tienes,
+ * por tu especialización. @param {Career} C @returns {import('../types').Role} */
+export function roleOf(C) {
+  const r = { ...ROLE0, ...(POS[C.pos] || POS.Base).role }, sp = specOf(C), T = TREE[C.pos];
+  const perk = sp >= 0 && T ? T[sp].perk || {} : {};
+  for (const k of /** @type {(keyof typeof r)[]} */(Object.keys(perk))) r[k] += perk[k] || 0;
+  r.pressRes = Math.min(1, r.pressRes);
+  return r;
+}
 
 /** Media de atributos. @param {Attrs} t */
 export const tstr = t => (t.tiro + t.pase + t.fin + t.fis + t.def) / 5;
 /** Tu media. @param {Career} C */
 export const pav = C => tstr(C.attr);
+/** Valoración (v7): la media pesando más lo que importa en tu posición (POS.w). Solo se enseña; el motor usa pav.
+ * @param {Career} C */
+export const ovr = C => { const w = (POS[C.pos] || POS.Base).w; return ATTR_KEYS.reduce((n, k) => n + C.attr[k] * w[k], 0); };
 /** Fuerza del SESE: crece con tu nivel. @param {Career} C */
 export const seseStr = C => 54 + (pav(C) - 53.4) * .95 + DIFF.seseBonus;
 /** Parte de los puntos del equipo (fondo) que son tuyos. @param {Career} C */
@@ -177,9 +198,6 @@ export function toggleEquip(C, id) {
   else return 'Ya llevas 4 ataques: quita uno antes de añadir otro.';
   return '';
 }
-/** Elige rama (definitiva): pierdes los ataques de la otra. @param {Career} C @param {string} b */
-export function chooseBranch(C, b) {
-  C.branch = b;
-  C.eq = C.eq.filter(id => { const a = findAtk(id); return !a.br || a.br === b; });
-  if (!C.eq.length) C.eq = [POS[C.pos].eq[0]];
-}
+/** Elige rama. Desde la v7 ya no hay ramas (las sustituye el árbol): se guarda el nombre y nada más.
+ * @param {Career} C @param {string} b */
+export function chooseBranch(C, b) { C.branch = b; }

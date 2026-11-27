@@ -2,6 +2,15 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
+## [Sin publicar, rama `v7`] · v7: las cinco posiciones (`docs/v7-posiciones.md`)
+- Encargo de Sergi: más posiciones con sus recursos técnicos de finalización y de tiro; después, misión autónoma (posiciones diferenciadas y equilibradas, explicadas en el juego). El 3D, aplazado por Sergi.
+- **Escolta, alero y ala-pívot, jugables** y con árbol de 3 facetas × 6 niveles, como base y pívot. 40 movimientos nuevos con los recursos de Sergi (pull up, side step, pull back, step back, fade away, jump stop, pas perdut, fence finish, floater, pinoy step, rondo fake, entradas, eurostep/swing step, reverso, semiganchos). Las ramas antiguas desaparecen.
+- **Cada posición juega distinto:** papel en el partido leído de los datos (asistencias del base, racha del escolta, versatilidad y defensa de alas del alero, rebote para correr del ala-pívot, zona del pívot: rebotes y protección del aro). La especialización suma una ventaja propia de cada faceta.
+- **Perfiles** al crear la carrera (3 por posición) y **media por posición** en la carta.
+- **Guía de posiciones** (Inicio, Opciones, Cómo se juega), ficha de la posición al crearla, «Tu papel» en Mi jugador y rótulos del papel en el partido.
+- Medido: jugador nuevo 57–65 % en 3ª FEB (antes, escolta 69,8 %); 1,3–1,8 temporadas por ascenso; al llegar a cada liga, 49–65 %. 79 pruebas. 304 KB (por encima del límite de 290: pendiente de decidir).
+- Herramientas: `tools/entry.mjs` mide las cinco posiciones (o las de `POS=…`).
+
 ## [v6.0] · 28/11/2026 · v6: salto a videojuego (`docs/v6-videojuego.md`)
 - Encargo de Sergi (27/11/2026): «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K». Inspirado en la sensación de un juego de consola, sin copiar marcas ni pantallas.
 - Trabajo por equipos de agentes (Interfaz, Arte de pista, Personalización) y un revisor de calidad; Claude como ingeniero jefe.

@@ -1,9 +1,9 @@
 // Equilibrio de quien llega a una liga: juega carreras con el bot hasta que ascienden y,
 // con ese jugador tal cual (atributos, movimientos comprados, maestría), mide cuánto gana
 // contra cada equipo de la liga nueva.
-// Uso: node tools/entry.mjs [liga=2feb] [carreras=20] [partidos por rival=40]
+// Uso: node tools/entry.mjs [liga=2feb] [carreras=20] [partidos por rival=40]   (POS=Base,Pívot para medir solo esas)
 import { pathToFileURL } from 'node:url';
-import { newCareer, chooseBranch, spendPoint } from '../src/core/career.js';
+import { newCareer, spendPoint } from '../src/core/career.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea } from '../src/core/season.js';
 import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
 import { LEAGUES } from '../src/data/teams.js';
@@ -24,7 +24,6 @@ export function arriveAt(pos, lg) {
       autoEquip(C);
     }
     offseason(C);
-    if (!C.branch) chooseBranch(C, POS[pos].br[0][0]);
     nextSeason(C);
   }
   return C.lg === lg ? C : null;
@@ -43,7 +42,7 @@ export function winsVs(C, n) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const lg = process.argv[2] || '2feb', R = +(process.argv[3] || 20), N = +(process.argv[4] || 40);
-  for (const pos of /** @type {import('../src/types').PosName[]} */(['Base', 'Pívot'])) {
+  for (const pos of /** @type {import('../src/types').PosName[]} */(process.env.POS ? process.env.POS.split(',') : ['Base', 'Escolta', 'Alero', 'Ala-pívot', 'Pívot'])) {
     /** @type {Record<string, number[]>} */ const by = {}; const avg = [], owned = [];
     for (let r = 0; r < R; r++) {
       setSeed(1000 + r); // mismas carreras en cada ejecución: se pueden comparar dos versiones de los datos

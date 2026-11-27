@@ -1,7 +1,7 @@
 // @ts-check
 // Estado de la interfaz: qué carrera está abierta, el partido en curso y los formularios.
 
-/** @typedef {'inicio'|'mapa'|'jugador'|'arbol'|'tienda'|'liga'|'opciones'|'ayuda'} Tab */
+/** @typedef {'inicio'|'mapa'|'jugador'|'arbol'|'tienda'|'liga'|'opciones'|'ayuda'|'guia'} Tab */
 
 export const app = {
   /** carrera abierta @type {import('../types').Career|null} */ C: null,
@@ -9,6 +9,8 @@ export const app = {
   /** partido en curso @type {import('../types').Match|null} */ S: null,
   /** formulario de carrera nueva: ranura abierta o false */ newForm: /** @type {number|false} */(false),
   newPos: /** @type {import('../types').PosName} */('Base'),
+  /** perfil elegido al crear la carrera (v7) */ newArch: 'eq',
+  /** posición abierta en la Guía (v7; '' = la tuya) */ gPos: /** @type {import('../types').PosName|''} */(''),
   /** aspecto elegido rápido al crear la carrera (v6) */ newLook: { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14' },
   /** confirmaciones de dos toques (borrar / sobrescribir) */ delAsk: -1, bkAsk: -1,
   /** aviso para la ficha */ hubMsg: '',

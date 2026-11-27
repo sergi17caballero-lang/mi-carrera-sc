@@ -30,7 +30,7 @@ function hero(C) {
      <span class="kick">SESE · ${LEAGUES[C.lg].name}</span>
      <b class="pname" style="--n:${Math.max(5, C.name.length)}">${esc(C.name)}</b>
      <span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)}</span>
-     <div class="hero-meta">${ratingPlate(K.pav(C))}<span class="starchip">★ ${wallet(C)}</span></div>
+     <div class="hero-meta">${ratingPlate(K.ovr(C))}<span class="starchip">★ ${wallet(C)}</span></div>
      ${T && sp >= 0 ? `<span class="spec">Especialización · ${esc(T[sp].name)}</span>` : ''}
     </div></section>`;
 }
@@ -59,13 +59,14 @@ export function homeTab(C) {
   const buy = K.availableAtks(C).filter(a => K.buyable(C, a)).length;
   return `<div class="home">
    <div class="home-main">${hero(C)}${playButton(C)}
-   ${C.st.gp === 0 ? '<p class="note first">¿Primera vez? <button class="link" data-tab="ayuda">Cómo se juega</button></p>' : ''}</div>
+   ${C.st.gp === 0 ? '<p class="note first">¿Primera vez? <button class="link" data-tab="ayuda">Cómo se juega</button> · <button class="link" data-tab="guia">Tu posición</button></p>' : ''}</div>
    <div class="tiles">
     ${tile('mapa', 'ball', 'Modo carrera', `Temporada ${s.n} · <span class="nw">${games.length ? `${SE.myRank(C)}º · ${w}–${games.length - w}` : 'por empezar'}</span>`, 'tl-orange tl-big')}
     ${tile('jugador', 'player', 'Mi jugador', C.free ? `<span class="hot">+${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : 'Ficha, estadísticas, palmarés y aspecto', 'tl-blue')}
     ${TREE[C.pos] ? tile('arbol', 'tree', 'Árbol', buy ? `<span class="hot">${buy} para desbloquear</span>` : 'Tus movimientos por liga', 'tl-green') : ''}
     ${tile('liga', 'trophy', 'Liga', `${LEAGUES[C.lg].name} · clasificación`, 'tl-gold')}
-    ${tile('opciones', 'gear', 'Opciones', 'Copia de seguridad, cambiar de carrera, modo claro u oscuro, cómo se juega', 'tl-grey tl-wide')}
+    ${tile('opciones', 'gear', 'Opciones', 'Copia de seguridad, cambiar de carrera, modo claro u oscuro, cómo se juega', 'tl-grey')}
+    ${tile('guia', 'help', 'Guía', 'Las cinco posiciones: qué hace cada una', 'tl-grey')}
    </div>${strip(C)}</div>`;
 }
 
@@ -97,6 +98,7 @@ export function optionsTab() {
     ${optRow('data-go="backup"', 'save', 'Copia de seguridad', 'Un código con toda tu carrera, para no perderla o pasarla a otro dispositivo')}
     ${optRow('data-go="slots"', 'swap', 'Cambiar de carrera', 'Volver a la lista de carreras')}
     ${optRow('data-tab="ayuda"', 'help', 'Cómo se juega', 'El partido, el plan, el árbol y las estrellas en un minuto')}
+    ${optRow('data-tab="guia"', 'player', 'Guía de posiciones', 'Qué hace cada posición, sus puntos fuertes y débiles y sus perfiles')}
    </div>
    <button class="btn back" data-tab="inicio">${ico('back')} Volver al inicio</button></div>`;
 }
@@ -108,9 +110,10 @@ export function helpTab() {
   return `${secHero('help', 'En un minuto', 'Lo básico para jugar, ganar estrellas y ascender hasta la NBA')}<div class="helpgrid">
    ${sec('ball', 'El partido', 'Cuatro cuartos. Al empezar cada uno juega tu equipo solo; después llegan tus <b>posesiones clave</b>: eliges un movimiento y se suman puntos. Cada movimiento tiene <b>usos</b> limitados por partido; el tiro básico, infinitos.')}
    ${sec('plan', 'El plan de partido', 'Antes de jugar ves a la estrella rival y eliges tus 4 movimientos. Cada movimiento tiene <b>una ventaja y una debilidad</b>: en <span class="good">verde</span> lo que te favorece contra ese rival y en <span class="bad">rojo</span> lo que te perjudica. «Mucho Físico» o «mucha Defensa» es más que la media de las estrellas de tu liga.')}
+   ${sec('player', 'Tu posición', 'Cada posición juega distinto: el base hace mejores a los demás, el escolta entra en racha y frena a la estrella, el alero gana por variar, el ala-pívot rebotea para correr y el pívot manda en la zona. <button class="link" data-tab="guia">Ver la guía de posiciones</button>.')}
    ${sec('eye', '«Te lo esperan»', 'Si repites el mismo tipo de jugada, la defensa se la espera y aciertas menos. Alterna movimientos.')}
    ${sec('shield', 'Tu defensa', 'Al empezar eliges individual, zona o presión para todo el partido. Con un tiempo muerto puedes cambiarla.')}
-   ${sec('tree', 'El árbol', 'Tres facetas (columnas) y una fila por liga, de la 3ª FEB a la NBA. Un movimiento se abre al jugar en su liga, pide un atributo y el anterior de su faceta, y se paga con ★. Hasta la ACB puedes avanzar en las tres facetas; la <b>élite</b> (Euroliga y NBA), solo en una: tu especialización.')}
+   ${sec('tree', 'El árbol', 'Tres facetas (columnas) y una fila por liga, de la 3ª FEB a la NBA. Un movimiento se abre al jugar en su liga, pide un atributo y el anterior de su faceta, y se paga con ★. Hasta la ACB puedes avanzar en las tres facetas; la <b>élite</b> (Euroliga y NBA), solo en una: tu especialización, que además te da una ventaja en el partido.')}
    ${sec('star', 'Las estrellas', '★ por ganar, ★★ por ganar de 10 o más y ★★★ si además dejas a la estrella rival en 0 con su ataque firma. Simular da como mucho ★.')}
    ${sec('up', 'Subir de nivel', 'Tus atributos suben al usarlos y con los puntos libres de las victorias, hasta el techo de cada liga. Cuanto más usas un movimiento, más lo dominas (maestría).')}
    ${sec('trophy', 'Ascender', 'Liga de 6 equipos a doble vuelta; los 4 primeros juegan el playoff y el campeón asciende. Meta: llegar a la NBA y ganarla. Allí los rivales se refuerzan cada verano.')}

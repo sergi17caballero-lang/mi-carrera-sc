@@ -56,10 +56,9 @@ document.addEventListener('click', e => {
   if (d.del !== undefined) return SC.deleteSlot(+d.del);
   if (d.slot !== undefined) return SC.openSlot(+d.slot);
   if (d.bkslot !== undefined) return SC.importTo(+d.bkslot, b);
-  if (d.npos) {
-    app.newPos = /** @type {import('./types').PosName} */(d.npos);
-    document.querySelectorAll('[data-npos]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  }
+  if (d.npos) return SC.pickNewPos({ pos: /** @type {import('./types').PosName} */(d.npos) });
+  if (d.narch) return SC.pickNewPos({ arch: d.narch });
+  if (d.gpos) return SC.pickGuide(/** @type {import('./types').PosName} */(d.gpos));
 });
 
 // Teclado (ordenador): 1–9 atacan, T pide tiempo muerto, Esc cancela lecturas y tiempos muertos.

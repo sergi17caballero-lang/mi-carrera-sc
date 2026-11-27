@@ -580,3 +580,36 @@ label .lk-val .starchip{font-size:15px}
   .lk-dets{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){.lk-tog .knob,.lk-tog .knob::after{transition:none}}
+
+/* v7 · Guía de posiciones y ficha de la posición al crear la carrera */
+.poscards.five{grid-template-columns:repeat(5,1fr);gap:6px}
+.poscards.five .poscard{padding:6px 2px 8px}
+.poscards.five .poscard svg{width:58px;height:calc(58px + var(--sz,1) * 5px);margin-top:calc((5 - var(--sz,1)) * 5px)}
+.poscards.five .poscard b{font-size:14px;letter-spacing:0;word-break:break-word}
+.poscards.five .poscard small{font-size:10.5px;line-height:1.2}
+.poscards.five .poscard[aria-pressed=true]::after{top:4px;left:4px;width:18px;height:18px;font-size:11px}
+.ginfo{background:var(--card);border:1px solid var(--line);padding:14px;margin:10px 0 14px;border-radius:12px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.gname{display:block;font:italic 800 30px/1 var(--head);text-transform:uppercase}
+.gsz{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.gsize{display:inline-flex;gap:3px}.gsize i{width:8px;height:14px;background:var(--line);transform:skewX(-12deg)}.gsize i.on{background:var(--ball)}
+.gjob{margin:8px 0 10px;font-size:14.5px}
+.gmech{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--sese) 14%,var(--card2));border-left:4px solid var(--sese);padding:10px 12px;margin:8px 0;border-radius:8px}
+.gmech p{margin:0;font-size:13.5px}.gmech b{display:block;margin-bottom:2px}
+.gmech .tile-ico{flex:none}
+.gmech.role{margin:4px 0 12px}
+.gsub{display:block;font:800 11.5px/1.2 var(--head);text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin:12px 0 6px}
+.gcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.glist{margin:0;padding-left:18px;font-size:13px}.glist li{margin:3px 0}
+.glist.gl-good li::marker{content:'+  ';color:var(--ok)}.glist.gl-bad li::marker{content:'−  ';color:var(--ko)}
+.gattrs{display:grid;gap:5px;max-width:560px}
+.garow{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;font-size:13px}
+.garow i{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.garow em{display:block;height:100%;background:var(--soft)}
+.garow.key em{background:var(--ball)}.garow.key span{font-weight:700}
+.garow b{text-align:right}.garow b small{font-size:11px;margin-left:3px}
+.garch .opt{text-align:center;padding:10px 6px}.garch .opt small{font-size:11.5px}
+.gfacets{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.gfacets li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.gfacets small{display:block;color:var(--soft);margin-top:2px}
+.seg.seg5 button{font-size:13px;padding:12px 0;letter-spacing:0}
+@media (max-width:380px){.poscards.five .poscard b{font-size:12px}.gcols{grid-template-columns:1fr}}

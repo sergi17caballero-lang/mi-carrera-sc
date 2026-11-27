@@ -39,8 +39,22 @@ export interface Attack {
   split?: boolean; read?: boolean; pass?: boolean;
   req?: [AttrKey, number]; br?: string; desc?: string;
 }
+/** Papel de una posición en el partido (v7): ver ROLE0 en src/data/positions.js. */
+export interface Role {
+  astB: number; pressRes: number; steal: number; sigCut: number; hot: number; vers: number; perim: number;
+  oreb: number; orebMine: number; dreb: number; drebB: number; orcCut: number; rimCut: number;
+}
+/** Perfil inicial de una posición (v7): cambia los atributos de salida, sumando 0. */
+export interface Archetype { id: string; name: string; desc: string; mod: Partial<Attrs> }
 export interface Position {
-  attr: Attrs; eq: string[]; mech: string; br: [string, string][];
+  attr: Attrs; eq: string[]; mech: string;
+  /** ramas antiguas (sustituidas por el árbol en la v7) */
+  br?: [string, string][];
+  role: Partial<Role>;
+  /** peso de cada atributo en la valoración de la posición (suman 1) */
+  w: Attrs;
+  tag: string; job: string; key: AttrKey[]; strong: string[]; weak: string[]; style: string;
+  arch: Archetype[];
 }
 
 export interface Stats {
@@ -89,6 +103,8 @@ export interface ShopState {
 }
 export interface Career {
   name: string; dorsal: number; pos: PosName; lg: string; branch: string | null;
+  /** perfil inicial elegido al crear la carrera (v7) */
+  arch?: string;
   mods: Record<string, number>; sea: Season | null;
   hist: HistEntry[];
   /** récord de puntos en un partido jugado (v5) */
@@ -138,4 +154,6 @@ export interface Match {
   maxUsos: Record<string, number>;
   boosts: string[]; noFatigue: boolean; firmaPen: number; clutch: number;
   early: number; teamEarly: number; teamLate: number; oppPen: number;
+  /** canastas tuyas seguidas (racha del escolta, v7) */
+  hot?: number;
 }

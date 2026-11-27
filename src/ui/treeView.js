@@ -6,7 +6,7 @@ import { LEAGUES } from '../data/teams.js';
 import { ANAMES } from '../data/positions.js';
 import { findAtk } from '../data/attacks.js';
 import { moveCost } from '../data/moves.js';
-import { unlocked, buyable, treeBlock, treeLevel, reqMet, pav, specOf } from '../core/career.js';
+import { unlocked, buyable, treeBlock, treeLevel, reqMet, ovr, specOf } from '../core/career.js';
 import { wallet, usesFor } from '../core/shop.js';
 import { masteryTxt } from './parts.js';
 import { esc } from './dom.js';
@@ -73,7 +73,7 @@ export function treeTab(C) {
     });
   }
 
-  return `<div class="wallet"><span class="gold big">★ ${wallet(C)}</span><small>${spTxt} · ${mine}/${MAX_MOVES} movimientos · media ${Math.round(pav(C))}</small></div>
+  return `<div class="wallet"><span class="gold big">★ ${wallet(C)}</span><small>${spTxt} · ${mine}/${MAX_MOVES} movimientos · media ${Math.round(ovr(C))}</small></div>
    <div class="tree"><div class="thead tcorner">Liga</div>${T.map(f => `<div class="thead">${esc(f.name)}</div>`).join('')}${rows}</div>
    ${detail(C, T, sel)}
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}

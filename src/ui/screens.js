@@ -1,6 +1,6 @@
 // @ts-check
 // Pantallas fuera del partido: carreras, ficha (hub), pretemporada y copia de seguridad.
-import { POS } from '../data/positions.js';
+import { POS, SIZE } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
@@ -22,6 +22,7 @@ import { app, career } from './state.js';
 import { liveOf } from '../core/live.js';
 import { FEATURES } from '../data/features.js';
 import { resumeMatch } from './matchView.js';
+import { posInfo, guideTab } from './guideView.js';
 import { SESE_KIT } from './scene.js';
 
 /** @typedef {import('../types').Career} Career */
@@ -49,7 +50,7 @@ function slotCard(c, i) {
     <div class="slot-info"><span class="kick">Ranura ${i + 1} · ${c.lg && LEAGUES[c.lg] ? LEAGUES[c.lg].name : '3ª FEB'}</span>
      <b class="sname">${esc(c.name)}</b><small>#${esc(c.dorsal)} · ${esc(c.pos || 'Base')}${c.sea ? ' · Temporada ' + c.sea.n : ''}</small>
      <small>${record(c)}</small>${c.live ? '<span class="livetag">Partido a medias</span>' : ''}</div>
-    ${ratingPlate(K.pav(c))}
+    ${ratingPlate(K.ovr(c))}
     <div class="slot-acts"><button class="btn main" data-slot="${i}">${ico('play', 'fill')} Continuar</button><button class="btn ghost${app.delAsk === i ? ' danger' : ''}" data-del="${i}">${app.delAsk === i ? '¿Seguro? Toca otra vez' : 'Borrar'}</button></div></div>`;
 }
 
@@ -63,13 +64,14 @@ export function showSlots() {
    ${f !== false ? `<section class="panel newcar"><h2>Nueva carrera <small>Ranura ${f + 1}</small></h2>
      <div class="row"><div><label for="fN">Nombre</label><input id="fN" value="Sergi" maxlength="16"></div>
      <div class="dorsal"><label for="fD">Dorsal</label><input id="fD" type="number" min="0" max="99" value="7"></div></div>
-     <label>Posición</label><div class="poscards">${FEATURES.positions.map(p => `<button class="poscard" data-npos="${p}" aria-pressed="${p === app.newPos}">
-       <span class="pc-fig" data-pos="${p}">${newFig(p)}</span><b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
+     <label>Posición</label><div class="poscards five">${FEATURES.positions.map(p => `<button class="poscard" data-npos="${p}" aria-pressed="${p === app.newPos}">
+       <span class="pc-fig" data-pos="${p}" style="--sz:${SIZE[p]}">${newFig(p)}</span><b>${p}</b><small>${esc(POS[p].tag)}</small></button>`).join('')}</div>
+     ${posInfo(app.newPos, { picker: true, arch: app.newArch })}
      <label>Aspecto</label>
      ${quickLook()}
      <button class="btn main full big" data-go="create">Crear jugador</button>
      <button class="btn ghost wide full" data-go="slots">Cancelar</button></section>` : `<button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar una copia de seguridad</button>
-   <section class="howto"><h2 class="sect">Cómo funciona</h2>${steps(['<b>Crea tu jugador</b> del SESE: base o pívot, con tu nombre y tu dorsal.', '<b>Juega la temporada</b>: elige tus movimientos contra cada estrella rival y gana ★.', '<b>Asciende</b> de la 3ª FEB a la NBA mejorando tus atributos y tu árbol.'])}</section>`}
+   <section class="howto"><h2 class="sect">Cómo funciona</h2>${steps(['<b>Crea tu jugador</b> del SESE: elige entre cinco posiciones, cada una con su forma de jugar.', '<b>Juega la temporada</b>: elige tus movimientos contra cada estrella rival y gana ★.', '<b>Asciende</b> de la 3ª FEB a la NBA mejorando tus atributos y tu árbol.'])}</section>`}
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar partidas aquí: puedes jugar, pero el progreso no se conservará.</p>'}
    </div>`);
 }
@@ -89,6 +91,16 @@ export function pickNewLook(spec) {
   if (box) { box.outerHTML = quickLook(); const b = /** @type {HTMLElement|null} */(document.querySelector(`#lkQuick [data-nlook="${spec}"]`)); if (b) b.focus({ preventScroll: true }); }
   document.querySelectorAll('#modal .pc-fig').forEach(e => { e.innerHTML = newFig(/** @type {HTMLElement} */(e).dataset.pos || 'Base'); });
 }
+/** Cambia la posición o el perfil de la carrera nueva sin repintar el formulario (v7).
+ * @param {{pos?: import('../types').PosName, arch?: string}} o */
+export function pickNewPos(o) {
+  if (o.pos && o.pos !== app.newPos) { app.newPos = o.pos; app.newArch = 'eq'; }
+  if (o.arch) app.newArch = o.arch;
+  document.querySelectorAll('[data-npos]').forEach(x => x.setAttribute('aria-pressed', String(/** @type {HTMLElement} */(x).dataset.npos === app.newPos)));
+  const box = document.getElementById('posInfo'); if (box) box.outerHTML = posInfo(app.newPos, { picker: true, arch: app.newArch });
+}
+/** Guía: abre una posición. @param {import('../types').PosName} p */
+export function pickGuide(p) { app.gPos = p; app.tab = 'guia'; showHub(true); }
 /** @param {number} i */
 export function newSlot(i) {
   app.newForm = i; app.delAsk = -1; showSlots();
@@ -111,7 +123,7 @@ export function createCareer() {
   if (app.newForm === false) return;
   const n = /** @type {HTMLInputElement} */($('fN')).value.trim() || 'Jugador';
   const dn = Math.max(0, Math.min(99, parseInt(/** @type {HTMLInputElement} */($('fD')).value) || 0));
-  app.cur = app.newForm; app.C = K.newCareer(n, dn, app.newPos); app.newForm = false;
+  app.cur = app.newForm; app.C = K.newCareer(n, dn, app.newPos, app.newArch); app.newForm = false;
   LK.setLook(app.C, app.newLook);
   SE.newSeason(app.C); save(); app.tab = 'inicio'; showHub(true);
 }
@@ -120,7 +132,7 @@ export function createCareer() {
 /** Secciones de la barra de abajo (v5). Opciones y Cómo se juega se abren desde el Inicio. */
 const NAV = /** @type {[import('./state.js').Tab, Parameters<typeof ico>[0], string][]} */ ([['inicio', 'home', 'Inicio'], ['mapa', 'ball', 'Carrera'], ['jugador', 'player', 'Jugador'], ['arbol', 'tree', 'Árbol'], ['tienda', 'cart', 'Tienda'], ['liga', 'trophy', 'Liga']]);
 /** Título de cada sección (arriba, como un rótulo de televisión). */
-const TITLES = { inicio: '', mapa: 'Modo carrera', jugador: 'Mi jugador', arbol: 'Árbol', tienda: 'Tienda', liga: 'Liga', opciones: 'Opciones', ayuda: 'Cómo se juega' };
+const TITLES = { inicio: '', mapa: 'Modo carrera', jugador: 'Mi jugador', arbol: 'Árbol', tienda: 'Tienda', liga: 'Liga', opciones: 'Opciones', ayuda: 'Cómo se juega', guia: 'Guía' };
 /** Ficha (v5): Inicio con el menú principal, las secciones y la barra de abajo. */
 export function showHub(fresh = false) {
   const C = career();
@@ -133,15 +145,15 @@ export function showHub(fresh = false) {
   const nav = NAV.filter(([k]) => (k !== 'tienda' || FEATURES.shop) && (k !== 'arbol' || TREE[C.pos]));
   if (app.tab === 'tienda' && !FEATURES.shop) app.tab = 'inicio';
   const body = tab === 'jugador' ? playerTab(C) : tab === 'arbol' ? treeTab(C) : tab === 'liga' ? leagueTab(C) : tab === 'tienda' ? shopTab(C)
-    : tab === 'mapa' ? seasonTab(C) : tab === 'opciones' ? optionsTab() : tab === 'ayuda' ? helpTab() : homeTab(C);
+    : tab === 'mapa' ? seasonTab(C) : tab === 'opciones' ? optionsTab() : tab === 'ayuda' ? helpTab() : tab === 'guia' ? guideTab(C.pos) : homeTab(C);
   const w = SH.wallet(C), canBuy = K.availableAtks(C).filter(a => K.buyable(C, a) && moveCost(a) <= w).length;
   // Opciones y Cómo se juega cuelgan del Inicio: en la barra se marca Inicio.
-  const on = tab === 'opciones' || tab === 'ayuda' ? 'inicio' : tab;
+  const on = tab === 'opciones' || tab === 'ayuda' || tab === 'guia' ? 'inicio' : tab;
   const badge = /** @param {string} k */ k => k === 'jugador' && C.free ? `<span class="badge">+${C.free}</span>` : k === 'tienda' && w ? `<span class="badge">★${w}</span>` : k === 'arbol' && canBuy ? `<span class="badge">${canBuy}</span>` : '';
   const title = TITLES[tab] ? `<h1 class="tb-title">${TITLES[tab]}</h1>` : '<span class="tb-logo">Mi carrera <i>SC</i></span>';
   // Arriba a la derecha: media y ★ en todas las secciones, salvo Inicio y Mi jugador (ya las enseñan en grande): ahí, la liga y la temporada.
   const right = tab === 'inicio' || tab === 'jugador' ? `<span class="tb-chip">${LEAGUES[C.lg].name} · Temporada ${s.n}</span>`
-    : `<span class="tb-me"><span class="tb-name">${esc(C.name)} · ${LEAGUES[C.lg].name}</span>${ratingPlate(K.pav(C), 'Media', 'sm')}<span class="starchip">★ ${w}</span></span>`;
+    : `<span class="tb-me"><span class="tb-name">${esc(C.name)} · ${LEAGUES[C.lg].name}</span>${ratingPlate(K.ovr(C), 'Media', 'sm')}<span class="starchip">★ ${w}</span></span>`;
   modal(`<div class="hub">
    <header class="topbar">${title}${right}</header>
    <div class="tabbody t-${tab}">${body}</div>
@@ -257,7 +269,7 @@ export function showOffseason() {
    ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note hl">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}</section>
    <section class="panel"><label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight news">${esc(n)}</p>`).join('')}</section>
    ${!C.branch && FEATURES.branches ? `<label>Elige tu rama (definitiva)</label><div class="pick">
-     ${POS[C.pos].br.map(([n, t]) => `<button class="opt" data-branch="${esc(n)}"><b>${esc(n)}</b><small>${esc(t)}</small></button>`).join('')}</div>`
+     ${(POS[C.pos].br || []).map(([n, t]) => `<button class="opt" data-branch="${esc(n)}"><b>${esc(n)}</b><small>${esc(t)}</small></button>`).join('')}</div>`
     : `<button class="btn main wide full big" data-go="nextsea">Empezar temporada ${s.n + 1}</button>`}</div>`);
 }
 /** @param {string} b */

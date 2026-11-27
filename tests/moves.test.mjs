@@ -14,12 +14,13 @@ function rich(n, pos = 'Base') {
   return C;
 }
 
-test('precios: base y pívot según el nivel del árbol (v4); las demás, por tramos de requisito', () => {
+test('precios: según el nivel del árbol (v4; v7, en las cinco posiciones)', () => {
   assert.equal(moveCost(findAtk('cross')), 6, 'nivel 1');
   assert.equal(moveCost(findAtk('sb3')), 9, 'nivel 2');
   assert.equal(moveCost(findAtk('nolook')), 9, 'nivel 2 (antes ★12 por Pase 72)');
   assert.equal(moveCost(findAtk('pen')), 0, 'los iniciales no se compran');
-  assert.equal(moveCost(findAtk('deep')), 9, 'escolta, sin árbol: por tramos (Tiro 66 → ★9)');
+  assert.equal(moveCost(findAtk('sstep')), 9, 'escolta, nivel 2');
+  assert.equal(moveCost(findAtk('semisky')), 20, 'ala-pívot, nivel 6');
   // El total del árbol de base y pívot se comprueba en tree.test.mjs.
 });
 

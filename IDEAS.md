@@ -17,7 +17,8 @@
 | v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | ✅ Cerrada el 27/11/2026 |
 | v5 | **Menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`) | Entregas 1 y 2 publicadas; la 3 (personalización) se hizo dentro de la v6 |
 | v6 | **Salto a videojuego** (`docs/v6-videojuego.md`): gráficos, menús y personalización | ✅ Cerrada (`v6.0`, 28/11/2026): probada y aprobada por Sergi |
-| v6+ | El resto de posiciones (escolta, alero, ala-pívot) con su árbol | … |
+| v7 | **Las cinco posiciones** (`docs/v7-posiciones.md`): escolta, alero y ala-pívot con árbol, papel propio en el partido, perfiles y guía | Programada en la rama `v7` (27/11/2026); falta revisión de Sergi y tester |
+| v8 (idea) | **Salto al 3D** de la pista y los jugadores (pedido por Sergi en la misión autónoma; aplazado por él) | Después de cerrar la v7 |
 
 ## Decisiones que se tomarán con lo que se vea jugando (fases 2–3)
 
@@ -31,7 +32,7 @@
 
 ## Ocultas en la v1 (ya programadas; se vuelven a activar en `src/data/features.js`)
 
-- Escolta, alero y ala-pívot. **Al reactivarlas, reequilibrar:** con el azar a la mitad, el escolta gana el 71–73 % en 3ª FEB, frente al 55 % del base.
+- ~~Escolta, alero y ala-pívot~~: activadas y reequilibradas en la v7.
 - Tienda de estrellas
 - Elección de rama (sin ella, los ataques de las dos ramas se desbloquean entrenando; decidir en la v2 si la elección definitiva aporta algo)
 - 2ª FEB → NBA (el código está, pero no se ajusta ni se prueba en la v1)
@@ -66,3 +67,5 @@ Ningún tester se ha quejado de los gráficos. Pasan a ser importantes si se pub
 | Catalán | Diseño §13 |
 | Edad, pico de rendimiento y retiro. Además daría un final a la carrera: hoy, tras ser campeón de la NBA, el juego sigue sin fin (apuntado por Sergi, 27/11/2026) | Diseño §13 |
 | Inventar nombres de equipos y jugadores (solo si se publica fuera del círculo de amigos) | Diseño §5 |
+
+- **Animaciones propias de cada recurso técnico** (pinoy step, fade away, step back…): ahora todos usan las poses que ya hay. Encaja con el salto al 3D.

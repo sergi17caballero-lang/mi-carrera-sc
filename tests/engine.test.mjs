@@ -2,9 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setSeed } from '../src/core/rng.js';
-import { newCareer, chooseBranch, spendPoint, capOf } from '../src/core/career.js';
+import { newCareer, spendPoint, capOf } from '../src/core/career.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, table, sea } from '../src/core/season.js';
-import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
+import { newMatch, autoplay, finishMatch, myProb, startQuarter } from '../src/core/match.js';
+/** Empieza el primer cuarto sin jugar nada. @param {any} S @param {any} C */
+const startQuarterOnly = (S, C) => { startQuarter(S, C); S.rp = 'ind'; };
 import { POS, ATTR_KEYS } from '../src/data/positions.js';
 import { balance } from '../tools/balance.mjs';
 import { runCareerLog } from '../tools/career.mjs';
@@ -44,7 +46,6 @@ test('tres temporadas completas por posición sin errores', () => {
       const t = table(C);
       assert.equal(t.reduce((n, x) => n + x.pj, 0), 60, 'cada equipo juega 10 jornadas');
       offseason(C);
-      if (!C.branch) chooseBranch(C, POS[p].br[0][0]);
       for (const k of ATTR_KEYS) assert.ok(C.attr[k] <= Math.max(capOf(C), POS[p].attr[k]), `${p}.${k} supera el techo`);
       nextSeason(C);
     }
@@ -53,7 +54,7 @@ test('tres temporadas completas por posición sin errores', () => {
   setSeed();
 });
 
-test('equilibrio: una posición recién creada gana entre el 50 y el 75 % en 3ª FEB, y las de la v1 no se alejan más de 10 puntos', async () => {
+test('equilibrio: una posición recién creada gana entre el 50 y el 75 % en 3ª FEB, y las que se pueden elegir no se alejan más de 10 puntos', async () => {
   const { FEATURES } = await import('../src/data/features.js');
   setSeed(123);
   const wins = POSITIONS.map(p => balance(p, 40).win); // 400 partidos por posición
@@ -74,5 +75,34 @@ test('ritmo: de media se asciende en 1–2 temporadas (objetivo de diseño)', ()
   }
   const per = seasons / titles;
   assert.ok(per >= 1.2 && per <= 2.1, `${per.toFixed(2)} temporadas por ascenso`);
+  setSeed();
+});
+
+// v7: el papel de cada posición se nota en el partido, no solo en los números de salida.
+test('v7: perfiles, media por posición y especialización', async () => {
+  const { roleOf, ovr, pav, startAttrs } = await import('../src/core/career.js');
+  const { TREE } = await import('../src/data/tree.js');
+  const C = newCareer('X', 7, 'Escolta', 'tir');
+  assert.equal(C.attr.tiro, POS.Escolta.attr.tiro + 4); assert.equal(C.attr.def, POS.Escolta.attr.def - 4);
+  assert.deepEqual(startAttrs('Pívot', 'nada'), POS['Pívot'].attr, 'un perfil desconocido no cambia nada');
+  const B = newCareer('X', 7, 'Base');
+  B.attr = { tiro: 50, pase: 90, fin: 50, fis: 50, def: 50 };
+  assert.ok(ovr(B) > pav(B), 'al base le pesa más el Pase');
+  assert.equal(roleOf(C).sigCut, 6);
+  const def = TREE.Escolta?.[2]; assert.ok(def);
+  C.moves = { owned: [String(def.moves[4])], uses: {} };
+  assert.equal(roleOf(C).sigCut, 12, 'especializado en Defensa: otro −6 % a la firma');
+  assert.equal(roleOf(C).steal, 4);
+});
+
+test('v7: el papel cambia el partido (rebotes del pívot, asistencias del base, racha del escolta)', () => {
+  setSeed(77);
+  const reb = /** @param {any} p */ p => { let r = 0; for (let i = 0; i < 60; i++) { const C = newCareer('X', 7, p); newSeason(C); const S = newMatch(C, 'tgn', i % 2 === 0); autoplay(S, C); r += S.st.reb; } return r / 60; };
+  assert.ok(reb('Pívot') > reb('Ala-pívot') && reb('Ala-pívot') > reb('Base') * 1.5, 'los grandes rebotean más, y el pívot el que más');
+  const C = newCareer('X', 7, 'Escolta'); newSeason(C);
+  const S = newMatch(C, 'tgn', true); startQuarterOnly(S, C);
+  const a = S.atks[0];
+  const p0 = myProb(S, C, a); S.hot = 2; const p2 = myProb(S, C, a);
+  assert.equal(p2 - p0, 8, 'escolta: +4 % por canasta seguida');
   setSeed();
 });
