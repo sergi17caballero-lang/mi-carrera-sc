@@ -5,7 +5,7 @@ import { LEAGUES, findTeam } from '../data/teams.js';
 import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import { esc } from './dom.js';
-import { spr, SESE_KIT } from './scene.js';
+import { playerFigure, teamCrest } from './homeView.js';
 import { app } from './state.js';
 import { boostPicker } from './shopView.js';
 import { wallet } from '../core/shop.js';
@@ -69,17 +69,17 @@ export function seasonTab(C) {
   if (avatarAt >= 0) {
     const p = pts[avatarAt], side = p.x > W / 2 ? -1 : 1, start = from >= 0 ? pts[from] : p, sSide = start.x > W / 2 ? -1 : 1;
     avatar = `<div class="avatar" id="avatar" style="left:${start.x + sSide * 52}px;top:${start.y}px" data-x="${p.x + side * 52}" data-y="${p.y}">
-      <svg viewBox="-26 -88 52 92" aria-hidden="true">${spr(SESE_KIT, C.dorsal, '#f1c9a5', true)}</svg></div>`;
+      ${playerFigure(C, 'dribble', 'avfig')}</div>`;
   }
 
   return `<div class="sbar"><b>Temporada ${s.n} · ${L.name}</b><span>${w}V–${games.length - w}D · ${SE.myRank(C)}º · <b class="gold">★ ${SE.seasonStars(C)}</b><span class="soft">/${games.length * 3}</span>${wallet(C) ? ` · <button class="link" data-tab="${FEATURES.shop ? 'tienda' : TREE[C.pos] ? 'arbol' : 'jugador'}">gastar ★ ${wallet(C)}</button>` : ''}</span></div>
    <div class="maptab"><div class="mapscroll"><div class="map" style="height:${H}px">
      <svg class="court" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
-       <rect x="70" y="0" width="180" height="150" fill="#c0392b33" stroke="#fffc" stroke-width="3"/>
+       <rect x="70" y="0" width="180" height="150" fill="#2f6bff2e" stroke="#fffc" stroke-width="3"/>
        <path d="M70 150 A90 90 0 0 0 250 150" fill="none" stroke="#fffc" stroke-width="3"/>
        <path d="M20 0 V60 A140 140 0 0 0 300 60 V0" fill="none" stroke="#fffc" stroke-width="3"/>
        <rect x="125" y="8" width="70" height="6" rx="2" fill="#fff"/><rect x="157" y="14" width="6" height="10" fill="#bbb"/>
-       <ellipse cx="160" cy="30" rx="15" ry="5" fill="none" stroke="#f26b1d" stroke-width="3"/>
+       <ellipse cx="160" cy="30" rx="15" ry="5" fill="none" stroke="#ff6a1a" stroke-width="3"/>
        <path d="M146 31 L151 46 M160 35 V48 M174 31 L169 46 M148 38 H172" stroke="#fff" stroke-width="1.2"/>
        <path d="M0 ${H - 20} H${W}" stroke="#fffc" stroke-width="3"/><circle cx="160" cy="${H - 20}" r="46" fill="none" stroke="#fffc" stroke-width="3"/>
        <path d="${curve(pts)}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" opacity=".9"/>
@@ -126,7 +126,7 @@ function detail(C, n, nodes) {
 
 /** Clasificación resumida (solo se ve en pantalla ancha). @param {Career} C */
 function miniTable(C) {
-  return `<div class="wide-only"><label>Clasificación</label><table>${SE.table(C).map((x, i) => `<tr${x.id === 'sese' ? ' class="me"' : ''}><td>${i + 1}. ${esc(x.id === 'sese' ? 'SESE' : findTeam(x.id).short)}</td><td>${x.v}–${x.d}</td></tr>`).join('')}</table></div>`;
+  return `<div class="wide-only"><label>Clasificación</label><table class="standings">${SE.table(C).map((x, i) => `<tr class="${x.id === 'sese' ? 'me ' : ''}${i < 4 ? 'po' : ''}"><td class="l"><span class="tm"><span class="rk">${i + 1}</span>${teamCrest(x.id)}<span>${esc(x.id === 'sese' ? 'SESE' : findTeam(x.id).short)}</span></span></td><td>${x.v}–${x.d}</td></tr>`).join('')}</table></div>`;
 }
 
 /** Tras pintar: centra el mapa en tu jugador y anima el avance desde el último partido. */

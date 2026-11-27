@@ -8,7 +8,8 @@ import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import * as SH from '../core/shop.js';
 import { palmares, seasonRows, perGame, pct, playedGp } from '../core/record.js';
-import { moveCard, treeLink } from './parts.js';
+import { moveCard, treeLink, ratingPlate, tierOf, ico, crest } from './parts.js';
+import { SESE_KIT } from './scene.js';
 import { playerFigure } from './homeView.js';
 import { esc } from './dom.js';
 import { app } from './state.js';
@@ -24,14 +25,23 @@ export function specTxt(C) {
   return T && sp >= 0 ? `Especialización: ${T[sp].name}` : '';
 }
 
-/** Carta grande del jugador. @param {Career} C */
+/** Carta grande del jugador, al estilo cromo, y su resumen. @param {Career} C */
 function bigCard(C) {
-  const t = C.st, sp = specTxt(C);
-  return `<div class="pcard pbig">${playerFigure(C)}
-    <div><b class="pname">${esc(C.name)} · #${esc(C.dorsal)}</b>
-    <small>${esc(C.pos)} · SESE · ${LEAGUES[C.lg].name}</small>
-    <small>Media <b>${Math.round(K.pav(C))}</b> · <span class="gold">★ ${SH.wallet(C)}</span>${sp ? ` · ${esc(sp)}` : ''}</small>
-    <small>${t.gp} partido${t.gp === 1 ? '' : 's'} · ${t.w}V–${t.gp - t.w}D${t.gp ? ` · ${num(perGame(t.pts, t.gp))} puntos por partido` : ''}</small></div></div>`;
+  const t = C.st, sp = specTxt(C), m = Math.round(K.pav(C));
+  return `<div class="pl-top">
+    <div class="tcard r-${tierOf(m)}">
+     <div class="tc-top"><span class="tc-rate"><b>${m}</b><small>${esc(C.pos)}</small></span>${crest(SESE_KIT, 'SESE')}</div>
+     <div class="tc-fig">${playerFigure(C, 'shoot')}</div>
+     <div class="tc-name"><b>${esc(C.name)}</b><span>#${esc(C.dorsal)}</span></div>
+     <div class="tc-foot">SESE · ${LEAGUES[C.lg].name}</div>
+    </div>
+    <div class="pl-info">
+     <span class="kick">${esc(C.pos)} · SESE · ${LEAGUES[C.lg].name}</span>
+     <b class="pname">${esc(C.name)} <span>#${esc(C.dorsal)}</span></b>
+     <div class="hero-meta">${ratingPlate(m)}<span class="starchip">★ ${SH.wallet(C)}</span></div>
+     ${sp ? `<span class="spec">${esc(sp)}</span>` : ''}
+     <div class="minis"><div><b>${t.gp}</b><small>Partido${t.gp === 1 ? '' : 's'}</small></div><div><b>${t.w}–${t.gp - t.w}</b><small>V–D</small></div>${t.gp ? `<div><b>${num(perGame(t.pts, t.gp))}</b><small>Puntos por partido</small></div>` : ''}</div>
+    </div></div>`;
 }
 
 /** HTML de Mi jugador. @param {Career} C */
@@ -48,9 +58,9 @@ export function playerTab(C) {
 function fichaPart(C) {
   const cap = K.capOf(C), L = LEAGUES[C.lg];
   return `<label>Atributos${C.free ? ` · <span class="hl">${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : ''}</label>
-   ${ATTR_KEYS.map(k => `<div class="xp up"><span>${ANAMES[k]}</span><div class="bar"><i style="width:${C.attr[k] / 99 * 100}%"></i></div><b>${C.attr[k]}</b>
-     <button class="btn center" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}
-   <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap}.</p>
+   <div class="attrs">${ATTR_KEYS.map(k => `<div class="arow"><span class="an">${ANAMES[k]}</span><div class="abar r-${tierOf(C.attr[k])}"><i style="width:${C.attr[k] / 99 * 100}%"></i><em style="left:${cap / 99 * 100}%" title="Techo ${cap}"></em></div><b class="av">${C.attr[k]}</b>
+     <button class="btn up" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}</div>
+   <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap} (la raya de cada barra).</p>
    <label>Movimientos · llevas ${C.eq.length}/4${TREE[C.pos] ? '' : ` · <span class="gold">★ ${SH.wallet(C)} para desbloquear</span>`}</label>
    <div class="pick atkgrid">${K.availableAtks(C).map(a => moveCard(C, a, 'eq', `${esc(a.desc || '')} ${a.pts} puntos · ${SH.usesFor(C, a.id)} usos.`)).join('')}</div>
    ${treeLink(C)}
@@ -74,14 +84,14 @@ function statsPart(C) {
    </div>
    <p class="note tight">Los puntos incluyen los que haces mientras juega el equipo; en los partidos simulados son una estimación. Las asistencias, los rebotes y las pérdidas solo cuentan los partidos que juegas tú.</p>
    <label>Tiro · total de la carrera</label>
-   <table><tr><th class="l">Tiro</th><th>Aciertos</th><th>%</th></tr>
+   <table class="bc"><tr><th class="l">Tiro</th><th>Aciertos</th><th>%</th></tr>
     <tr><td class="l">Tiros de 2</td><td>${t.m2}/${t.a2}</td><td>${pc(t.m2, t.a2)}</td></tr>
     <tr><td class="l">Triples</td><td>${t.m3}/${t.a3}</td><td>${pc(t.m3, t.a3)}</td></tr>
     <tr><td class="l">Tiros libres</td><td>${t.ftm}/${t.fta}</td><td>${pc(t.ftm, t.fta)}</td></tr></table>
    <label>Por temporada</label>
-   <table class="stbl"><tr><th class="l" colspan="2"></th><th></th><th></th><th colspan="3" class="grp">Por partido</th></tr>
+   <table class="stbl bc"><tr><th class="l" colspan="2"></th><th></th><th></th><th colspan="3" class="grp">Por partido</th></tr>
     <tr><th class="l">Temp</th><th class="l">Liga</th><th>Puesto</th><th>V–D</th><th>Puntos</th><th>Asist</th><th>Reb</th></tr>
-    ${rows.map(r => `<tr${r.current ? ' class="me"' : ''}><td class="l">T${r.n}${r.champ ? ' 🏆' : ''}</td><td class="l">${esc(r.lg)}</td><td>${r.current ? `${rank}º*` : num(r.pos, 'º')}</td>
+    ${rows.map(r => `<tr${r.current ? ' class="me"' : ''}><td class="l">T${r.n}${r.champ ? ` <span class="gold">${ico('trophy')}</span>` : ''}</td><td class="l">${esc(r.lg)}</td><td>${r.current ? `${rank}º*` : num(r.pos, 'º')}</td>
       <td>${r.gp === null || r.w === null ? '—' : `${r.w}–${r.gp - r.w}`}</td><td>${num(r.ppg)}</td><td>${num(r.apg)}</td><td>${num(r.rpg)}</td></tr>`).join('')}</table>
    ${rows.some(r => r.current) ? '<p class="note tight">* Temporada en curso: puesto actual en la clasificación.</p>' : ''}
    ${anyDash ? '<p class="note tight">«—»: sin datos (temporadas de antes de esta actualización, o solo partidos simulados).</p>' : ''}`;
@@ -91,14 +101,14 @@ function statsPart(C) {
 function palmaresPart(C) {
   const P = palmares(C), unknown = P.seasons - P.known;
   const seasons = (/** @type {{n:number, lg:string}[]} */ xs) => xs.length ? xs.map(x => `T${x.n} · ${esc(x.lg)}`).join('<br>') : '—';
-  const box = (/** @type {string} */ ico, /** @type {number} */ n, /** @type {string} */ label) => `<div><span class="tico">${ico}</span><b>${n}</b><small>${label}</small></div>`;
+  const box = (/** @type {Parameters<typeof ico>[0]} */ i, /** @type {number} */ n, /** @type {string} */ label) => `<div class="${n ? 'got' : ''}"><span class="tico">${ico(i)}</span><b>${n}</b><small>${label}</small></div>`;
   const earned = C.hist.reduce((n, h) => n + (h.stars || 0), 0);
   const nothing = !P.titles.length && !P.promotions.length && !P.mvp.length && !P.topScorer.length;
   return `<div class="trophies">
-    ${box('🏆', P.titles.length, 'Títulos')}${box('⬆️', P.promotions.length, 'Ascensos')}${box('🏅', P.mvp.length, 'MVP')}${box('🎯', P.topScorer.length, 'Máximo anotador')}
+    ${box('trophy', P.titles.length, 'Títulos')}${box('up', P.promotions.length, 'Ascensos')}${box('medal', P.mvp.length, 'MVP')}${box('target', P.topScorer.length, 'Máx. anotador')}
    </div>
    ${nothing ? `<p class="note">${P.seasons ? 'Aún no tienes títulos ni premios.' : 'Tu palmarés empieza esta temporada.'} Gana la liga para ascender: el campeón sube de categoría.</p>` : ''}
-   <table class="mt10">
+   <table class="mt10 bc kv">
     <tr><td class="l">Liga más alta</td><td>${esc(P.highest)}</td></tr>
     ${P.titles.length ? `<tr><td class="l">Títulos</td><td>${seasons(P.titles)}</td></tr>` : ''}
     ${P.promotions.length ? `<tr><td class="l">Ascensos</td><td>${P.promotions.map(x => `T${x.n} · <span class="nw">${esc(x.from)}</span> → <span class="nw">${esc(x.to)}</span>`).join('<br>')}</td></tr>` : ''}
