@@ -196,3 +196,25 @@ kbd{display:none;float:right;font:600 11px/1.6 Inter,sans-serif;border:1px solid
 .bnav .bico .badge{position:absolute;top:-6px;left:60%;font-size:10px;padding:0 5px;background:var(--ball);color:#fff;margin:0}
 .bnav button[aria-current=page]{color:var(--ball);background:color-mix(in srgb,var(--ball) 12%,transparent)}
 @media (min-width:900px){.bnav{bottom:-24px;margin:16px -24px -24px}}
+/* v5 · Mi jugador */
+.pcard.pbig .fig{width:86px;height:134px}
+.pcard.pbig small{font-size:13px}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0 4px}
+.seg button{flex:1;font:600 14px/1 Inter,sans-serif;color:var(--soft);background:none;border:0;border-radius:9px;padding:11px 4px;cursor:pointer;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--ball);color:#fff}
+.seg button:not([aria-selected=true]) .badge{background:var(--ball);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpis div,.trophies div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.kpis b,.trophies b{display:block;font:800 24px/1.1 'Saira Condensed',sans-serif}
+.kpis small,.trophies small{display:block;font-size:12px;color:var(--soft)}
+.trophies{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.tico{font-size:22px;line-height:1}
+.stbl{font-size:13px}.stbl td,.stbl th{padding-left:3px;padding-right:3px}
+td small{display:block;color:var(--soft)}
+th{white-space:nowrap}
+.stbl th.grp{font-size:11px;color:var(--soft);text-align:center;border-bottom:1px solid var(--line)}
+/* La barra de abajo queda al fondo también en pantallas cortas (Liga, Opciones) */
+.modal:has(.hub){min-height:min(92vh,720px);display:flex;flex-direction:column}
+.modal:has(.hub) .hub{flex:1;display:flex;flex-direction:column}
+.modal:has(.hub) .bnav{margin-top:auto}
+.nw{white-space:nowrap}

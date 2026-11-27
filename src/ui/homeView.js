@@ -21,7 +21,7 @@ function playerCard(C) {
   return `<div class="pcard">${playerFigure(C)}
     <div><b class="pname">${esc(C.name)} · #${esc(C.dorsal)}</b>
     <small>${esc(C.pos)} · SESE · ${LEAGUES[C.lg].name}</small>
-    <small>Media <b>${Math.round(K.pav(C))}</b> · <span class="gold">★ ${wallet(C)}</span>${T && sp >= 0 ? ` · ${esc(T[sp].name)}` : ''}</small></div></div>`;
+    <small>Media <b>${Math.round(K.pav(C))}</b> · <span class="gold">★ ${wallet(C)}</span>${T && sp >= 0 ? ` · Especialización: ${esc(T[sp].name)}` : ''}</small></div></div>`;
 }
 
 /** Botón grande para jugar lo que toca (o seguir el partido a medias, o cerrar la temporada). @param {Career} C */
@@ -46,7 +46,7 @@ export function homeTab(C) {
    ${C.st.gp === 0 ? '<p class="note">¿Primera vez? <button class="link" data-tab="ayuda">Cómo se juega</button></p>' : ''}
    <div class="hgrid">
     ${card('mapa', '🏀', 'Modo carrera', `Temporada ${s.n} · ${SE.myRank(C)}º · ${w}V–${games.length - w}D`)}
-    ${card('jugador', '👤', 'Mi jugador', C.free ? `<span class="hl">+${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : 'Atributos y movimientos')}
+    ${card('jugador', '👤', 'Mi jugador', C.free ? `<span class="hl">+${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : 'Ficha, estadísticas y palmarés')}
     ${TREE[C.pos] ? card('arbol', '🌳', 'Árbol', buy ? `<span class="hl">🔓 ${buy} para desbloquear</span>` : 'Tus movimientos por liga') : ''}
     ${card('liga', '🏆', 'Liga', `${LEAGUES[C.lg].name} · clasificación`)}
    </div>

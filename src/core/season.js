@@ -2,6 +2,7 @@
 // Temporada: calendario, partidos simulados, clasificación, playoff y pretemporada. Sin DOM.
 import { LEAGUES, findTeam } from '../data/teams.js';
 import { DIFF } from '../data/difficulty.js';
+import { emptySeasonStats } from './record.js';
 import { applyXP, freeFor, addCareerStats, seseStr, share, pav, teamEff, tstr, tName } from './career.js';
 import { clamp, gauss, rnd } from './rng.js';
 
@@ -23,7 +24,7 @@ export function roundRobin(ids) {
 /** @param {Career} C */
 export function newSeason(C) {
   const ids = ['sese', ...LEAGUES[C.lg].teams.map(t => t.id)];
-  C.sea = { n: (C.sea ? C.sea.n : 0) + 1, lg: C.lg, sched: roundRobin(ids), res: [], j: 0, phase: 'reg', po: null, stars: {}, my: { gp: 0, pts: 0, w: 0 }, off: null, mine: [] };
+  C.sea = { n: (C.sea ? C.sea.n : 0) + 1, lg: C.lg, sched: roundRobin(ids), res: [], j: 0, phase: 'reg', po: null, stars: {}, my: emptySeasonStats(), off: null, mine: [], full: true };
 }
 /** Temporada actual (error si no hay). @param {Career} C @returns {Season} */
 export function sea(C) { if (!C.sea) throw new Error('La carrera no tiene temporada'); return C.sea; }
@@ -184,7 +185,7 @@ export function simMine(C) {
   const [hp, ap] = simScore(C, f.h, f.a, DIFF.simPen), y = home ? hp : ap, r = home ? ap : hp, win = y > r;
   const pr = applyXP(C, { tiro: 2, pase: 2, fin: 2, fis: 1.5, def: 1.5 }), free = freeFor(C, win, y - r, opp); C.free += free;
   const st = { pts: Math.round(8 * pav(C) / 55 * (.6 + rnd() * .8)), bg: Math.round(y * share(C)) };
-  const pts = addCareerStats(C, st, win, opp);
+  const pts = addCareerStats(C, st, win, opp, true);
   const rec = recordMine(C, y, r, { sim: true });
   return { y, r, win, opp, pts, pr, free, rec };
 }
@@ -219,7 +220,11 @@ export function offseason(C) {
     });
   }
   s.off = { pos, champ, top, mvp, move, news, nlg };
-  C.hist.push({ n: s.n, lg: L.name, pos, champ: tName(champ), ppg: +(s.my.gp ? s.my.pts / s.my.gp : 0).toFixed(1), stars: seasonStars(C) });
+  /** @type {import('../types').HistEntry} */
+  const h = { n: s.n, lg: L.name, pos, champ: tName(champ), ppg: +(s.my.gp ? s.my.pts / s.my.gp : 0).toFixed(1), stars: seasonStars(C) };
+  // v5: premios y estadísticas completas (solo en temporadas empezadas en la v5 o después).
+  if (s.full) { h.mvp = mvp.id === 'sese'; h.top = top.id === 'sese'; h.st = { ...emptySeasonStats(), ...s.my }; }
+  C.hist.push(h);
   if (top.id === 'sese') C.free += 1; if (mvp.id === 'sese') C.free += 2;
   return s.off;
 }

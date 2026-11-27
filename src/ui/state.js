@@ -14,6 +14,7 @@ export const app = {
   /** sección de la ficha (v5: se abre en el Inicio) */ tab: /** @type {Tab} */('inicio'),
   /** mejoras elegidas para el próximo partido @type {string[]} */ boosts: [],
   /** nodo del mapa seleccionado ('' = el que toca) */ mapSel: '',
+  /** apartado de Mi jugador */ pSub: /** @type {'ficha'|'stats'|'palmares'} */('ficha'),
   /** movimiento del árbol con la ficha abierta ('' = el primero que puedes desbloquear) */ treeSel: '',
   /** partido recién jugado: el muñeco avanza desde ahí */ moveFrom: '',
   /** partido elegido en el plan de partido, antes de empezar */ plan: /** @type {{team: string, home: boolean}|null} */(null),

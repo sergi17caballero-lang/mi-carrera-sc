@@ -8,6 +8,7 @@ import { clamp } from './rng.js';
 import { DIFF } from '../data/difficulty.js';
 import { MASTERY, masteryLevel } from '../data/moves.js';
 import { TREE, treeSlot, LEVEL_LEAGUES, ELITE_LEVEL } from '../data/tree.js';
+import { leagueId } from './record.js';
 
 /** @typedef {import('../types').Career} Career */
 /** @typedef {import('../types').Attack} Attack */
@@ -59,7 +60,7 @@ export const unlocked = (C, a) => !a.req || (reqMet(C, a) && owned(C, a));
 /** Nivel más alto del árbol que has abierto: el de la mejor liga en la que has jugado (1 = 3ª FEB … 6 = NBA).
  * Si desciendes, lo abierto se queda abierto. @param {Career} C */
 export function treeLevel(C) {
-  const ids = [C.lg, ...C.hist.map(h => Object.keys(LEAGUES).find(k => LEAGUES[k].name === h.lg) || h.lg)];
+  const ids = [C.lg, ...C.hist.map(h => leagueId(h.lg))];
   return Math.max(1, ...ids.map(id => LEVEL_LEAGUES.indexOf(id) + 1));
 }
 /** Tu especialización: la faceta de tus movimientos de élite (índice en TREE), o -1 si aún no la has elegido.
@@ -145,12 +146,17 @@ export function applyXP(C, xp) {
 export function freeFor(C, win, diff, opp) { if (!win) return 0; return diff >= 10 || opp === favId(C) ? 2 : 1; }
 
 /** Suma un partido a la carrera y a la temporada. Devuelve tus puntos totales.
- * @param {Career} C @param {Partial<Stats>} st @param {boolean} win @param {string} oppId */
-export function addCareerStats(C, st, win, oppId) {
-  const t = C.st; t.gp++; if (win) t.w++;
+ * sim: partido simulado (v5: se cuenta aparte, porque no suma asistencias, rebotes ni pérdidas).
+ * @param {Career} C @param {Partial<Stats>} st @param {boolean} win @param {string} oppId @param {boolean} [sim] */
+export function addCareerStats(C, st, win, oppId, sim = false) {
+  const t = C.st; t.gp++; if (win) t.w++; if (sim) t.sgp = (t.sgp || 0) + 1;
   for (const k of /** @type {const} */(['ast', 'reb', 'to', 'm2', 'a2', 'm3', 'a3', 'ftm', 'fta'])) t[k] += st[k] || 0;
   const pts = (st.pts || 0) + (st.bg || 0); t.pts += pts;
-  if (C.sea) { const m = C.sea.my; m.gp++; m.pts += pts; if (win) m.w++; }
+  if (C.sea) {
+    const m = C.sea.my; m.gp++; m.pts += pts; if (win) m.w++; if (sim && C.sea.full) m.sgp = (m.sgp || 0) + 1;
+    // v5: la temporada guarda también tus asistencias, rebotes, tiros y pérdidas (para «Mi jugador»).
+    if (C.sea.full) for (const k of /** @type {const} */(['ast', 'reb', 'to', 'm2', 'a2', 'm3', 'a3', 'ftm', 'fta'])) m[k] = (m[k] || 0) + (st[k] || 0);
+  }
   const v = C.vs[oppId] || [0, 0]; v[win ? 0 : 1]++; C.vs[oppId] = v;
   return pts;
 }

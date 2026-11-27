@@ -1,6 +1,6 @@
 # v5: menú principal, «Mi jugador» y personalización
 
-> Estado: **diseño aprobado por Sergi (27/11/2026).** Entrega 1 hecha, pendiente de publicar y de que la pruebe un tester.
+> Estado: **diseño aprobado por Sergi (27/11/2026).** Entregas 1 (publicada) y 2 (Mi jugador) hechas. Falta la entrega 3 (personalización).
 > Ideas de Sergi (27/11/2026):
 > - un menú principal desde el que ir al modo carrera o a «Mi jugador», con sus estadísticas y todo;
 > - personalizar el jugador (piel, pelo, equipación).

@@ -1,18 +1,18 @@
 // @ts-check
 // Pantallas fuera del partido: carreras, ficha (hub), pretemporada y copia de seguridad.
-import { POS, ANAMES, ATTR_KEYS } from '../data/positions.js';
+import { POS } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import { exportCode, parseCode } from '../core/backup.js';
-import { usesFor } from '../core/shop.js';
 import { moveCost } from '../data/moves.js';
 import * as SH from '../core/shop.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
-import { progressHTML, jornadaHTML, resLine, moveCard, treeLink } from './parts.js';
+import { progressHTML, jornadaHTML, resLine } from './parts.js';
 import { treeTab } from './treeView.js';
+import { playerTab } from './playerView.js';
 import { homeTab, optionsTab, helpTab } from './homeView.js';
 import { TREE } from '../data/tree.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
@@ -83,19 +83,23 @@ export function showHub(fresh = false) {
   const on = tab === 'opciones' || tab === 'ayuda' ? 'inicio' : tab;
   const badge = /** @param {string} k */ k => k === 'jugador' && C.free ? `<span class="badge">+${C.free}</span>` : k === 'tienda' && w ? `<span class="badge">★${w}</span>` : k === 'arbol' && canBuy ? `<span class="badge">${canBuy}</span>` : '';
   modal(`<div class="hub">
-   ${tab === 'inicio' ? '' : `<p class="sub hubhead">${esc(C.name)} · #${esc(C.dorsal)} · ${C.pos} · ${LEAGUES[C.lg].name}</p>`}
+   ${tab === 'inicio' || tab === 'jugador' ? '' : `<p class="sub hubhead">${esc(C.name)} · #${esc(C.dorsal)} · ${C.pos} · ${LEAGUES[C.lg].name}</p>`}
    <div class="tabbody t-${tab}">${body}</div>
    <nav class="bnav" aria-label="Secciones">${nav.map(([k, ico, n]) => `<button data-tab="${k}" aria-current="${on === k ? 'page' : 'false'}"><span class="bico">${ico}${badge(k)}</span>${n}</button>`).join('')}</nav>
    </div>`, { keepScroll: !fresh && (tab !== 'mapa' || app.keepMapScroll) });
   app.hubMsg = '';
   if (tab === 'mapa') afterRender();
 }
-/** @param {import('./state.js').Tab} t */
-export function setTab(t) {
-  app.tab = t; app.mapSel = ''; app.treeSel = ''; showHub(true);
+/** Apartado de Mi jugador válido. @param {string|undefined} k @returns {'ficha'|'stats'|'palmares'} */
+const normPSub = k => k === 'stats' || k === 'palmares' ? k : 'ficha';
+/** Cambia de sección. Jugador se abre en la Ficha, salvo que se pida otro apartado (psub). @param {import('./state.js').Tab} t @param {string} [psub] */
+export function setTab(t, psub) {
+  app.tab = t; app.mapSel = ''; app.treeSel = ''; if (t === 'jugador') app.pSub = normPSub(psub); showHub(true);
   // El árbol va de la 3ª FEB (abajo) a la NBA (arriba): se abre centrado en lo que puedes desbloquear o, si no, en tu liga.
   if (t === 'arbol') { const n = document.querySelector('#modal .tn.sel') || [...document.querySelectorAll('#modal .tn')].pop(); if (n) n.scrollIntoView({ block: 'center' }); }
 }
+/** Apartado de Mi jugador (Ficha, Estadísticas o Palmarés). @param {string} k */
+export function setPSub(k) { app.pSub = normPSub(k); showHub(true); }
 /** @param {string} key */
 export function selectNode(key) { app.mapSel = key; app.keepMapScroll = true; showHub(); }
 /** Abre la ficha de un movimiento del árbol. @param {string} key */
@@ -105,7 +109,7 @@ export function buyBoost(id) { if (SH.buyBoost(career(), id)) save(); showHub();
 /** @param {string} spec point | tm | coach | uses:ataque */
 export function buyPerm(spec) {
   const [id, atk] = spec.split(':');
-  if (SH.buyPerm(career(), /** @type {'point'|'uses'|'tm'|'coach'} */(id), atk)) { save(); if (id === 'point') app.hubMsg = 'Tienes un punto libre nuevo: repártelo en Jugador.'; }
+  if (SH.buyPerm(career(), /** @type {'point'|'uses'|'tm'|'coach'} */(id), atk)) { save(); if (id === 'point') app.hubMsg = 'Tienes un punto libre nuevo: repártelo en Mi jugador → Ficha.'; }
   showHub();
 }
 /** @param {string} id */
@@ -115,38 +119,14 @@ export function toggleBoost(id) {
   app.keepMapScroll = true; showHub();
 }
 
-/** @param {Career} C */
-function playerTab(C) {
-  const cap = K.capOf(C), L = LEAGUES[C.lg];
-  return `<label>Atributos${C.free ? ` · <span class="hl">${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : ''}</label>
-   ${ATTR_KEYS.map(k => `<div class="xp up"><span>${ANAMES[k]}</span><div class="bar"><i style="width:${C.attr[k] / 99 * 100}%"></i></div><b>${C.attr[k]}</b>
-     <button class="btn center" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}
-   <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap}.</p>
-   <label>Movimientos · equipados ${C.eq.length}/4${TREE[C.pos] ? '' : ` · <span class="gold">★ ${SH.wallet(C)} para desbloquear</span>`}</label>
-   <div class="pick atkgrid">${K.availableAtks(C).map(a => moveCard(C, a, 'eq', `${esc(a.desc || '')} ${a.pts} pts · ${usesFor(C, a.id)} usos.`)).join('')}</div>
-   ${treeLink(C)}
-   <p class="note">${TREE[C.pos] ? 'Toca un movimiento para llevarlo o no al partido. Los nuevos se desbloquean en el Árbol con las estrellas que ganas.' : 'Al llegar al nivel que pide un movimiento, se desbloquea con las estrellas que ganas en los partidos.'}</p>
-   ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
-   <p class="note">El tiro básico va siempre incluido.${C.branch || !FEATURES.branches ? '' : ` Al final de esta temporada eliges rama (${POS[C.pos].br.map(b => b[0]).join(' o ')}) y pierdes los ataques de la otra.`}</p>`;
-}
-
-/** @param {Career} C */
+/** Liga: la clasificación (v5: el historial y las estadísticas están en Mi jugador). @param {Career} C */
 function leagueTab(C) {
-  const s = SE.sea(C), tb = SE.table(C), L = LEAGUES[C.lg], t = C.st;
-  const pg = /** @param {number} x */ x => t.gp ? (x / t.gp).toFixed(1) : '—', pc = /** @param {number} a @param {number} b */ (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
-  return `<div class="cols"><div>
-   <label>Clasificación · ${L.name}${s.phase !== 'reg' ? ' (final)' : ''}</label>
+  const s = SE.sea(C), tb = SE.table(C), L = LEAGUES[C.lg];
+  return `<label>Clasificación · ${L.name}${s.phase !== 'reg' ? ' (final)' : ''}</label>
    <table><tr><th>#</th><th class="l">Equipo</th><th>PJ</th><th>V–D</th><th>Pts</th><th>Dif</th></tr>
    ${tb.map((x, i) => `<tr${x.id === 'sese' ? ' class="me"' : ''}><td>${i + 1}</td><td class="l">${esc(K.tName(x.id))}</td><td>${x.pj}</td><td>${x.v}–${x.d}</td><td>${x.pts}</td><td>${x.pf - x.pc > 0 ? '+' : ''}${x.pf - x.pc}</td></tr>`).join('')}</table>
    <p class="note">Victoria 2 puntos, derrota 1. Los 4 primeros juegan el playoff (semifinales 1º–4º y 2º–3º, y final); el campeón asciende.</p>
-   </div><div>
-   ${C.hist.length ? `<label>Historial</label><table>${C.hist.map(h => `<tr><td>T${h.n} · ${esc(h.lg)}</td><td>${h.pos}º · ${h.ppg} ppp${h.stars !== undefined ? ` · ★ ${h.stars}` : ''}</td></tr>`).join('')}</table>` : ''}
-   <label>Estadísticas de carrera</label>
-   <table><tr><td>Partidos</td><td>${record(C)}</td></tr>
-   <tr><td>Puntos · Asistencias · Rebotes (por partido)</td><td>${pg(t.pts)} · ${pg(t.ast)} · ${pg(t.reb)}</td></tr>
-   <tr><td>Pérdidas por partido</td><td>${pg(t.to)}</td></tr>
-   <tr><td>T2 · T3 · TL</td><td>${pc(t.m2, t.a2)} · ${pc(t.m3, t.a3)} · ${pc(t.ftm, t.fta)}</td></tr></table>
-   </div></div>`;
+   <button class="opt hcard wide" data-tab="jugador" data-psub-go="stats"><b>📊 Tu historial y tus estadísticas</b><small>En Mi jugador</small></button>`;
 }
 
 /** @param {import('../types').AttrKey} k */
@@ -185,7 +165,7 @@ export function showOffseason() {
   if (fresh) save();
   modal(`<h2>Pretemporada</h2><p class="sub">Fin de la temporada ${s.n} · ${LEAGUES[s.lg].name}</p>
    <p><b>SESE: ${o.pos}º</b> en la liga regular · Campeón: <b>${esc(K.tName(o.champ))}</b></p><p>${esc(o.move)}</p>
-   <label>Premios</label><table><tr><td>MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td>Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1)} ppp</td></tr></table>
+   <label>Premios</label><table><tr><td>MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td>Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1).replace('.', ',')} puntos por partido</td></tr></table>
    ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}
    <label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight">${esc(n)}</p>`).join('')}
    ${!C.branch && FEATURES.branches ? `<label>Elige tu rama (definitiva)</label><div class="pick">

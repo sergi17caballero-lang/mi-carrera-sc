@@ -47,7 +47,14 @@ export interface Stats {
   pts: number; m2: number; a2: number; m3: number; a3: number; ftm: number; fta: number;
   ast: number; reb: number; to: number; bg?: number;
 }
-export interface CareerStats extends Stats { gp: number; w: number }
+export interface CareerStats extends Stats { gp: number; w: number; /** de ellos, simulados (v5): no suman asistencias, rebotes ni pérdidas */ sgp?: number }
+/** Estadísticas de una temporada (v5). */
+export interface SeasonStats { gp: number; w: number; /** de ellos, simulados */ sgp?: number; pts: number; ast: number; reb: number; to: number; m2: number; a2: number; m3: number; a3: number; ftm: number; fta: number }
+/** Una temporada cerrada del historial. mvp, top y st solo existen desde la v5. */
+export interface HistEntry {
+  n: number; lg: string; pos: number; champ: string; ppg: number; stars?: number;
+  mvp?: boolean; top?: boolean; st?: SeasonStats;
+}
 
 export interface Result { h: string; a: string; hp: number; ap: number; tag?: 'reg' | 'po' }
 export interface Playoff {
@@ -66,7 +73,10 @@ export interface Season {
   n: number; lg: string; sched: [string, string][][]; res: Result[]; j: number;
   phase: 'reg' | 'semi' | 'final' | 'end'; po: Playoff | null;
   stars: Record<string, { pts: number; gp: number }>;
-  my: { gp: number; pts: number; w: number }; off: Offseason | null;
+  /** tus números de la temporada (desde la v5, también asistencias, rebotes, tiros y pérdidas) */
+  my: { gp: number; pts: number; w: number } & Partial<Omit<SeasonStats, 'gp' | 'pts' | 'w'>>; off: Offseason | null;
+  /** temporada empezada en la v5 o después: sus estadísticas están completas */
+  full?: boolean;
   mine?: MyGame[];
 }
 export interface ShopState {
@@ -80,7 +90,9 @@ export interface ShopState {
 export interface Career {
   name: string; dorsal: number; pos: PosName; lg: string; branch: string | null;
   mods: Record<string, number>; sea: Season | null;
-  hist: { n: number; lg: string; pos: number; champ: string; ppg: number; stars?: number }[];
+  hist: HistEntry[];
+  /** récord de puntos en un partido jugado (v5) */
+  best?: { pts: number; opp: string; lg: string; n: number };
   attr: Attrs; xp: Attrs; free: number; eq: string[]; st: CareerStats;
   vs: Record<string, [number, number]>;
   shop?: ShopState;

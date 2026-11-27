@@ -284,6 +284,8 @@ export function finishMatch(S, C) {
   const win = S.y > S.r, opp = S.T.id;
   const pr = applyXP(C, S.xp), free = freeFor(C, win, S.y - S.r, opp); C.free += free;
   const pts = addCareerStats(C, S.st, win, opp);
+  // v5: récord de puntos en un partido (solo jugados: los simulados son una estimación).
+  if (C.sea && pts > 0 && (!C.best || pts > C.best.pts)) C.best = { pts, opp: S.T.name, lg: C.lg, n: C.sea.n };
   const rec = recordMine(C, S.y, S.r, { starPts: S.starPts });
   // Maestría: los usos de este partido se suman a la carrera (los simulados no pasan por aquí).
   const uses = (C.moves = C.moves || { owned: [] }).uses = C.moves.uses || {};

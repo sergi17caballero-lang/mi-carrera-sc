@@ -19,8 +19,8 @@ export function progressHTML(C, pr, free) {
     return `<div class="xp"><span>${ANAMES[k]}</span><div class="bar"><i style="width:${C.xp[k] / 10 * 100}%"></i></div><span>${C.attr[k]}${up ? ` <b class="hl">+${up}</b>` : ''}</span></div>`;
   }).join('')}
    <p class="note">La barra es la experiencia hacia el siguiente punto (10 = +1). Techo en ${LEAGUES[C.lg].name}: ${capOf(C)}.</p>
-   ${free ? `<p><b>+${free} punto${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}</b> para repartir en la ficha.</p>` : ''}
-   ${pr.newU.map(a => `<p>🔓 <b>Disponible: ${esc(a.name)}</b> (★${moveCost(a)})${a.br && FEATURES.branches ? ` · ${esc(a.br)}` : ''}. Desbloquéalo en ${TREE[C.pos] ? 'el Árbol' : 'Jugador'}.</p>`).join('')}`;
+   ${free ? `<p><b>+${free} punto${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}</b> para repartir en Mi jugador → Ficha.</p>` : ''}
+   ${pr.newU.map(a => `<p>🔓 <b>Disponible: ${esc(a.name)}</b> (★${moveCost(a)})${a.br && FEATURES.branches ? ` · ${esc(a.br)}` : ''}. Desbloquéalo en ${TREE[C.pos] ? 'el Árbol' : 'Mi jugador'}.</p>`).join('')}`;
 }
 
 /** Maestría de un movimiento: nivel, bonus y usos hacia el siguiente nivel.

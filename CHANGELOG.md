@@ -11,6 +11,14 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
   - **Cómo se juega:** 8 apartados cortos. La primera vez, el Inicio lo enlaza.
   - Comprobado en un móvil de 360 px y en ordenador: sin errores, sin moverse de lado, en claro y en oscuro. De la lista de carreras al plan de partido, 2 toques.
   - Sin cambios de reglas: jugador nuevo, base 57,3 % y pívot 62,4 % (v4.1: 57,7 y 62,3); quien llega a la NBA, 49 / 53 % (igual).
+- **Entrega 2 (27/11/2026): Mi jugador.**
+  - Carta del jugador y tres apartados: **Ficha** (atributos, puntos libres y movimientos), **Estadísticas** (de carrera y por temporada) y **Palmarés** (títulos, ascensos, MVP, máximo anotador, liga más alta, mejor temporada, más puntos en un partido y estrellas ganadas).
+  - Datos nuevos: cada temporada guarda tus estadísticas completas y si fuiste MVP o máximo anotador; también se guarda tu récord de puntos en un partido jugado. Los títulos y los ascensos se deducen del historial, así que también salen en carreras antiguas; lo que no se guardaba sale como «—».
+  - Los partidos simulados se cuentan aparte: no rebajan tus asistencias, rebotes y pérdidas por partido.
+  - Liga queda solo con la clasificación y un enlace a tu historial. La barra de abajo abre siempre la Ficha.
+  - Calidad: revisado por dos agentes independientes (código y datos; diseño, textos y pantalla). Se corrigieron los partidos simulados, un récord de 0 puntos, una posible caída con copias de seguridad corruptas, textos confusos («Pts», «ppp», «0+», «en juego», «Sin especialización»), el icono del MVP (🏅, para no confundirlo con las ★) y la barra de abajo en pantallas cortas.
+  - Comprobado: 67 pruebas; 17 pantallas en un móvil de 360 px, en claro y en oscuro, sin moverse de lado. Sin cambios de reglas: jugador nuevo, base 57,6 % y pívot 63,8 %; quien llega a la NBA, 49 / 53 %.
+  - El juego pesa 203 KB, por encima del objetivo de 200 KB del diseño, y aún falta la personalización.
 
 ## [4.0] · 27/11/2026 · v4 cerrada: árbol por facetas y especialización (`docs/v4-arbol-ligas.md`)
 - 27/11/2026: diseño y tabla de movimientos aprobados por Sergi. La entrega 1 incluye también «Tiro tras bloqueo» (base) y «Palmeo» (pívot) para que los niveles 1–2 no tengan huecos.
