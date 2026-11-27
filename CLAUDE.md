@@ -31,20 +31,25 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/plan-v1.md` | Replanificación y v1 (objetivo, fases, criterios) |
 | `docs/v2-arbol-movimientos.md` | v2: ventaja y debilidad por movimiento, plan de partido, compra con ★, maestría |
 | `docs/v4-arbol-ligas.md` | v4: árbol por facetas y especialización (cerrada) |
-| `docs/v5-menu.md` | **v5 (actual):** menú principal, «Mi jugador» y personalización |
-| `docs/v6-videojuego.md` | **v6 (rama `v6-videojuego`):** salto a videojuego (dirección de arte, equipos y contrato del muñeco) |
+| `docs/v5-menu.md` | v5: menú principal, «Mi jugador» y personalización |
+| `docs/v6-videojuego.md` | **v6 (actual, publicada):** salto a videojuego (dirección de arte, equipos de agentes y contrato del muñeco `drawPlayer`) |
 | `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
 
-## Estado (27/11/2026)
-- **v1 ✅** 3ª FEB con base y pívot · **v2 ✅** árbol de movimientos y maestría · **v3 ✅** 2ª FEB con perfiles de las estrellas.
-- **v4: árbol por facetas** (`docs/v4-arbol-ligas.md`). Diseño **aprobado por Sergi**: 3 facetas por posición × 6 niveles (uno por liga); hasta ACB se avanza en todas; la élite (Euroliga y NBA) solo en una, tu especialización; como mucho 14 de 18 movimientos.
-- **Entrega 1 de la v4 hecha (27/11/2026)**: facetas (`src/data/tree.js`), niveles por liga, pestaña «Árbol» y los niveles 1–2 completos (10 movimientos recolocados + «Tiro tras bloqueo» y «Palmeo»). Falta publicarla y que la pruebe un tester.
-- **Entrega 1 probada por un tester:** todo bien y el árbol se entiende. **Entrega 2 hecha (27/11/2026)**: niveles 3–4, la ventaja y la debilidad comparadas con la media de la liga, perfiles de estrellas de 1ª FEB y ACB.
-- **Entrega 3 hecha (27/11/2026)**: élite y especialización (definitiva, ★15/★20). La defensa rival pesa igual que tu atributo (`DIFF.defW` 0,8) y todas las ligas están en el 53–64 %.
-- **v4 ✅ cerrada (27/11/2026)**, tras la prueba de Sergi. Al final se añadió que en Euroliga y NBA, si dominas, los rivales se refuerzan cada verano (`DIFF.lateGrowth`), y que simular resta fuerza (`DIFF.simPen`).
-- **v5 en diseño: menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`), diseño aprobado; entrega 1 publicada (Inicio, barra abajo, Opciones, Cómo se juega) y entrega 2 hecha (Mi jugador: ficha, estadísticas y palmarés). La 3 (personalización) se hizo en la v6. 3 entregas: menú y barra; Mi jugador; personalización.
-- **v6 en la rama `v6-videojuego`: salto a videojuego** (`docs/v6-videojuego.md`). Hecho la noche del 27/11/2026 por equipos de agentes (Interfaz, Arte de pista, Personalización) con revisor de calidad. **No está publicado**: Sergi revisa el antes y el después y decide si se fusiona con `main`.
-- Pendientes con testers: una temporada entera de 2ª FEB (v3), y saber si el tester entiende qué movimiento domina más (maestría).
+## Estado (28/11/2026, al cerrar la sesión)
+- **v1 ✅** 3ª FEB · **v2 ✅** árbol de movimientos y maestría · **v3 ✅** 2ª FEB con perfiles · **v4 ✅** árbol por facetas y especialización (etiquetas `v4.0` y `v4.1`; la v4.0 apunta por error a la versión anterior al arreglo del final de carrera, la v4.1 es la buena).
+- **v5** (`docs/v5-menu.md`): menú principal, «Mi jugador» (ficha, estadísticas, palmarés) y personalización. **Publicada.**
+- **v6: salto a videojuego** (`docs/v6-videojuego.md`). **Publicada en `main` la madrugada del 28/11/2026** a petición de Sergi («publica lo que ya está hecho»), antes de que el revisor puntuara la última ronda. Hecha por equipos de agentes (Interfaz, Arte de pista, Personalización) y un revisor de calidad, en 3 rondas:
+  - **Ronda 1:** notas de 6,5 a 8,5 y 7 fallos (todos arreglados).
+  - **Ronda 2:** casi todo en 8–8,5; Aspecto y el Inicio en ordenador, en 9.
+  - **Ronda 3:** postura atlética, partido a pantalla completa en ordenador, final con panel de estadísticas, portada y copias con guía, tablas de retransmisión, barra superior coherente. **Sin puntuar.**
+  - 76 pruebas; sin cambios de reglas (jugador nuevo, base ~57–59 % y pívot ~63,5 %); peso 275 KB (límite de 290 KB, subido por Claude desde 260).
+- **Pendiente para la próxima sesión (por orden):**
+  1. **Cerrar la v6:** que el revisor puntúe la ronda 3 (los guiones de capturas `capture.mjs`, `capture3.mjs` y `anim2.mjs` estaban en la carpeta temporal de la sesión y pueden haberse borrado; si no están, rehacerlos). Si alguna pantalla queda por debajo de 9, otra ronda. Después, etiqueta `v6.0` y criterios en `docs/v6-videojuego.md`.
+  2. **Página «antes y después»** para Sergi, con las capturas de la v5 y de la v6 lado a lado. Las del antes se pueden rehacer con la etiqueta `v4.1` o el commit `cabb0c2` (v5 entrega 2).
+  3. **Que un tester pruebe la v6:** menú, partido, Aspecto y el nuevo Árbol.
+  4. **Sin subir:** `docs/resumen-para-ia.md` (Sergi pidió no subirlo). Está desfasado: no incluye la v6.
+- **Pendientes antiguos con testers:** una temporada entera de 2ª FEB (v3), y saber si se entiende la maestría.
+- **Ideas para después (en `IDEAS.md`):** edad y retiro (daría un final a la carrera), el resto de posiciones (escolta, alero, ala-pívot), los perfiles de las estrellas de Euroliga y NBA.
 
 ## Comandos
 | Comando | Qué hace |

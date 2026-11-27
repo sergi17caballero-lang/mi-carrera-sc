@@ -16,7 +16,7 @@
 | v3 ✅ | 2ª FEB: perfiles de las estrellas, estilos y firmas revisados | Cerrada el 26/11/2026 (falta que un tester juegue una temporada entera) |
 | v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | ✅ Cerrada el 27/11/2026 |
 | v5 | **Menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`) | Entregas 1 y 2 publicadas; la 3 (personalización) se hizo dentro de la v6 |
-| v6 | **Salto a videojuego** (`docs/v6-videojuego.md`): gráficos, menús y personalización | En la rama `v6-videojuego`, pendiente de que Sergi vea el antes y el después |
+| v6 | **Salto a videojuego** (`docs/v6-videojuego.md`): gráficos, menús y personalización | Publicada el 28/11/2026; falta la nota del revisor a la ronda 3, la página «antes y después» y la prueba con un tester |
 | v6+ | El resto de posiciones (escolta, alero, ala-pívot) con su árbol | … |
 
 ## Decisiones que se tomarán con lo que se vea jugando (fases 2–3)

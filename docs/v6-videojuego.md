@@ -1,6 +1,6 @@
 # v6: salto a videojuego (dirección de arte y plan)
 
-> Estado: **en marcha en la rama `v6-videojuego`** (encargo de Sergi, 27/11/2026: «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K»).
+> Estado: **publicada en `main` (28/11/2026), pendiente de cerrar**: falta que el revisor puntúe la ronda 3, la página «antes y después» y la prueba con un tester. Encargo original (encargo de Sergi, 27/11/2026: «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K»).
 > No se publica hasta que Sergi vea el antes y el después. Las reglas del partido no cambian: el bot debe medir lo mismo que en la v5.
 > **Inspirado en, no copia de:** se toma la *sensación* de un videojuego de baloncesto moderno (retransmisión de televisión, cartas de jugador con su media, menú principal de consola). No se copian logos, nombres, pantallas ni el aspecto concreto de ningún juego comercial.
 
@@ -75,3 +75,12 @@ Que al abrirlo parezca **un videojuego de baloncesto** y no una web: pantalla de
 - **Pruebas:** `npm run all` sin errores.
 - **Equilibrio:** el bot mide lo mismo que en la v5 (`npm run balance` y `node tools/entry.mjs nba 16 40`).
 - **Calidad:** el revisor puntúa cada pantalla; el objetivo es 9 o más en todas.
+
+## Estado al cerrar la sesión del 27–28/11/2026
+- 3 rondas de trabajo y revisión. La ronda 3 se publicó sin la nota del revisor porque se acababa el uso disponible.
+- **Pendiente:**
+  - que el revisor puntúe la ronda 3 (objetivo: 9 o más en todas las pantallas);
+  - la página «antes y después»;
+  - la prueba con un tester;
+  - la etiqueta `v6.0`.
+- Notas de la ronda 2 por pantalla (para comparar): Portada 8,5 · Nueva carrera 8,5 · Inicio móvil 8,5 / ordenador 9 · Mapa 8 · Ficha 8,5 · Estadísticas y Palmarés 8,5 · Aspecto 9 · Árbol 8,5 · Liga 8 · Plan 8,5 · Salto inicial 8,5 · Partido 8 · Fin de partido 8,5 · Simulado 8 · Pretemporada 8,5 · Opciones y Cómo se juega 8 · Copia y Restaurar 7,5 · Modo claro 8.
