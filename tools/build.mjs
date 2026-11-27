@@ -15,11 +15,28 @@ const mods = new Map();
 const order = [];
 const visiting = new Set();
 
+/** Versión ligera para publicar: sin comentarios ni sangrías (el código fuente no cambia).
+ * Solo quita comentarios que empiezan una línea (de línea o de bloque), así no toca cadenas ni plantillas.
+ * @param {string} src */
+function slimJS(src) {
+  const out = []; let inBlock = false;
+  for (const line of src.split(/\r?\n/)) {
+    let t = line.trimStart();
+    if (inBlock) { const e = t.indexOf('*/'); if (e < 0) continue; inBlock = false; t = t.slice(e + 2).trimStart(); if (!t) continue; }
+    else if (t.startsWith('//')) continue;
+    else if (t.startsWith('/*')) { const e = t.indexOf('*/', 2); if (e < 0) { inBlock = true; continue; } t = t.slice(e + 2).trimStart(); if (!t) continue; }
+    if (t) out.push(t);
+  }
+  return out.join('\n');
+}
+/** CSS sin comentarios ni líneas vacías. @param {string} css */
+const slimCSS = css => css.replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).join('\n');
+
 function load(file) {
   if (mods.has(file)) return mods.get(file);
   if (visiting.has(file)) throw new Error(`Importación circular en ${relative(root, file)}`);
   visiting.add(file);
-  let src = readFileSync(file, 'utf8');
+  let src = slimJS(readFileSync(file, 'utf8'));
   const id = '__m_' + relative(root, file).replace(/[^a-zA-Z0-9]/g, '_');
   src = src.replace(IMPORT_RE, (_, ns, names, spec) => {
     const dep = load(resolve(dirname(file), spec));
@@ -42,7 +59,7 @@ new Function(js); // comprobación de sintaxis
 
 // Cada hoja de estilos local (<link rel="stylesheet" href="src/….css">) se mete dentro del HTML.
 let html = readFileSync(resolve(root, 'index.html'), 'utf8')
-  .replace(/<link rel="stylesheet" href="(src\/[^"]+\.css)">/g, (_, p) => `<style>\n${readFileSync(resolve(root, p), 'utf8')}</style>`)
+  .replace(/<link rel="stylesheet" href="(src\/[^"]+\.css)">/g, (_, p) => `<style>\n${slimCSS(readFileSync(resolve(root, p), 'utf8'))}</style>`)
   .replace(/<!-- BUILD:SCRIPT -->[\s\S]*<!-- \/BUILD:SCRIPT -->/, () => `<script>\n${js}\n</script>`);
 
 mkdirSync(resolve(root, 'dist'), { recursive: true });
