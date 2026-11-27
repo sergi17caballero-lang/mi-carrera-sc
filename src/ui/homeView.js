@@ -62,7 +62,7 @@ export function homeTab(C) {
    ${C.st.gp === 0 ? '<p class="note first">¿Primera vez? <button class="link" data-tab="ayuda">Cómo se juega</button></p>' : ''}</div>
    <div class="tiles">
     ${tile('mapa', 'ball', 'Modo carrera', `Temporada ${s.n} · ${SE.myRank(C)}º · ${w}V–${games.length - w}D`, 'tl-orange tl-big')}
-    ${tile('jugador', 'player', 'Mi jugador', C.free ? `<span class="hot">+${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : 'Ficha, estadísticas y palmarés', 'tl-blue')}
+    ${tile('jugador', 'player', 'Mi jugador', C.free ? `<span class="hot">+${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : 'Ficha, estadísticas, palmarés y aspecto', 'tl-blue')}
     ${TREE[C.pos] ? tile('arbol', 'tree', 'Árbol', buy ? `<span class="hot">${buy} para desbloquear</span>` : 'Tus movimientos por liga', 'tl-green') : ''}
     ${tile('liga', 'trophy', 'Liga', `${LEAGUES[C.lg].name} · clasificación`, 'tl-gold')}
     ${tile('opciones', 'gear', 'Opciones', 'Copia de seguridad, cambiar de carrera, modo claro u oscuro, cómo se juega', 'tl-grey tl-wide')}

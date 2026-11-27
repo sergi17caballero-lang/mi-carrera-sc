@@ -32,6 +32,9 @@ document.addEventListener('click', e => {
   if (d.go && GO[d.go]) return GO[d.go]();
   if (d.tab) return SC.setTab(/** @type {import('./ui/state.js').Tab} */(d.tab), d.psubGo);
   if (d.psub) return SC.setPSub(d.psub);
+  if (d.look) return SC.changeLook(d.look);
+  if (d.buylook) return SC.buyLook(d.buylook);
+  if (d.nlook) return SC.pickNewLook(d.nlook, b);
   if (d.themeSet) { setTheme(d.themeSet); return SC.showHub(); }
   if (d.buy) return SC.buyBoost(d.buy);
   if (d.perm) return SC.buyPerm(d.perm);

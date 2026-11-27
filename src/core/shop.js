@@ -46,8 +46,8 @@ export function earned(C) {
 /** Estrellas disponibles para gastar. @param {Career} C */
 export const wallet = C => earned(C) - shop(C).spent;
 
-/** @param {Career} C @param {number} cost */
-function pay(C, cost) { if (wallet(C) < cost) return false; shop(C).spent += cost; return true; }
+/** Gasta estrellas si te llegan (true) o no gasta nada (false). También lo usa la personalización (v6). @param {Career} C @param {number} cost */
+export function pay(C, cost) { if (wallet(C) < cost) return false; shop(C).spent += cost; return true; }
 
 /** Por qué el árbol aún no te deja un movimiento ('' si te deja). @param {Career} C @param {import('../types').Attack} a */
 export function treeWhy(C, a) {

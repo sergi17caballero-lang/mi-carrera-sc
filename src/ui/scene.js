@@ -1,84 +1,478 @@
 // @ts-check
-// Escena tipo Pokémon: muñecos SVG, público y animaciones de cada jugada.
+// v6 · Arte de pista: el muñeco (drawPlayer), la pista en perspectiva con público y luces, y las animaciones de cada jugada.
+// Solo pinta: lee el estado del partido (S) y el efecto pendiente (S.fx), nunca decide reglas.
 import { SIZE } from '../data/positions.js';
-import { $ } from './dom.js';
+import { $, esc } from './dom.js';
 
 /** @typedef {import('../types').Match} Match */
 /** @typedef {import('../types').Career} Career */
+/** @typedef {import('../types').Team} Team */
+/** @typedef {import('../types').Attack} Attack */
+/** @typedef {'stand'|'dribble'|'shoot'|'dunk'|'defend'} Pose */
+/** @typedef {[number, number]} Pt */
 
 export const SESE_KIT = /** @type {[string,string]} */(['#1f4fa3', '#fff']);
-const SKIN = ['#f1c9a5', '#c98e62', '#8d5a3b'];
+/** Tonos de piel (de claro a oscuro). */
+const SKIN = ['#f1c9a5', '#e0ac85', '#c98e62', '#a86f48', '#8d5a3b', '#5f3b26'];
 
-/** Muñeco: camiseta c=[fondo, número], dorsal, piel y si lleva balón.
+/* ---------- Colores ---------- */
+
+/** '#abc' o '#aabbcc' → [r,g,b]. @param {string} c @returns {number[]} */
+function rgb(c) {
+  let h = String(c || '#000').replace('#', '');
+  if (h.length === 3) h = h.split('').map(x => x + x).join('');
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0);
+}
+/** Mezcla a con b (t = 0 → a, 1 → b). @param {string} a @param {string} b @param {number} t */
+function mix(a, b, t) {
+  const A = rgb(a), B = rgb(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+/** Luminosidad aproximada (0 oscuro … 1 claro). @param {string} c */
+const lum = c => { const [r, g, b] = rgb(c); return (r * .3 + g * .59 + b * .11) / 255; };
+/** Distancia entre dos colores (para no repetir el azul del SESE). @param {string} a @param {string} b */
+function colorDist(a, b) { const A = rgb(a), B = rgb(b); return Math.hypot(...A.map((v, i) => v - B[i])); }
+
+/* ---------- El muñeco ---------- */
+
+/** Aspecto por defecto del jugador (contrato con la personalización; ver docs/v6-videojuego.md). */
+export const DEFAULT_LOOK = { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14', beard: false, band: false, wrist: false, sleeve: false, shoes: '#f4f1ea' };
+
+/** Brazos de cada postura (hombro, codo, mano), en coordenadas del tronco; c = cuánto se agacha; lift = salto.
+ * @type {Record<Pose, {c:number, lift:number, R:Pt[], L:Pt[], ball:Pt, hold:boolean, legs:Pt[][]}>} */
+const POSE = {
+  stand: { c: 0, lift: 0, R: [[13, -68], [16, -56], [16.5, -43]], L: [[-13, -68], [-16, -56], [-16.5, -43]], ball: [19.5, -41], hold: true,
+    legs: [[[-6, -40], [-6.5, -23], [-6.5, -6]], [[6, -40], [6.5, -23], [6.5, -6]]] },
+  dribble: { c: 4, lift: 0, R: [[13, -68], [19, -55], [22, -42]], L: [[-13, -68], [-21, -61], [-28, -57]], ball: [23, -13], hold: false,
+    legs: [[[-6, -36], [-10, -21], [-8.5, -6]], [[6, -36], [9.5, -21], [8.5, -6]]] },
+  defend: { c: 7, lift: 0, R: [[13, -68], [24, -64], [31, -73]], L: [[-13, -68], [-24, -64], [-31, -73]], ball: [0, 0], hold: false,
+    legs: [[[-6, -33], [-13, -21], [-12.5, -6]], [[6, -33], [13, -21], [12.5, -6]]] },
+  shoot: { c: 1, lift: 0, R: [[12.5, -68], [16, -82], [6.5, -93]], L: [[-12.5, -68], [-12, -81], [-2, -93.5]], ball: [3, -97.5], hold: true,
+    legs: [[[-6, -39], [-6, -22], [-5.5, -7]], [[6, -39], [6.5, -22], [6, -7]]] },
+  dunk: { c: 0, lift: 4, R: [[12.5, -68], [14, -82], [11, -92]], L: [[-12.5, -68], [-19, -59], [-22, -50]], ball: [10.5, -96.5], hold: true,
+    legs: [[[-6, -44], [-10, -28], [-12.5, -14]], [[6, -44], [8, -31], [4.5, -18]]] },
+};
+
+/** Dónde queda el balón en cada postura (coordenadas del muñeco a tamaño 1). @param {Pose} p @returns {Pt} */
+export function ballAt(p) {
+  const P = POSE[p] || POSE.stand;
+  return p === 'dribble' ? P.ball : [P.ball[0], P.ball[1] + P.c - P.lift];
+}
+
+const OL = '#0b0f17'; // contorno de los dibujos
+
+/** Un tramo de cuerpo con contorno, color y brillo. @param {Pt[]} p @param {number} w @param {string} col */
+function limb(p, w, col) {
+  const d = 'M' + p.map(q => q.join(',')).join('L');
+  return `<path d="${d}" stroke="${OL}" stroke-opacity=".55" stroke-width="${w + 1.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" stroke="#fff" stroke-opacity=".16" stroke-width="${(w * .32).toFixed(2)}" fill="none" stroke-linecap="round" transform="translate(-${(w * .22).toFixed(2)} -.2)"/>`;
+}
+/** Punto a una fracción t entre a y b. @param {Pt} a @param {Pt} b @param {number} t @returns {Pt} */
+const lerp = (a, b, t) => [+(a[0] + (b[0] - a[0]) * t).toFixed(2), +(a[1] + (b[1] - a[1]) * t).toFixed(2)];
+
+/** Balón de baloncesto. @param {number} x @param {number} y @param {number} r */
+export function ballSVG(x, y, r) {
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#f06a1c" stroke="${OL}" stroke-width="${r * .18}"/>
+  <path d="M${-r},0H${r}M0,${-r}V${r}M${-r * .7},${-r * .7}Q0,0 ${-r * .7},${r * .7}M${r * .7},${-r * .7}Q0,0 ${r * .7},${r * .7}" stroke="${OL}" stroke-width="${r * .11}" fill="none" opacity=".75"/>
+  <circle cx="${-r * .35}" cy="${-r * .4}" r="${r * .38}" fill="#fff" opacity=".28"/></g>`;
+}
+
+/** Pelo según el estilo (sobre la cabeza). @param {string} st @param {string} hc */
+function hairSVG(st, hc) {
+  const hi = mix(hc, '#ffffff', .35), cap = 'M-6.4,-81.5Q-6.9,-89 0,-89.3Q6.9,-89 6.4,-81.5Q5.6,-86.2 0,-86.6Q-5.6,-86.2 -6.4,-81.5Z';
+  const shortP = 'M-6.6,-80.5Q-7.5,-89.8 0,-90.4Q7.5,-89.8 6.6,-80.5Q6,-85.6 2.6,-86.1Q0,-84.9 -2.6,-86.1Q-6,-85.6 -6.6,-80.5Z';
+  const o = `stroke="${OL}" stroke-opacity=".5" stroke-width=".6"`;
+  switch (st) {
+    case 'bald': return `<ellipse cx="-2.2" cy="-86.4" rx="2.2" ry="1.2" fill="#fff" opacity=".3"/>`;
+    case 'buzz': return `<path d="${cap}" fill="${hc}" opacity=".78"/>`;
+    case 'curly': {
+      let c = `<path d="${shortP}" fill="${hc}" ${o}/>`;
+      for (const [x, y, r] of [[-5.6, -88, 2.5], [-3.2, -89.6, 2.6], [-.4, -90.2, 2.7], [2.5, -89.7, 2.6], [5.2, -88.1, 2.4], [-4.2, -91.5, 2.2], [-1.4, -92.4, 2.3], [1.6, -92.3, 2.3], [4.1, -91, 2.1]])
+        c += `<circle cx="${x}" cy="${y}" r="${r}" fill="${hc}" ${o}/>`;
+      return c + `<circle cx="-1.6" cy="-92.6" r=".9" fill="${hi}" opacity=".5"/><circle cx="2.8" cy="-90.4" r=".8" fill="${hi}" opacity=".45"/>`;
+    }
+    case 'braids': {
+      let c = `<path d="${cap}" fill="${hc}" ${o}/>`;
+      for (const x of [-4.2, -1.4, 1.4, 4.2]) c += `<path d="M${x},-86.3Q${(x * .95).toFixed(2)},-88.6 ${(x * .7).toFixed(2)},-89.1" stroke="${hi}" stroke-width=".55" fill="none"/>`;
+      return c;
+    }
+    case 'bun': return `<path d="${cap}" fill="${hc}" ${o}/><circle cx="0" cy="-91.4" r="3.3" fill="${hc}" ${o}/><path d="M-2.6,-89.2Q0,-88.3 2.6,-89.2" stroke="${hi}" stroke-width=".6" fill="none"/>`;
+    default: return `<path d="${shortP}" fill="${hc}" ${o}/><path d="M-4.5,-88.5Q-1,-90 3,-89.2" stroke="${hi}" stroke-width=".7" fill="none" opacity=".6"/>`;
+  }
+}
+
+/** Jugador en SVG (contenido de un <g>, con los pies en 0,0 y unos 90 de alto a tamaño 1).
+ * o = { kit: [fondo, número], num, look, ball, pose, size }; todo opcional.
+ * @param {{kit?: [string,string], num?: number|string, look?: Partial<typeof DEFAULT_LOOK> | null, ball?: boolean, pose?: Pose, size?: number}} o */
+export function drawPlayer(o) {
+  const L = { ...DEFAULT_LOOK, ...(o.look || {}) }, kit = o.kit || SESE_KIT, pose = POSE[o.pose || 'stand'] ? (o.pose || 'stand') : 'stand';
+  const P = POSE[pose], up = P.c - P.lift; // desplazamiento vertical del tronco
+  const sk = L.skin, skD = mix(sk, '#000', .28), k0 = kit[0], k1 = kit[1], k0D = mix(k0, '#000', .35);
+  const sh = L.shoes, sole = lum(sh) > .6 ? '#bdb8ae' : '#f1eee8';
+  let s = '';
+  // Sombra en el suelo (no salta con el jugador)
+  s += `<ellipse cx="0" cy="0" rx="${pose === 'dunk' ? 14 : 18}" ry="3.8" fill="#000" opacity="${pose === 'dunk' ? .25 : .38}"/><ellipse cx="0" cy="0" rx="9" ry="2" fill="#000" opacity=".25"/>`;
+  // Piernas, calcetines y zapatillas
+  for (const [hip, knee, ank] of P.legs) {
+    s += limb([hip, knee], 7, sk) + limb([knee, ank], 5.6, sk);
+    const sock = lerp(ank, knee, .38);
+    s += `<path d="M${sock}L${ank}" stroke="#f4f1ea" stroke-width="5.8" stroke-linecap="round"/><path d="M${lerp(ank, knee, .34)}L${lerp(ank, knee, .38)}" stroke="${k0}" stroke-width="5.9"/>`;
+    const dir = ank[0] < 0 ? -1 : 1, x = ank[0], y = ank[1] + 6;
+    s += `<g transform="translate(${x} ${y}) scale(${dir} 1)"><path d="M-4.6,-.4Q-5.6,-5 -2.4,-6.6L2.2,-6.6Q5.4,-5.4 7.6,-2.4Q8.4,-1 7.8,0L-4.6,0Z" fill="${sh}" stroke="${OL}" stroke-opacity=".6" stroke-width=".7"/>
+    <path d="M-4.7,-1.5H7.9V0H-4.7Z" fill="${sole}"/><path d="M-1.8,-4.6Q2,-2.4 5.6,-3.4" stroke="${lum(sh) > .6 ? k0 : '#f4f1ea'}" stroke-width="1.1" fill="none"/></g>`;
+  }
+  // Tronco (se agacha o salta con up)
+  let t = '';
+  // Pantalón
+  t += `<path d="M-13.5,-47L13.5,-47L15.2,-27Q8.6,-25.4 2,-27L0,-33L-2,-27Q-8.6,-25.4 -15.2,-27Z" fill="${k0}" stroke="${OL}" stroke-opacity=".6" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M4,-46.5L13.5,-46.5L15.2,-27Q9.5,-25.8 4.5,-26.6Z" fill="#000" opacity=".18"/>
+  <path d="M-13.5,-47H13.5V-44.4H-13.5Z" fill="${k0D}"/>
+  <path d="M13.3,-44L15,-27.4M-13.3,-44L-15,-27.4" stroke="${k1}" stroke-width="2"/>
+  <path d="M-15,-28.6Q-8.6,-27 -2.2,-28.6M2.2,-28.6Q8.6,-27 15,-28.6" stroke="${k1}" stroke-width=".9" fill="none" opacity=".8"/>`;
+  // Hombros (piel que asoma por la sisa)
+  t += `<path d="M-15.5,-60Q-17.6,-71.2 -10,-74.2L10,-74.2Q17.6,-71.2 15.5,-60Z" fill="${sk}" stroke="${OL}" stroke-opacity=".55" stroke-width=".8"/>`;
+  // Brazos (detrás de la camiseta salvo las manos)
+  const arm = /** @param {Pt[]} a @param {boolean} sleeve */ (a, sleeve) => {
+    let r = limb([a[0], a[1]], 6, sk) + limb([a[1], a[2]], 5.2, sk);
+    if (sleeve) r += `<path d="M${lerp(a[0], a[1], .25)}L${a[1]}L${lerp(a[1], a[2], .82)}" stroke="#151922" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${lerp(a[0], a[1], .3)}L${a[1]}" stroke="#fff" stroke-opacity=".14" stroke-width="1.4" fill="none" transform="translate(-1 0)"/>`;
+    if (L.wrist) r += `<path d="M${lerp(a[1], a[2], .66)}L${lerp(a[1], a[2], .86)}" stroke="${OL}" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .66)}L${lerp(a[1], a[2], .86)}" stroke="#f4f1ea" stroke-width="5.8" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .76)}L${lerp(a[1], a[2], .78)}" stroke="${k0}" stroke-width="5.9"/>`;
+    return r;
+  };
+  t += arm(P.L, !!L.sleeve) + arm(P.R, false);
+  // Trenzas largas (por detrás de la cabeza, sobre los hombros)
+  if (L.hair === 'braids') for (const x of [-5.6, -3.4, 3.4, 5.6]) t += `<path d="M${x},-80Q${x * 1.25},-74 ${x * 1.4},-66.5" stroke="${L.hairColor}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-dasharray="1.5 .5"/>`;
+  // Camiseta de tirantes con dorsal y ribetes
+  t += `<path d="M-6.5,-73.5Q0,-66 6.5,-73.5L10,-73.5Q10.6,-64 15.5,-60.5L14,-45Q0,-42.4 -14,-45L-15.5,-60.5Q-10.6,-64 -10,-73.5Z" fill="${k0}" stroke="${OL}" stroke-opacity=".65" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M4.5,-69.5Q7,-71 9.6,-72Q10.6,-63.5 15.3,-60.4L13.9,-45.2Q9,-43.9 5,-43.6Z" fill="#000" opacity=".2"/>
+  <path d="M-14.9,-60Q-11,-61 -9.5,-56Q-9.6,-50 -10,-44.2L-13.9,-45Z" fill="#fff" opacity=".1"/>
+  <path d="M-6.5,-73.5Q0,-66 6.5,-73.5" stroke="${k1}" stroke-width="1.5" fill="none"/>
+  <path d="M10,-73.5Q10.6,-64 15.5,-60.5M-10,-73.5Q-10.6,-64 -15.5,-60.5" stroke="${k1}" stroke-width="1.3" fill="none"/>
+  <path d="M15.2,-59.6L13.9,-45.6M-15.2,-59.6L-13.9,-45.6" stroke="${k1}" stroke-width="1.7" opacity=".9"/>
+  <text x="0" y="-49.2" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${String(o.num ?? '').length > 1 ? 11.5 : 12.5}" fill="${k1}" stroke="${k0D}" stroke-width=".7" paint-order="stroke">${o.num ?? ''}</text>`;
+  // Cuello y cabeza
+  t += `<path d="M-3.4,-77.5L-3.7,-71.6Q0,-68.8 3.7,-71.6L3.4,-77.5Z" fill="${sk}" stroke="${OL}" stroke-opacity=".5" stroke-width=".6"/><path d="M-3.4,-75.5Q0,-73.2 3.4,-75.5L3.5,-73.6Q0,-71.6 -3.5,-73.6Z" fill="${skD}" opacity=".6"/>`;
+  let hd = `<ellipse cx="-6.2" cy="-81.2" rx="1.35" ry="2.1" fill="${sk}" stroke="${OL}" stroke-opacity=".5" stroke-width=".5"/><ellipse cx="6.2" cy="-81.2" rx="1.35" ry="2.1" fill="${skD}" stroke="${OL}" stroke-opacity=".5" stroke-width=".5"/>
+  <ellipse cx="0" cy="-81.6" rx="6.2" ry="7.3" fill="${sk}" stroke="${OL}" stroke-opacity=".6" stroke-width=".7"/>
+  <path d="M1.2,-88.7A6.2,7.3 0 0 1 1.2,-74.4Q5.4,-81 1.2,-88.7Z" fill="#000" opacity=".13"/>`;
+  if (L.beard) hd += `<path d="M-6.1,-80.4Q-5.9,-74.5 0,-73.4Q5.9,-74.5 6.1,-80.4L5.1,-80Q4.3,-76.6 0,-76.3Q-4.3,-76.6 -5.1,-80Z" fill="${L.hairColor}" opacity=".92"/><path d="M-2.3,-78.3Q0,-79.2 2.3,-78.3Q0,-77.6 -2.3,-78.3Z" fill="${L.hairColor}"/>`;
+  // Cara: cejas, ojos, nariz y boca (un apunte, que se lee también en pequeño)
+  hd += `<path d="M-3.7,-84.1L-1.2,-84.5M1.2,-84.5L3.7,-84.1" stroke="${mix(L.hairColor, sk, .2)}" stroke-width=".85" stroke-linecap="round"/>
+  <ellipse cx="-2.4" cy="-82.3" rx=".95" ry=".8" fill="#1b130e"/><ellipse cx="2.4" cy="-82.3" rx=".95" ry=".8" fill="#1b130e"/>
+  <path d="M.3,-81.6Q1.1,-79.4 -.3,-79" stroke="${skD}" stroke-width=".7" fill="none" stroke-linecap="round"/>
+  <path d="M-1.8,-77.2Q0,-76.5 1.8,-77.2" stroke="${L.beard ? mix(L.hairColor, '#000', .4) : skD}" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
+  hd += hairSVG(L.hair, L.hairColor);
+  if (L.band) hd += `<path d="M-6.6,-85.3Q0,-87.7 6.6,-85.3L6.7,-83.3Q0,-85.7 -6.7,-83.3Z" fill="#f4f1ea" stroke="${OL}" stroke-opacity=".45" stroke-width=".5"/><path d="M-6.6,-84.4Q0,-86.7 6.6,-84.4" stroke="${k0}" stroke-width=".6" fill="none"/>`;
+  t += `<g transform="translate(0 -75) scale(1.15) translate(0 75)">${hd}</g>`; // cabeza algo grande: se lee mejor en pequeño
+  // Balón y manos (las manos encima del balón cuando lo sujeta)
+  const hand = /** @param {Pt} h */ h => `<circle cx="${h[0]}" cy="${h[1]}" r="2.8" fill="${sk}" stroke="${OL}" stroke-opacity=".55" stroke-width=".7"/>`;
+  let top = '';
+  if (o.ball && pose !== 'dribble' && pose !== 'defend') top += ballSVG(P.ball[0], P.ball[1], 5);
+  top += hand(P.L[2]) + hand(P.R[2]);
+  s += `<g transform="translate(0 ${up})">${t}${top}</g>`;
+  if (o.ball && pose === 'dribble') s += `<path d="M${P.ball[0] - 1},${P.ball[1] - 7}l-1.5,-5M${P.ball[0] + 1.5},${P.ball[1] - 7}l1,-5" stroke="#fff" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round"/>` + ballSVG(P.ball[0], P.ball[1], 5);
+  return o.size && o.size !== 1 ? `<g transform="scale(${o.size})">${s}</g>` : s;
+}
+
+/** Compatibilidad (v1–v5): camiseta c=[fondo, número], dorsal, piel y si lleva balón.
  * @param {[string,string]} c @param {number|string} num @param {string} skin @param {boolean} ball */
 export function spr(c, num, skin, ball) {
-  return `<ellipse cx="0" cy="0" rx="22" ry="5" fill="#0004"/>
-  <rect x="-10" y="-25" width="8" height="23" rx="3" fill="${skin}"/><rect x="2" y="-25" width="8" height="23" rx="3" fill="${skin}"/>
-  <rect x="-12" y="-5" width="11" height="6" rx="2" fill="#1b1c20"/><rect x="1" y="-5" width="11" height="6" rx="2" fill="#1b1c20"/>
-  <rect x="-14" y="-36" width="28" height="14" rx="3" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5"/>
-  <rect x="-21" y="-60" width="7" height="24" rx="3.5" fill="${skin}"/><rect x="14" y="-60" width="7" height="24" rx="3.5" fill="${skin}"/>
-  <rect x="-15" y="-63" width="30" height="30" rx="6" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"/>
-  <text x="0" y="-42" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="15" fill="${c[1]}">${num}</text>
-  <circle cx="0" cy="-73" r="10" fill="${skin}"/><path d="M-10 -75 A10 10 0 0 1 10 -75 Q0 -80 -10 -75Z" fill="#2a1d14"/>
-  ${ball ? '<circle cx="22" cy="-34" r="7" fill="#f26b1d" stroke="#1b1c20" stroke-width="1.2"/><path d="M15 -34 H29 M22 -41 V-27" stroke="#1b1c20" stroke-width="1"/>' : ''}`;
+  return drawPlayer({ kit: c, num, look: { skin }, ball, pose: ball ? 'dribble' : 'stand' });
 }
 
-/** Aspecto por defecto del jugador (v6: contrato con la personalización; ver docs/v6-videojuego.md). */
-export const DEFAULT_LOOK = { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14', beard: false, band: false, wrist: false, sleeve: false, shoes: '#f4f1ea' };
-/** Jugador en SVG (contenido de un <g>, con los pies en 0,0). PROVISIONAL: el equipo de Arte de pista lo sustituye manteniendo la firma.
- * @param {{kit?: [string,string], num?: number|string, look?: Partial<typeof DEFAULT_LOOK>, ball?: boolean, pose?: 'stand'|'dribble'|'shoot'|'dunk', size?: number}} o */
-export function drawPlayer(o) {
-  const look = { ...DEFAULT_LOOK, ...(o.look || {}) };
-  return spr(o.kit || SESE_KIT, o.num ?? '', look.skin, !!o.ball);
+/* ---------- El rival: camiseta y aspecto fijos por equipo ---------- */
+
+/** Camiseta del rival: si se parece al azul del SESE, juega con la segunda equipación (blanca). @param {Team} T @returns {[string,string]} */
+export const rivalKit = T => colorDist(T.col[0], SESE_KIT[0]) < 120 ? [/** @type {string} */('#f4f1ea'), T.col[0]] : T.col;
+
+/** Número estable a partir de un texto. @param {string} s */
+const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+
+/** Aspecto de la estrella rival (siempre el mismo para el mismo jugador). @param {Team} T */
+export function rivalLook(T) {
+  const h = hash(T.id + T.star.name), pick = /** @template X @param {X[]} a @param {number} k @returns {X} */ (a, k) => a[(h >>> k) % a.length];
+  const skin = T.id === 'inc' ? SKIN[2] : pick(SKIN, 0), dark = lum(skin) < .45;
+  return {
+    skin, hair: pick(['short', 'buzz', 'curly', 'braids', 'bun', 'bald', 'short', 'buzz'], 3),
+    hairColor: dark ? pick(['#140d09', '#1d130d', '#2a1d14'], 6) : pick(['#2a1d14', '#4a3020', '#1a120c', '#7a5230', '#c9a15a'], 6),
+    beard: !!((h >>> 9) & 1), band: (h >>> 11) % 4 === 0, wrist: !!((h >>> 13) & 1), sleeve: (h >>> 15) % 3 === 0,
+    shoes: pick(['#f4f1ea', '#15171c', T.col[0], '#f4f1ea', '#e8452c'], 17),
+  };
 }
 
-/** Distancia entre dos colores hex (para no repetir el azul del SESE). @param {string} a @param {string} b */
-function colorDist(a, b) {
-  const hx = /** @param {string} c */ c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = hx(a), B = hx(b);
-  return Math.hypot(...A.map((v, i) => v - B[i]));
+/* ---------- La pista ---------- */
+
+// Cámara: perspectiva de una canasta con la línea de fondo al fondo. u = metros a lo ancho (0 = aro), d = metros desde la línea de fondo, y = altura.
+const CAM = { cx: 180, hy: 38.6, f: 364, h: 3.44, D: 14, u: -2.4 };
+/** Proyecta un punto de la pista a la pantalla. @param {number} u @param {number} d @param {number} [y] @returns {Pt} */
+function pr(u, d, y = 0) {
+  const Z = CAM.D - d;
+  return [+(CAM.cx + CAM.f * (u - CAM.u) / Z).toFixed(1), +(CAM.hy + CAM.f * (CAM.h - y) / Z).toFixed(1)];
+}
+/** Línea poligonal proyectada. @param {[number, number][]} pts */
+const pline = pts => 'M' + pts.map(([u, d]) => pr(u, d).join(',')).join('L');
+/** Arco de circunferencia en el suelo (centro u0,d0, radio r, de a0 a a1 en radianes; 0 = hacia la cámara).
+ * @param {number} u0 @param {number} d0 @param {number} r @param {number} a0 @param {number} a1 */
+function parc(u0, d0, r, a0, a1, n = 28) {
+  /** @type {[number, number][]} */ const p = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([u0 + r * Math.sin(a), d0 + r * Math.cos(a)]); }
+  return pline(p);
 }
 
-/** @param {Match} S @param {Career} C */
+/** Posición en pantalla y escala de cada jugador. */
+const SPOT = { you: /** @type {Pt} */([100, 228]), riv: /** @type {Pt} */([298, 166]) };
+const RIM = /** @type {Pt} */(pr(0, 1.575, 3.05));
+/** Escala de cada muñeco según su posición (1 base … 5 pívot). @param {string} pos @param {boolean} you */
+const scaleOf = (pos, you) => you ? 1.2 + (SIZE[pos] || 1) * .05 : .92 + (SIZE[pos] || 1) * .04;
+
+/** Público por gradas: cabezas y hombros con los colores de los dos equipos. @param {string} home @param {string} away @param {boolean} isHome */
+function crowdSVG(home, away, isHome) {
+  let s = '';
+  const neutral = ['#2b303b', '#353b48', '#3f3a3a', '#262a33', '#4a4541', '#303a4a'];
+  const fans = isHome ? [home, home, home, '#e9e6df', away] : [away, away, away, '#e9e6df', home];
+  for (let row = 0; row < 9; row++) {
+    const y = 6 + row * 10.6, r = 2.3 + row * .24, gap = r * 2.55, dim = .38 + row * .06;
+    s += `<rect x="0" y="${(y + r * 1.2).toFixed(1)}" width="360" height="${(r * 1.6).toFixed(1)}" fill="#0c1018" opacity=".55"/>`;
+    for (let i = 0, x = (row % 2) * gap / 2 - 2; x < 364; i++, x += gap) {
+      const h = hash(row + ':' + i), jx = ((h & 7) - 3.5) * .3, jy = (((h >>> 3) & 7) - 3.5) * .35;
+      const shirt = (h >>> 6) % 10 < 5 ? fans[(h >>> 10) % fans.length] : neutral[(h >>> 10) % neutral.length];
+      const skin = SKIN[(h >>> 14) % SKIN.length], up = (h >>> 18) % 23 === 0; // alguno se levanta
+      const cx = (x + jx).toFixed(1), cy = (y + jy - (up ? r * 1.2 : 0)).toFixed(1);
+      s += `<g opacity="${dim.toFixed(2)}"><path d="M${(+cx - r * 1.25).toFixed(1)},${(+cy + r * 2.6).toFixed(1)}Q${(+cx - r * 1.2).toFixed(1)},${(+cy + r * .9).toFixed(1)} ${cx},${(+cy + r * .9).toFixed(1)}Q${(+cx + r * 1.2).toFixed(1)},${(+cy + r * .9).toFixed(1)} ${(+cx + r * 1.25).toFixed(1)},${(+cy + r * 2.6).toFixed(1)}Z" fill="${shirt}"/><circle cx="${cx}" cy="${cy}" r="${(r * .62).toFixed(2)}" fill="${skin}"/>`;
+      if (up) s += `<path d="M${(+cx + r * .9).toFixed(1)},${(+cy + r).toFixed(1)}l${(r * .6).toFixed(1)},${(-r * 1.6).toFixed(1)}" stroke="${shirt}" stroke-width="${(r * .5).toFixed(2)}" stroke-linecap="round"/>`;
+      s += '</g>';
+      if ((h >>> 21) % 37 === 0) s += `<circle class="flashbulb" cx="${cx}" cy="${cy}" r="${(r * .5).toFixed(1)}" fill="#fff" style="animation-delay:${(h % 4000) / 1000}s"/>`;
+    }
+  }
+  return s;
+}
+
+/** Pinta la pista, el público, la canasta y los dos jugadores al empezar (o retomar) un partido.
+ * @param {Match} S @param {Career} C */
 export function buildScene(S, C) {
-  const T = S.T; let crowd = '';
-  for (let i = 0; i < 60; i++) crowd += `<circle cx="${(i * 37) % 320 + 5}" cy="${8 + ((i * 13) % 46)}" r="4" fill="${['#3a3e48', '#4a4f5b', '#5a3f36', T.col[0], SESE_KIT[0]][i % 5]}" opacity=".8"/>`;
-  const kit = colorDist(T.col[0], SESE_KIT[0]) < 120 ? /** @type {[string,string]} */(['#fff', T.col[0]]) : T.col;
-  $('sc').innerHTML = `${crowd}<rect x="0" y="58" width="320" height="4" fill="#fff6"/>
-   <ellipse cx="238" cy="112" rx="58" ry="13" fill="#0002" stroke="#fff8" stroke-width="2"/>
-   <ellipse cx="84" cy="186" rx="76" ry="16" fill="#0002" stroke="#fff8" stroke-width="2"/>
-   <g transform="translate(238 112) scale(${.9 + SIZE[T.star.pos] * .05})"><g id="gR">${spr(kit, T.sn, SKIN[T.id === 'inc' ? 1 : 2], false)}</g></g>
-   <g transform="translate(84 186) scale(${1.25 + SIZE[C.pos] * .05})"><g id="gY">${spr(SESE_KIT, S.P.dorsal, SKIN[0], true)}</g></g>
-   <circle id="ball" r="6" fill="#f26b1d" stroke="#1b1c20" stroke-width="1.2" opacity="0"/>`;
+  const T = S.T, kit = rivalKit(T), paint = S.home ? SESE_KIT[0] : (lum(T.col[0]) > .75 ? T.col[1] : T.col[0]);
+  const sy = scaleOf(C.pos, true), sr = scaleOf(T.star.pos, false);
+  const floorTop = pr(0, -3)[1], base = pr(0, 0)[1];
+  // Tablas del parqué: franjas que se juntan en el punto de fuga
+  let wood = '';
+  for (let u = -14, i = 0; u < 16; u += .45, i++) {
+    const a = pr(u, -3), b = pr(u + .45, -3), c = pr(u + .45, 8.4), d = pr(u, 8.4), h = hash('w' + i);
+    wood += `<path d="M${a}L${b}L${c}L${d}Z" fill="${(h & 3) === 0 ? '#000' : '#fff'}" opacity="${(h & 3) === 0 ? .07 : ((h >>> 2) % 4) * .018}"/>`;
+  }
+  for (let d = -2.5; d < 8.4; d += 1.4) wood += `<path d="${pline([[-14, d], [16, d]])}" stroke="#000" stroke-opacity=".05" stroke-width=".6"/>`;
+  // Líneas de la pista
+  const L = 'stroke="#f6f1e6" stroke-width="1.5" fill="none" stroke-linejoin="round"';
+  const three = Math.asin(6.6 / 6.75), d3 = 1.575 + Math.sqrt(6.75 ** 2 - 6.6 ** 2);
+  const lines = `<path d="${pline([[-7.5, 8.4], [-7.5, 0], [16, 0]])}" ${L} stroke-width="1.8"/>
+    <path d="${pline([[-2.45, 0], [-2.45, 5.8], [2.45, 5.8], [2.45, 0]])}" ${L}/>
+    <path d="${parc(0, 5.8, 1.8, -Math.PI / 2, Math.PI / 2)}" ${L}/>
+    <path d="${parc(0, 5.8, 1.8, Math.PI / 2, Math.PI * 1.5)}" ${L} stroke-dasharray="3 3" opacity=".7"/>
+    <path d="${pline([[-6.6, 0], [-6.6, d3]])}${parc(0, 1.575, 6.75, -three, three, 40).replace('M', 'L')}${pline([[6.6, d3], [6.6, 0]]).replace('M', 'L')}" ${L}/>
+    <path d="${parc(0, 1.575, 1.25, -Math.PI / 2, Math.PI / 2, 16)}" ${L} stroke-width="1.1"/>
+    ${[1.75, 2.85, 3.95, 4.85].map(d => `<path d="${pline([[-2.45, d], [-2.75, d]])}M${pr(2.45, d)}L${pr(2.75, d)}" ${L} stroke-width="1.2"/>`).join('')}`;
+  const key = `M${pr(-2.45, 0)}L${pr(-2.45, 5.8)}L${pr(2.45, 5.8)}L${pr(2.45, 0)}Z`;
+  const ftc = parc(0, 5.8, 1.8, -Math.PI / 2, Math.PI / 2) + 'Z';
+  // Canasta: soporte, tablero, aro y red
+  const bb = [pr(-.9, 1.2, 3.95), pr(.9, 1.2, 3.95), pr(.9, 1.2, 2.9), pr(-.9, 1.2, 2.9)];
+  const tg = [pr(-.3, 1.2, 3.4), pr(.3, 1.2, 3.4), pr(.3, 1.2, 2.95), pr(-.3, 1.2, 2.95)];
+  const post = pr(0, -1.2), postTop = pr(0, -1.2, 3.3), rx = 8.2, ry = 2.6, [rimX, rimY] = RIM;
+  const poly = /** @param {Pt[]} p */ p => 'M' + p.join('L') + 'Z';
+  const hoop = `<g class="hoop">
+    <path d="M${post[0] - 9},${post[1] + 2}h18l-2,-12h-14Z" fill="#1d2433" stroke="#0007"/><rect x="${post[0] - 7}" y="${post[1] - 13}" width="14" height="4" rx="1" fill="${SESE_KIT[0]}"/>
+    <path d="M${post[0]},${post[1] - 10}V${postTop[1]}L${bb[3][0] + 22},${bb[3][1] - 4}" stroke="#2a3346" stroke-width="4.5" fill="none" stroke-linejoin="round"/>
+    <path d="M${post[0]},${post[1] - 10}V${postTop[1]}" stroke="#fff" stroke-opacity=".12" stroke-width="1.2" transform="translate(-1.2 0)"/>
+    <path d="${poly(bb)}" fill="#cfe3ff" fill-opacity=".22" stroke="#f6f9ff" stroke-width="1.6"/>
+    <path d="${poly(bb)}" fill="url(#gGlass)"/>
+    <path d="${poly(tg)}" fill="none" stroke="#ff6a1a" stroke-width="1.2"/>
+    <g id="net" style="transform-box:fill-box;transform-origin:50% 0"><path d="M${rimX - rx},${rimY}L${rimX - 5},${rimY + 13}L${rimX + 5},${rimY + 13}L${rimX + rx},${rimY}M${rimX - 4},${rimY + 1.6}L${rimX - 2},${rimY + 13}M${rimX},${rimY + 2.4}V${rimY + 13}M${rimX + 4},${rimY + 1.6}L${rimX + 2},${rimY + 13}M${rimX - 7},${rimY + 5}Q${rimX},${rimY + 8} ${rimX + 7},${rimY + 5}M${rimX - 5.6},${rimY + 9.5}Q${rimX},${rimY + 11.6} ${rimX + 5.6},${rimY + 9.5}" stroke="#f4f4f4" stroke-width=".8" fill="none" opacity=".9"/></g>
+    <g id="rim"><path d="M${rimX},${rimY - ry - 2}V${bb[3][1]}" stroke="#d94e10" stroke-width="2"/><ellipse cx="${rimX}" cy="${rimY}" rx="${rx}" ry="${ry}" fill="none" stroke="#ff5a12" stroke-width="1.8"/><path d="M${rimX - rx},${rimY}A${rx},${ry} 0 0 0 ${rimX + rx},${rimY}" fill="none" stroke="#ffb07a" stroke-width=".7"/></g>
+  </g>`;
+  // Rótulo luminoso tras la línea de fondo
+  const led = `<rect x="0" y="${floorTop - 17}" width="360" height="17" fill="#060a12"/>
+    <rect x="0" y="${floorTop - 15.5}" width="360" height="14" fill="url(#gLed)"/>
+    <text class="ledtxt" x="8" y="${floorTop - 4.6}" font-family="Saira Condensed,sans-serif" font-weight="800" font-style="italic" font-size="10.5" letter-spacing="1.2" fill="#fff">${('SESE · MI CARRERA SC · ' + esc(T.short.toUpperCase()) + ' · ').repeat(3)}</text>`;
+  const svg = $('sc');
+  svg.setAttribute('viewBox', '0 0 360 240');
+  svg.innerHTML = `<defs>
+    <linearGradient id="gArena" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070c"/><stop offset="1" stop-color="#121a2a"/></linearGradient>
+    <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2e"/><stop offset=".45" stop-color="#c58a4f"/><stop offset="1" stop-color="#d9a066"/></linearGradient>
+    <linearGradient id="gLed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${SESE_KIT[0]}"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="${kit[0] === '#f4f1ea' ? T.col[0] : kit[0]}"/></linearGradient>
+    <linearGradient id="gBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gPool"><stop offset="0" stop-color="#fff6e0" stop-opacity=".35"/><stop offset="1" stop-color="#fff6e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gLamp"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff6d8" stop-opacity=".8"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gVig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
+    <linearGradient id="gRefl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity=".35"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient>
+    <clipPath id="cFloor"><rect x="0" y="${floorTop}" width="360" height="${240 - floorTop}"/></clipPath>
+  </defs>
+  <rect width="360" height="240" fill="url(#gArena)"/>
+  <g class="crowd">${crowdSVG(SESE_KIT[0], kit[0] === '#f4f1ea' ? T.col[0] : kit[0], S.home)}</g>
+  <g class="beams">${[[70, 0], [180, 0], [292, 0]].map(([x], i) => `<path d="M${x - 6},-4L${x + 6},-4L${[140, 205, 318][i] + 46},240L${[140, 205, 318][i] - 46},240Z" fill="url(#gBeam)"/>`).join('')}</g>
+  ${led}
+  <g clip-path="url(#cFloor)">
+    <rect x="0" y="${floorTop}" width="360" height="${240 - floorTop}" fill="url(#gWood)"/>
+    ${wood}
+    <path d="M${pr(-7.5, -3)}L${pr(-7.5, 8.4)}L${pr(-30, 8.4)}L${pr(-30, -3)}Z" fill="#14213d" opacity=".93"/>
+    <path d="M${pr(-30, -3)}L${pr(16, -3)}L${pr(16, 0)}L${pr(-30, 0)}Z" fill="#14213d" opacity=".93"/>
+    <text x="${pr(-1, -1.6)[0]}" y="${pr(0, -1.6)[1] + 3.5}" font-family="Saira Condensed,sans-serif" font-weight="800" font-style="italic" font-size="9" fill="#fff" opacity=".55" letter-spacing="2">SESE</text>
+    <rect x="0" y="${floorTop}" width="360" height="14" fill="url(#gRefl)"/>
+    <path d="${key}" fill="${paint}" opacity=".82"/>
+    <path d="${ftc}" fill="${paint}" opacity=".55"/>
+    ${lines}
+    <ellipse cx="200" cy="200" rx="150" ry="40" fill="url(#gPool)"/>
+    <ellipse cx="${SPOT.riv[0]}" cy="${SPOT.riv[1]}" rx="60" ry="15" fill="url(#gPool)"/>
+    <ellipse cx="${SPOT.you[0]}" cy="${SPOT.you[1]}" rx="80" ry="18" fill="url(#gPool)"/>
+  </g>
+  ${hoop}
+  <g transform="translate(${SPOT.riv[0]} ${SPOT.riv[1]}) scale(${sr})"><g id="gR"></g></g>
+  <g transform="translate(${SPOT.you[0]} ${SPOT.you[1]}) scale(${sy})"><g id="gY"></g></g>
+  <g id="trail">${[0, 1, 2, 3].map(i => `<circle r="${4 - i * .5}" fill="#ff8a3d" opacity="0"/>`).join('')}</g>
+  <g id="ball" opacity="0">${ballSVG(0, 0, 4.2)}</g>
+  ${[[70, 2], [180, 0], [292, 2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="url(#gLamp)"/>`).join('')}
+  <rect width="360" height="240" fill="url(#gVig)" pointer-events="none"/>`;
+  scn = { S, C, kit, look: rivalLook(T), sy, sr, gen: 0, base };
+  poses('dribble', 'defend');
+  const box = $('scene');
+  box.style.setProperty('--rc', kit[0] === '#f4f1ea' ? T.col[0] : kit[0]);
+  box.style.setProperty('--yc', SESE_KIT[0]);
   $('ybN').textContent = S.P.name;
   $('rbN').textContent = T.star.name;
-  $('nR').textContent = T.name;
+  $('nR').textContent = T.short || T.name;
+  $('nR').title = T.name;
+  $('nR').classList.toggle('long', (T.short || T.name).length > 8);
+  const cR = document.getElementById('cR'), cY = document.getElementById('cY');
+  if (cR) cR.style.background = T.col[0];
+  if (cY) cY.style.background = SESE_KIT[0];
 }
+
+/** Estado de la escena actual (para las animaciones). */
+let scn = /** @type {{S: Match, C: Career, kit: [string,string], look: ReturnType<typeof rivalLook>, sy: number, sr: number, gen: number, base: number} | null} */(null);
+
+/** Pone a los dos jugadores en una postura. @param {Pose} you @param {Pose} riv @param {boolean} [youBall] @param {boolean} [rivBall] */
+function poses(you, riv, youBall = you === 'dribble', rivBall = false) {
+  if (!scn) return;
+  const C = /** @type {Career & {look?: any}} */(scn.C);
+  $('gY').innerHTML = drawPlayer({ kit: SESE_KIT, num: scn.S.P.dorsal, look: C.look, ball: youBall, pose: you });
+  $('gR').innerHTML = drawPlayer({ kit: scn.kit, num: scn.S.T.sn, look: scn.look, ball: rivBall, pose: riv });
+}
+
+/* ---------- Animaciones ---------- */
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Texto grande que aparece y se desvanece. @param {string} txt @param {number} x @param {number} y @param {string} col */
-function pop(txt, x, y, col) {
-  const e = $('pop'); e.textContent = txt; e.style.color = col || '#fff'; e.style.left = x + '%'; e.style.top = y + '%';
-  if (reducedMotion()) { e.style.opacity = '1'; setTimeout(() => e.style.opacity = '0', 900); return; }
-  e.animate([{ opacity: 0, transform: 'translate(-50%,0) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-10px) scale(1.1)', offset: .25 }, { opacity: 1, transform: 'translate(-50%,-14px)', offset: .75 }, { opacity: 0, transform: 'translate(-50%,-24px)' }], { duration: 1100, easing: 'ease-out', fill: 'forwards' });
+/** Texto grande de impacto (con una línea pequeña opcional). Cada uno es un elemento nuevo: no se pisan.
+ * @param {string} txt @param {string} sub @param {number} x @param {number} y @param {string} tone */
+function pop(txt, sub, x, y, tone) {
+  const box = $('scene'), e = document.createElement('div');
+  e.className = 'ipop ' + tone; e.style.left = x + '%'; e.style.top = y + '%';
+  e.innerHTML = `<b>${txt}</b>${sub ? `<small>${sub}</small>` : ''}`;
+  box.appendChild(e);
+  if (reducedMotion()) { e.style.opacity = '1'; setTimeout(() => e.remove(), 1100); return; }
+  e.animate([{ opacity: 0, transform: 'translate(-50%,-50%) skewX(-8deg) scale(1.9)' }, { opacity: 1, transform: 'translate(-50%,-50%) skewX(-8deg) scale(.95)', offset: .16 },
+    { opacity: 1, transform: 'translate(-50%,-50%) skewX(-8deg) scale(1)', offset: .7 }, { opacity: 0, transform: 'translate(-50%,-80%) skewX(-8deg) scale(1)' }], { duration: 1300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' })
+    .finished.then(() => e.remove(), () => e.remove());
 }
 
-/** Anima la última jugada (S.fx) y la consume. @param {Match} S */
-export function playFx(S) {
-  const f = S.fx; if (!f) return; S.fx = null;
-  const you = f.s === 'y', pts = (you ? S.y : S.r) - f.v0;
-  const at = $(you ? 'gY' : 'gR'), tg = $(you ? 'gR' : 'gY'), b = $('ball');
-  const from = you ? [112, 140] : [228, 82], to = you ? [238, 70] : [84, 120], mid = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 50];
-  const txt = f.to ? '¡PÉRDIDA!' : pts > 0 ? `+${pts}` : 'FALLO';
-  const col = f.to ? '#ffd23f' : pts > 0 ? (you ? '#f26b1d' : '#ff5a5f') : '#fff';
-  if (!reducedMotion()) {
-    at.animate([{ transform: 'none' }, { transform: `translate(${you ? 16 : -14}px,${you ? -10 : 8}px)` }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
-    if (f.to) b.animate([{ transform: `translate(${from[0]}px,${from[1]}px)`, opacity: 1 }, { transform: `translate(${from[0] + 10}px,${from[1] + 30}px)`, opacity: 0 }], { duration: 500 });
-    else {
-      const end = pts > 0 ? to : [to[0] + (you ? 40 : -40), to[1] - 30];
-      b.animate([{ transform: `translate(${from[0]}px,${from[1]}px)`, opacity: 1 }, { transform: `translate(${mid[0]}px,${mid[1]}px)`, opacity: 1 }, { transform: `translate(${end[0]}px,${end[1]}px)`, opacity: pts > 0 ? 1 : 0 }], { duration: 600, delay: 150, easing: 'ease-in' });
-      if (pts > 0) setTimeout(() => tg.animate([{ transform: 'none' }, { transform: 'translateX(-6px)', opacity: .4 }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 400 }), 720);
-    }
+/** Fotogramas de un arco (parábola) del balón, que cambia de tamaño con la distancia.
+ * @param {Pt} a @param {Pt} b @param {number} lift @param {number} k0 @param {number} k1 */
+function arcFrames(a, b, lift, k0, k1, n = 18) {
+  const c = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - lift * 2];
+  /** @type {Keyframe[]} */ const f = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], y = (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1];
+    f.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(k0 + (k1 - k0) * t).toFixed(2)}) rotate(${i * 40}deg)`, opacity: 1 });
   }
-  setTimeout(() => pop(txt, you ? 72 : 28, you ? 18 : 52, col), 650);
+  return f;
+}
+/** El último fotograma, invisible. @param {Keyframe[]} f */
+const fade = f => { f[f.length - 1] = { ...f[f.length - 1], opacity: 0 }; return f; };
+/** Lanza el balón (con su estela) por unos fotogramas. @param {Keyframe[]} f @param {number} dur @param {number} delay */
+function fly(f, dur, delay) {
+  const b = $('ball');
+  b.animate(f, { duration: dur, delay, fill: 'forwards' });
+  $('trail').querySelectorAll('circle').forEach((c, i) => c.animate(f.map(k => ({ ...k, opacity: .42 - i * .09 })), { duration: dur, delay: delay + 28 * (i + 1) }));
+}
+/** Sacudida de cámara y destello en las jugadas grandes. */
+function shake() {
+  $('sc').animate([{ transform: 'none' }, { transform: 'translate(-4px,3px) scale(1.012)' }, { transform: 'translate(4px,-2px) scale(1.012)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+  const fl = document.getElementById('cflash');
+  if (fl) fl.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+}
+/** Mueve un grupo (en sus unidades) y lo devuelve a su sitio. @param {string} id @param {Keyframe[]} f @param {number} dur @param {number} [delay] */
+const move = (id, f, dur, delay = 0) => $(id).animate(f, { duration: dur, delay, easing: 'ease-in-out' });
+
+/** Anima la última jugada (S.fx) y la consume. a = el ataque que has elegido tú (para saber si es triple o al aro).
+ * @param {Match} S @param {Attack} [a] */
+export function playFx(S, a) {
+  const f = S.fx; if (!f || !scn) { S.fx = null; return; } S.fx = null;
+  const you = f.s === 'y', pts = (you ? S.y : S.r) - f.v0, made = pts > 0 && !f.to;
+  const gen = ++scn.gen;
+  const last = (S.log[0] || '').toLowerCase();
+  const three = you ? !!a && a.pts === 3 : /triple/.test(last);
+  const rim = you && !!a && (a.sz ?? 0) <= -.5 && !a.pass;
+  // Texto de impacto
+  let txt = '', sub = '', tone = '';
+  if (f.to) { txt = you ? '¡PÉRDIDA!' : '¡ROBO!'; tone = you ? 'warn' : 'good'; sub = you ? 'Contraataque rival' : 'Balón para el SESE'; }
+  else if (made) { txt = '+' + pts; tone = you ? 'you' : 'bad'; sub = three ? '¡TRIPLE!' : pts === 3 ? '¡2+1!' : rim && /mate/i.test(a ? a.name : '') ? '¡MATE!' : pts === 1 ? 'Tiro libre' : ''; }
+  else { txt = 'FALLO'; tone = 'miss'; sub = you ? '' : '¡Buena defensa!'; }
+  const popAt = you ? (f.to ? [32, 50] : [66, 32]) : [36, 42];
+  const reset = () => { if (scn && scn.gen === gen) poses('dribble', 'defend'); };
+  if (reducedMotion()) { setTimeout(() => pop(txt, sub, popAt[0], popAt[1], tone), 200); return; }
+  const sy = scn.sy, sr = scn.sr, Y = SPOT.you, Rv = SPOT.riv;
+  if (you) {
+    const pose = /** @type {Pose} */(rim ? 'dunk' : 'shoot');
+    // Arranque: el atacante se lanza (al aro) o salta (tiro)
+    const lunge = rim ? [52, -26] : f.to ? [14, -4] : [3, -9];
+    move('gY', [{ transform: 'none' }, { transform: `translate(${lunge[0] / sy}px,${lunge[1] / sy}px)`, offset: .45 }, { transform: `translate(${lunge[0] / sy}px,${lunge[1] / sy}px)`, offset: .7 }, { transform: 'none' }], 1050);
+    if (f.to) {
+      poses('dribble', 'defend', false);
+      const s0 = /** @type {Pt} */([Y[0] + 23 * sy + 14, Y[1] - 13 * sy - 4]);
+      fly([{ transform: `translate(${s0[0]}px,${s0[1]}px) scale(1.5)`, opacity: 1 }, { transform: `translate(${s0[0] + 40}px,${Y[1] - 4}px) scale(1.4) rotate(160deg)`, opacity: 1, offset: .35 },
+        { transform: `translate(${s0[0] + 80}px,${Y[1] - 18}px) scale(1.3) rotate(300deg)`, opacity: 1, offset: .6 }, { transform: `translate(${s0[0] + 130}px,${Y[1] - 6}px) scale(1.2) rotate(420deg)`, opacity: 0 }], 800, 220);
+      move('gR', [{ transform: 'none' }, { transform: `translate(${-22 / sr}px,${10 / sr}px)` }, { transform: 'none' }], 600, 200);
+    } else {
+      setTimeout(() => { if (scn && scn.gen === gen) poses(pose, 'defend', false); }, 260);
+      const hb = ballAt(pose), from = /** @type {Pt} */([Y[0] + lunge[0] + hb[0] * sy, Y[1] + lunge[1] + hb[1] * sy]);
+      const to = /** @type {Pt} */([RIM[0], RIM[1] - 3]), lift = rim ? 14 : three ? 62 : 40, dur = rim ? 420 : three ? 760 : 640;
+      fly(arcFrames(from, to, lift, 1.5, 1.0), dur, 280);
+      const t1 = 280 + dur;
+      if (made) {
+        // Entra: atraviesa la red, la red se estira y el defensor se tambalea
+        $('ball').animate([{ transform: `translate(${to[0]}px,${to[1]}px) scale(1)`, opacity: 1 }, { transform: `translate(${to[0]}px,${to[1] + 16}px) scale(.95)`, opacity: 1, offset: .5 }, { transform: `translate(${to[0] + 2}px,${scn.base - 10}px) scale(.95)`, opacity: 0 }], { duration: 520, delay: t1, fill: 'forwards' });
+        $('net').animate([{ transform: 'none' }, { transform: 'scale(.86,1.35)' }, { transform: 'scale(1.06,.9)' }, { transform: 'none' }], { duration: 520, delay: t1, easing: 'ease-out' });
+        if (rim) $('rim').animate([{ transform: 'none' }, { transform: 'translateY(2.5px)' }, { transform: 'none' }], { duration: 260, delay: t1 });
+        move('gR', [{ transform: 'none' }, { transform: `translate(${-8 / sr}px,0) rotate(-4deg)`, opacity: .55 }, { transform: `translate(${6 / sr}px,0)` }, { transform: 'none', opacity: 1 }], 480, t1 - 120);
+        if (three || sub === '¡MATE!') setTimeout(shake, t1);
+      } else {
+        // Fallo: el balón escupe en el aro y sale rebotado; el aro tiembla y el defensor salta
+        const off = /** @type {Pt} */([to[0] + 26, to[1] - 18]), end = /** @type {Pt} */([to[0] + 58, Rv[1] - 30]);
+        $('ball').animate([{ transform: `translate(${to[0]}px,${to[1]}px) scale(1)`, opacity: 1 }, { transform: `translate(${off[0]}px,${off[1]}px) scale(1.05) rotate(120deg)`, opacity: 1, offset: .4 },
+          { transform: `translate(${end[0]}px,${end[1]}px) scale(1.2) rotate(260deg)`, opacity: 0 }], { duration: 560, delay: t1, fill: 'forwards' });
+        $('rim').animate([{ transform: 'none' }, { transform: 'translate(1px,-1.5px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'none' }], { duration: 300, delay: t1 });
+        move('gR', [{ transform: 'none' }, { transform: `translate(0,${-12 / sr}px)` }, { transform: 'none' }], 420, 240);
+      }
+    }
+    setTimeout(() => pop(txt, sub, popAt[0], popAt[1], tone), f.to ? 380 : 780);
+    setTimeout(reset, 1300);
+  } else {
+    // Ataca la estrella rival: se lanza y el balón vuela hacia la cámara (la otra canasta)
+    poses('defend', f.to ? 'dribble' : 'shoot', false, !f.to);
+    move('gR', [{ transform: 'none' }, { transform: `translate(${-26 / sr}px,${12 / sr}px)`, offset: .45 }, { transform: 'none' }], 900);
+    if (f.to) {
+      const from = /** @type {Pt} */([Rv[0] - 12 + 23 * sr, Rv[1] - 13 * sr]), to = /** @type {Pt} */([Y[0] + 22 * sy, Y[1] - 42 * sy]);
+      fly(fade(arcFrames(from, to, 16, 1.1, 1.5)), 520, 260);
+      setTimeout(() => { if (scn && scn.gen === gen) poses('dribble', 'stand'); }, 780);
+      move('gY', [{ transform: 'none' }, { transform: `translate(${10 / sy}px,${-6 / sy}px)` }, { transform: 'none' }], 420, 300);
+    } else {
+      const hb = ballAt('shoot'), from = /** @type {Pt} */([Rv[0] - 12 + hb[0] * sr, Rv[1] + 5 + hb[1] * sr]);
+      setTimeout(() => { if (scn && scn.gen === gen) poses('defend', 'shoot', false, false); }, 240);
+      fly(fade(arcFrames(from, [-30, 300], 70, 1.2, 5)), 720, 260);
+      if (made) {
+        move('gY', [{ transform: 'none' }, { transform: `translateX(${-7 / sy}px)`, opacity: .55 }, { transform: `translateX(${5 / sy}px)` }, { transform: 'none', opacity: 1 }], 420, 700);
+        if (three) setTimeout(shake, 760);
+      } else move('gY', [{ transform: 'none' }, { transform: `translate(0,${-14 / sy}px)` }, { transform: 'none' }], 380, 240);
+    }
+    setTimeout(() => pop(txt, sub, popAt[0], popAt[1], tone), 760);
+    setTimeout(reset, 1250);
+  }
 }

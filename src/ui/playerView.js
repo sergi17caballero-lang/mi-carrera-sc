@@ -1,5 +1,5 @@
 // @ts-check
-// v5 · Mi jugador: carta del jugador y tres apartados (Ficha, Estadísticas y Palmarés). Solo pinta.
+// v5 · Mi jugador: carta del jugador y sus apartados (Ficha, Estadísticas, Palmarés y, en la v6, Aspecto). Solo pinta.
 import { POS, ANAMES, ATTR_KEYS } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import { TREE } from '../data/tree.js';
@@ -9,13 +9,15 @@ import * as SE from '../core/season.js';
 import * as SH from '../core/shop.js';
 import { palmares, seasonRows, perGame, pct, playedGp } from '../core/record.js';
 import { moveCard, treeLink, ratingPlate, tierOf, ico, crest } from './parts.js';
-import { SESE_KIT } from './scene.js';
+import { SESE_KIT, drawPlayer } from './scene.js';
+import { lookOf, detailOffers } from '../core/look.js';
+import { SKINS, HAIRS, HAIR_COLORS, SHOE_COLORS } from '../data/looks.js';
 import { playerFigure } from './homeView.js';
 import { esc } from './dom.js';
 import { app } from './state.js';
 
 /** @typedef {import('../types').Career} Career */
-/** @typedef {'ficha'|'stats'|'palmares'} PlayerSub */
+/** @typedef {'ficha'|'stats'|'palmares'|'aspecto'} PlayerSub */
 
 /** Número con coma y un decimal como mucho, o «—» si no se conoce. @param {number|null|undefined} x @param {string} [suf] */
 const num = (x, suf = '') => x === null || x === undefined ? '—' : `${String(Math.round(x * 10) / 10).replace('.', ',')}${suf}`;
@@ -47,10 +49,10 @@ function bigCard(C) {
 /** HTML de Mi jugador. @param {Career} C */
 export function playerTab(C) {
   const sub = /** @type {PlayerSub} */ (app.pSub);
-  const tabs = /** @type {[PlayerSub, string][]} */ ([['ficha', 'Ficha'], ['stats', 'Estadísticas'], ['palmares', 'Palmarés']]);
-  const body = sub === 'stats' ? statsPart(C) : sub === 'palmares' ? palmaresPart(C) : fichaPart(C);
+  const tabs = /** @type {[PlayerSub, string][]} */ ([['ficha', 'Ficha'], ['stats', 'Estadísticas'], ['palmares', 'Palmarés'], ['aspecto', 'Aspecto']]);
+  const body = sub === 'stats' ? statsPart(C) : sub === 'palmares' ? palmaresPart(C) : sub === 'aspecto' ? lookPart(C) : fichaPart(C);
   return `${bigCard(C)}
-   <div class="seg" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-psub="${k}" aria-selected="${sub === k}">${n}${k === 'ficha' && C.free ? ` <span class="badge">+${C.free}</span>` : ''}</button>`).join('')}</div>
+   <div class="seg seg4" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-psub="${k}" aria-selected="${sub === k}">${n}${k === 'ficha' && C.free ? ` <span class="badge">+${C.free}</span>` : ''}</button>`).join('')}</div>
    ${body}`;
 }
 
@@ -120,4 +122,44 @@ function palmaresPart(C) {
    </table>
    ${unknown ? `<p class="note tight">${unknown === 1 ? 'Una temporada se jugó' : `${unknown} temporadas se jugaron`} antes de que el juego guardara los premios, así que puede faltar algún MVP o máximo anotador.</p>` : ''}
    ${P.seasons ? '<p class="note tight">«Más puntos en un partido» solo cuenta los partidos que juegas tú, no los simulados.</p>' : ''}`;
+}
+
+/* ---------- v6 · Aspecto ---------- */
+
+/** Muestras de color (piel, pelo o zapatillas). @param {string} key @param {{id:string, name:string}[]} list @param {string} cur @param {string} label */
+const swatches = (key, list, cur, label) => `<div class="lk-sw" role="group" aria-label="${label}">${list.map(o =>
+  `<button class="sw" data-look="${key}:${o.id}" aria-pressed="${o.id === cur}" title="${esc(o.name)}" aria-label="${esc(o.name)}"><i style="background:${o.id}"></i></button>`).join('')}</div>`;
+
+/** Aspecto: vista previa en directo y lo que puedes elegir. @param {Career} C */
+function lookPart(C) {
+  const L = lookOf(C), D = detailOffers(C), w = SH.wallet(C);
+  const fig = /** @param {'stand'|'dribble'|'shoot'} pose */ pose => drawPlayer({ kit: SESE_KIT, num: C.dorsal, look: L, ball: pose !== 'stand', pose });
+  const nameOf = /** @param {{id:string, name:string}[]} list @param {string} id */ (list, id) => (list.find(o => o.id === id) || { name: '' }).name;
+  const head = /** @param {string} hair */ hair => `<svg viewBox="-12 -97 24 27" aria-hidden="true">${drawPlayer({ kit: SESE_KIT, num: '', look: { ...L, hair, band: false } })}</svg>`;
+  const detail = /** @param {typeof D[number]} d */ d => {
+    const act = !d.owned
+      ? `<button class="btn lk-buy${d.can ? '' : ' poor'}" data-buylook="${d.id}">Comprar <span class="gold">★${d.cost}</span></button>`
+      : d.id === 'shoes' ? '<span class="lk-own">Tuyas</span>'
+      : `<button class="lk-tog" data-look="${d.id}:${d.on ? 'off' : 'on'}" aria-pressed="${d.on}"><span class="knob"></span>${d.on ? 'Puesta' : 'Quitada'}</button>`;
+    return `<div class="lk-det${d.owned ? ' owned' : ''}${d.on ? ' on' : ''}"><div><b>${esc(d.name)}</b><small>${esc(d.desc)}</small></div>${act}
+      ${d.id === 'shoes' && d.owned ? swatches('shoes', SHOE_COLORS, L.shoes, 'Color de las zapatillas') : ''}</div>`;
+  };
+  return `<div class="lk">
+   <div class="lk-prev">
+    <div class="lk-stage"><svg class="lk-big" viewBox="-44 -106 88 112" aria-label="Vista previa de tu jugador">${fig('stand')}</svg>
+     <svg class="lk-side" viewBox="-44 -106 88 112" aria-hidden="true">${fig('dribble')}</svg></div>
+    <p class="note tight">Así sales en el Inicio, en tu carta y en la pista. La camiseta es siempre la del SESE, con tu dorsal.</p>
+   </div>
+   <div class="lk-opts">
+    <label>Piel <span class="lk-val">${esc(nameOf(SKINS, L.skin))}</span></label>${swatches('skin', SKINS, L.skin, 'Tono de piel')}
+    <label>Peinado <span class="lk-val">${esc(nameOf(HAIRS, L.hair))}</span></label>
+    <div class="lk-hair">${HAIRS.map(h => `<button class="lk-ht" data-look="hair:${h.id}" aria-pressed="${h.id === L.hair}">${head(h.id)}<span>${esc(h.name)}</span></button>`).join('')}</div>
+    <label>Color del pelo <span class="lk-val">${esc(nameOf(HAIR_COLORS, L.hairColor))}</span></label>${swatches('hairColor', HAIR_COLORS, L.hairColor, 'Color del pelo')}
+    <label>Barba</label>
+    <div class="seg lk-yn"><button data-look="beard:off" aria-selected="${!L.beard}">Sin barba</button><button data-look="beard:on" aria-selected="${L.beard}">Con barba</button></div>
+    <label>Equipación <span class="lk-val"><span class="starchip">★ ${w}</span></span></label>
+    ${app.hubMsg ? `<p class="note hl lk-msg" role="status">${esc(app.hubMsg)}</p>` : ''}
+    <div class="lk-dets">${D.map(detail).join('')}</div>
+    <p class="note">Gratis: piel, pelo y barba, cuando quieras. Los detalles se pagan con ★ una sola vez (las mismas del Árbol) y luego te los pones o te los quitas gratis.</p>
+   </div></div>`;
 }

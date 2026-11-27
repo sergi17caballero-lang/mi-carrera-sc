@@ -7,6 +7,8 @@ import * as SE from '../core/season.js';
 import { exportCode, parseCode } from '../core/backup.js';
 import { moveCost } from '../data/moves.js';
 import * as SH from '../core/shop.js';
+import * as LK from '../core/look.js';
+import { SKINS, HAIRS } from '../data/looks.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
@@ -62,11 +64,24 @@ export function showSlots() {
      <div class="row"><div><label for="fN">Nombre</label><input id="fN" value="Sergi" maxlength="16"></div>
      <div class="dorsal"><label for="fD">Dorsal</label><input id="fD" type="number" min="0" max="99" value="7"></div></div>
      <label>Posición</label><div class="poscards">${FEATURES.positions.map(p => `<button class="poscard" data-npos="${p}" aria-pressed="${p === app.newPos}">
-       ${playerFigure({ dorsal: 7 }, p === 'Base' ? 'dribble' : 'stand')}<b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
+       <span class="pc-fig" data-pos="${p}">${newFig(p)}</span><b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
+     <label>Aspecto</label>
+     <div class="lk-quick"><div class="lk-sw" role="group" aria-label="Tono de piel">${SKINS.map(o => `<button class="sw" data-nlook="skin:${o.id}" aria-pressed="${o.id === app.newLook.skin}" title="${esc(o.name)}" aria-label="${esc(o.name)}"><i style="background:${o.id}"></i></button>`).join('')}</div>
+      <div class="lk-chips" role="group" aria-label="Peinado">${HAIRS.filter(h => h.id !== 'bald').map(h => `<button class="chip" data-nlook="hair:${h.id}" aria-pressed="${h.id === app.newLook.hair}">${esc(h.name)}</button>`).join('')}</div>
+      <p class="note tight">Más adelante puedes cambiarlo (y añadir barba, cinta o zapatillas de color) en Mi jugador → Aspecto.</p></div>
      <button class="btn main full big" data-go="create">Crear jugador</button></section>` : ''}
    <button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar desde una copia de seguridad</button>
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar partidas aquí: puedes jugar, pero el progreso no se conservará.</p>'}
    </div>`);
+}
+/** Muñeco de la carrera nueva con el aspecto elegido. @param {string} p */
+const newFig = p => playerFigure({ dorsal: 7, look: app.newLook }, p === 'Base' ? 'dribble' : 'stand');
+/** Elección rápida de piel o peinado al crear la carrera (sin repintar el formulario, para no perder el nombre). @param {string} spec @param {HTMLElement} btn */
+export function pickNewLook(spec, btn) {
+  const [k, v] = spec.split(':');
+  if (k === 'skin' || k === 'hair') app.newLook[k] = v;
+  btn.parentElement?.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+  document.querySelectorAll('#modal .pc-fig').forEach(e => { e.innerHTML = newFig(/** @type {HTMLElement} */(e).dataset.pos || 'Base'); });
 }
 /** @param {number} i */
 export function newSlot(i) { app.newForm = i; app.delAsk = -1; showSlots(); const f = $('fN'); if (f) f.focus(); }
@@ -86,6 +101,7 @@ export function createCareer() {
   const n = /** @type {HTMLInputElement} */($('fN')).value.trim() || 'Jugador';
   const dn = Math.max(0, Math.min(99, parseInt(/** @type {HTMLInputElement} */($('fD')).value) || 0));
   app.cur = app.newForm; app.C = K.newCareer(n, dn, app.newPos); app.newForm = false;
+  LK.setLook(app.C, app.newLook);
   SE.newSeason(app.C); save(); app.tab = 'inicio'; showHub(true);
 }
 
@@ -120,16 +136,32 @@ export function showHub(fresh = false) {
   app.hubMsg = '';
   if (tab === 'mapa') afterRender();
 }
-/** Apartado de Mi jugador válido. @param {string|undefined} k @returns {'ficha'|'stats'|'palmares'} */
-const normPSub = k => k === 'stats' || k === 'palmares' ? k : 'ficha';
+/** Apartado de Mi jugador válido. @param {string|undefined} k @returns {import('./playerView.js').PlayerSub} */
+const normPSub = k => k === 'stats' || k === 'palmares' || k === 'aspecto' ? k : 'ficha';
 /** Cambia de sección. Jugador se abre en la Ficha, salvo que se pida otro apartado (psub). @param {import('./state.js').Tab} t @param {string} [psub] */
 export function setTab(t, psub) {
   app.tab = t; app.mapSel = ''; app.treeSel = ''; if (t === 'jugador') app.pSub = normPSub(psub); showHub(true);
   // El árbol va de la 3ª FEB (abajo) a la NBA (arriba): se abre centrado en lo que puedes desbloquear o, si no, en tu liga.
   if (t === 'arbol') { const n = document.querySelector('#modal .tn.sel') || [...document.querySelectorAll('#modal .tn')].pop(); if (n) n.scrollIntoView({ block: 'center' }); }
 }
-/** Apartado de Mi jugador (Ficha, Estadísticas o Palmarés). @param {string} k */
+/** Apartado de Mi jugador (Ficha, Estadísticas, Palmarés o Aspecto). @param {string} k */
 export function setPSub(k) { app.pSub = normPSub(k); showHub(true); }
+/** v6 · Aspecto: cambia una cosa («skin:#hex», «hair:curly», «beard:on», «band:off»…) y guarda. @param {string} spec */
+export function changeLook(spec) {
+  const i = spec.indexOf(':'), k = spec.slice(0, i), v = spec.slice(i + 1);
+  const val = v === 'on' ? true : v === 'off' ? false : v;
+  app.hubMsg = LK.setLook(career(), { [k]: val });
+  if (!app.hubMsg) save();
+  showHub();
+}
+/** v6 · Aspecto: compra un detalle de la equipación con ★. @param {string} id */
+export function buyLook(id) {
+  const C = career(), msg = LK.buyDetail(C, id), d = LK.detailOf(id);
+  const ok = /** @type {Record<string,string>} */ ({ band: '¡Cinta comprada! Ya la llevas puesta.', wrist: '¡Muñequeras compradas! Ya las llevas puestas.', sleeve: '¡Manga comprada! Ya la llevas puesta.', shoes: '¡Zapatillas de color! Elige el color aquí abajo.' });
+  app.hubMsg = msg || ok[id] || (d ? d.name : '');
+  if (!msg) save();
+  showHub();
+}
 /** @param {string} key */
 export function selectNode(key) { app.mapSel = key; app.keepMapScroll = true; showHub(); }
 /** Abre la ficha de un movimiento del árbol. @param {string} key */

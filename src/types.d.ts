@@ -100,6 +100,19 @@ export interface Career {
   live?: LiveMatch | null;
   /** movimientos comprados con estrellas y usos acumulados para la maestría (v2) */
   moves?: { owned: string[]; uses?: Record<string, number> };
+  /** aspecto del jugador (v6); si falta, el muñeco de siempre */
+  look?: Partial<Look>;
+  /** detalles de la equipación comprados con estrellas (v6): 'band' | 'wrist' | 'sleeve' | 'shoes' */
+  lookOwned?: string[];
+}
+
+/** Aspecto del jugador (v6): las claves que entiende drawPlayer. Colores en hexadecimal. */
+export interface Look {
+  skin: string; hair: string; hairColor: string; beard: boolean;
+  /** cinta en la cabeza, muñequeras y manga de compresión (de pago) */
+  band: boolean; wrist: boolean; sleeve: boolean;
+  /** color de las zapatillas (blancas de serie; otro color, de pago) */
+  shoes: string;
 }
 
 /** Partido en curso guardado: el estado sin los ataques (van por id) ni el efecto visual. */
