@@ -2,7 +2,7 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Publicada 28/11/2026, sin etiqueta] · v6: salto a videojuego (`docs/v6-videojuego.md`)
+## [v6.0] · 28/11/2026 · v6: salto a videojuego (`docs/v6-videojuego.md`)
 - Encargo de Sergi (27/11/2026): «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K». Inspirado en la sensación de un juego de consola, sin copiar marcas ni pantallas.
 - Trabajo por equipos de agentes (Interfaz, Arte de pista, Personalización) y un revisor de calidad; Claude como ingeniero jefe.
 - **Interfaz:** portada con logo y partidas guardadas, menú principal con el jugador grande, placa de media por niveles y botón JUGAR con el escudo del rival, mosaicos, barra inferior de consola, carta de jugador tipo cromo, Liga y Temporada con estética de retransmisión.
@@ -12,6 +12,7 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - Sin cambios de reglas: jugador nuevo, base 57,1 % y pívot 63,5 %. 75 pruebas.
 - **Rondas de calidad** (revisor independiente): ronda 1, notas de 6,5 a 8,5 y 7 fallos (todos arreglados); ronda 2, casi todo en 8–8,5 y Aspecto e Inicio en ordenador en 9; ronda 3 (postura atlética, partido a pantalla completa en ordenador, final con estadísticas, portada y copias con guía, tablas de retransmisión), publicada sin puntuar. 76 pruebas; 275 KB (límite subido a 290 KB).
 - Publicada en `main` el 28/11/2026 a petición de Sergi, antes de la última revisión.
+- **Cerrada el 28/11/2026:** Sergi la probó y la aprobó; la ronda 3 no se llegó a puntuar y la página «antes y después» se descartó. Etiqueta `v6.0`.
 
 ## [Sin publicar] · v5: menú principal, «Mi jugador» y personalización (`docs/v5-menu.md`)
 - 27/11/2026: diseño aprobado por Sergi. Personalización dentro de la v5; equipación siempre del SESE; piel, pelo y barba gratis, y los detalles por ★3–5.

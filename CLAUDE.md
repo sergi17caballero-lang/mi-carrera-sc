@@ -32,22 +32,15 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/v2-arbol-movimientos.md` | v2: ventaja y debilidad por movimiento, plan de partido, compra con ★, maestría |
 | `docs/v4-arbol-ligas.md` | v4: árbol por facetas y especialización (cerrada) |
 | `docs/v5-menu.md` | v5: menú principal, «Mi jugador» y personalización |
-| `docs/v6-videojuego.md` | **v6 (actual, publicada):** salto a videojuego (dirección de arte, equipos de agentes y contrato del muñeco `drawPlayer`) |
+| `docs/v6-videojuego.md` | v6: salto a videojuego (cerrada) (dirección de arte, equipos de agentes y contrato del muñeco `drawPlayer`) |
 | `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
 
 ## Estado (28/11/2026, al cerrar la sesión)
 - **v1 ✅** 3ª FEB · **v2 ✅** árbol de movimientos y maestría · **v3 ✅** 2ª FEB con perfiles · **v4 ✅** árbol por facetas y especialización (etiquetas `v4.0` y `v4.1`; la v4.0 apunta por error a la versión anterior al arreglo del final de carrera, la v4.1 es la buena).
 - **v5** (`docs/v5-menu.md`): menú principal, «Mi jugador» (ficha, estadísticas, palmarés) y personalización. **Publicada.**
-- **v6: salto a videojuego** (`docs/v6-videojuego.md`). **Publicada en `main` la madrugada del 28/11/2026** a petición de Sergi («publica lo que ya está hecho»), antes de que el revisor puntuara la última ronda. Hecha por equipos de agentes (Interfaz, Arte de pista, Personalización) y un revisor de calidad, en 3 rondas:
-  - **Ronda 1:** notas de 6,5 a 8,5 y 7 fallos (todos arreglados).
-  - **Ronda 2:** casi todo en 8–8,5; Aspecto y el Inicio en ordenador, en 9.
-  - **Ronda 3:** postura atlética, partido a pantalla completa en ordenador, final con panel de estadísticas, portada y copias con guía, tablas de retransmisión, barra superior coherente. **Sin puntuar.**
-  - 76 pruebas; sin cambios de reglas (jugador nuevo, base ~57–59 % y pívot ~63,5 %); peso 275 KB (límite de 290 KB, subido por Claude desde 260).
-- **Pendiente para la próxima sesión (por orden):**
-  1. **Cerrar la v6:** que el revisor puntúe la ronda 3 (los guiones de capturas `capture.mjs`, `capture3.mjs` y `anim2.mjs` estaban en la carpeta temporal de la sesión y pueden haberse borrado; si no están, rehacerlos). Si alguna pantalla queda por debajo de 9, otra ronda. Después, etiqueta `v6.0` y criterios en `docs/v6-videojuego.md`.
-  2. **Página «antes y después»** para Sergi, con las capturas de la v5 y de la v6 lado a lado. Las del antes se pueden rehacer con la etiqueta `v4.1` o el commit `cabb0c2` (v5 entrega 2).
-  3. **Que un tester pruebe la v6:** menú, partido, Aspecto y el nuevo Árbol.
-  4. **Sin subir:** `docs/resumen-para-ia.md` (Sergi pidió no subirlo). Está desfasado: no incluye la v6.
+- **v6 ✅** salto a videojuego (`docs/v6-videojuego.md`), etiqueta `v6.0`. Probada y aprobada por Sergi el 28/11/2026 («está perfecta, trabajo excelente»). La ronda 3 del revisor no se puntuó y la página «antes y después» se descartó, ambas por decisión de Sergi. 76 pruebas; sin cambios de reglas; 275 KB (límite 290 KB).
+- **Siguiente:** elegir la v7 entre las ideas de `IDEAS.md` (diseñar primero y que Sergi lo revise).
+- **Sin subir:** `docs/resumen-para-ia.md` (Sergi pidió no subirlo). Está desfasado: no incluye la v6.
 - **Pendientes antiguos con testers:** una temporada entera de 2ª FEB (v3), y saber si se entiende la maestría.
 - **Ideas para después (en `IDEAS.md`):** edad y retiro (daría un final a la carrera), el resto de posiciones (escolta, alero, ala-pívot), los perfiles de las estrellas de Euroliga y NBA.
 
