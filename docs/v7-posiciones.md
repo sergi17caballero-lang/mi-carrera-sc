@@ -1,6 +1,6 @@
 # v7: las cinco posiciones
 
-> Estado: **programada en la rama `v7` (27/11/2026), sin publicar.** Falta que Sergi la revise y que un tester la pruebe.
+> Estado: **publicada en `main` (27/11/2026) para que la prueben los testers.** Sergi la probó en local y le gustó. Falta la prueba de un tester y decidir el límite de peso.
 > Encargo de Sergi: «más posiciones», con sus recursos técnicos; después, una misión autónoma: todas las posiciones diferenciadas y equilibradas, explicadas en el juego. El 3D se aplaza (decisión de Sergi).
 
 ## Decisiones
@@ -78,6 +78,6 @@ Todos los recursos de Sergi están en el juego: Pull up, Side step, Pull back, S
 - [x] `npm run all` sin errores (79 pruebas).
 - [x] Equilibrio medido con el bot (tabla de arriba).
 - [x] Capturas en móvil y ordenador sin errores en la consola.
-- [ ] Sergi revisa nombres, papeles y perfiles.
+- [x] Sergi la prueba en local («me gusta») y pide publicarla.
 - [ ] Un tester juega una temporada con una posición nueva y la guía se entiende.
 - [ ] Decidir el límite de peso (304 KB).

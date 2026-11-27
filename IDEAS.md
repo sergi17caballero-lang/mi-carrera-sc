@@ -17,7 +17,7 @@
 | v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | ✅ Cerrada el 27/11/2026 |
 | v5 | **Menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`) | Entregas 1 y 2 publicadas; la 3 (personalización) se hizo dentro de la v6 |
 | v6 | **Salto a videojuego** (`docs/v6-videojuego.md`): gráficos, menús y personalización | ✅ Cerrada (`v6.0`, 28/11/2026): probada y aprobada por Sergi |
-| v7 | **Las cinco posiciones** (`docs/v7-posiciones.md`): escolta, alero y ala-pívot con árbol, papel propio en el partido, perfiles y guía | Programada en la rama `v7` (27/11/2026); falta revisión de Sergi y tester |
+| v7 | **Las cinco posiciones** (`docs/v7-posiciones.md`): escolta, alero y ala-pívot con árbol, papel propio en el partido, perfiles y guía | Publicada el 27/11/2026 para los testers; falta su prueba y decidir el límite de peso |
 | v8 (idea) | **Salto al 3D** de la pista y los jugadores (pedido por Sergi en la misión autónoma; aplazado por él) | Después de cerrar la v7 |
 
 ## Decisiones que se tomarán con lo que se vea jugando (fases 2–3)
