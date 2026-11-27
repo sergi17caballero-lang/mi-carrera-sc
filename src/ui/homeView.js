@@ -28,7 +28,7 @@ function hero(C) {
     <div class="hero-fig">${playerFigure(C, 'dribble')}</div>
     <div class="hero-info">
      <span class="kick">SESE · ${LEAGUES[C.lg].name}</span>
-     <b class="pname">${esc(C.name)}</b>
+     <b class="pname" style="--n:${Math.max(5, C.name.length)}">${esc(C.name)}</b>
      <span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)}</span>
      <div class="hero-meta">${ratingPlate(K.pav(C))}<span class="starchip">★ ${wallet(C)}</span></div>
      ${T && sp >= 0 ? `<span class="spec">Especialización · ${esc(T[sp].name)}</span>` : ''}
@@ -61,12 +61,24 @@ export function homeTab(C) {
    <div class="home-main">${hero(C)}${playButton(C)}
    ${C.st.gp === 0 ? '<p class="note first">¿Primera vez? <button class="link" data-tab="ayuda">Cómo se juega</button></p>' : ''}</div>
    <div class="tiles">
-    ${tile('mapa', 'ball', 'Modo carrera', `Temporada ${s.n} · ${SE.myRank(C)}º · ${w}V–${games.length - w}D`, 'tl-orange tl-big')}
+    ${tile('mapa', 'ball', 'Modo carrera', `Temporada ${s.n} · <span class="nw">${games.length ? `${SE.myRank(C)}º · ${w}–${games.length - w}` : 'por empezar'}</span>`, 'tl-orange tl-big')}
     ${tile('jugador', 'player', 'Mi jugador', C.free ? `<span class="hot">+${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : 'Ficha, estadísticas, palmarés y aspecto', 'tl-blue')}
     ${TREE[C.pos] ? tile('arbol', 'tree', 'Árbol', buy ? `<span class="hot">${buy} para desbloquear</span>` : 'Tus movimientos por liga', 'tl-green') : ''}
     ${tile('liga', 'trophy', 'Liga', `${LEAGUES[C.lg].name} · clasificación`, 'tl-gold')}
     ${tile('opciones', 'gear', 'Opciones', 'Copia de seguridad, cambiar de carrera, modo claro u oscuro, cómo se juega', 'tl-grey tl-wide')}
-   </div></div>`;
+   </div>${strip(C)}</div>`;
+}
+
+/** Ordenador: tira con los últimos resultados y los próximos rivales (rellena el hueco de abajo). @param {Career} C */
+function strip(C) {
+  const nodes = SE.mapNodes(C).filter(n => n.opp && n.status !== 'out'), cur = nodes.findIndex(n => n.status !== 'done');
+  const from = Math.max(0, Math.min((cur < 0 ? nodes.length : cur) - 2, nodes.length - 6));
+  const cards = nodes.slice(from, from + 6).map(n => {
+    const g = n.game, opp = /** @type {string} */(n.opp);
+    const res = g ? `<b class="${g.y > g.r ? 'good' : 'bad'}">${g.y > g.r ? 'V' : 'D'} ${g.y}–${g.r}</b>` : `<b>${n.home ? 'En casa' : 'Fuera'}</b>`;
+    return `<div class="gm${n.status === 'current' ? ' now' : ''}${g ? ' done' : ''}"><span class="kick">${esc(n.label)}</span>${teamCrest(opp)}<span class="gm-n">${esc(findTeam(opp).short)}</span>${res}</div>`;
+  }).join('');
+  return cards ? `<section class="strip"><label>Calendario</label><div class="gms">${cards}</div></section>` : '';
 }
 
 /** Fila de opción con icono. @param {string} attrs @param {Parameters<typeof ico>[0]} icon @param {string} title @param {string} sub */

@@ -1,6 +1,6 @@
 // @ts-check
 // Trozos de HTML que comparten varias pantallas.
-import { ANAMES, ATTR_KEYS, PLANS, PLAN_TXT } from '../data/positions.js';
+import { ANAMES, ATTR_KEYS } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import { capOf, tName, unlocked, buyable, masteryOf, masteryUses, availableAtks } from '../core/career.js';
 import { TREE } from '../data/tree.js';
@@ -66,10 +66,6 @@ export function jornadaHTML(rec) {
 }
 /** @param {import('../types').Result} r */
 export const resLine = r => `<tr><td>${esc(tName(r.h))} – ${esc(tName(r.a))}</td><td>${r.hp}–${r.ap}</td></tr>`;
-
-/** Selector de defensa. @param {string} attr nombre del data-atributo */
-export const planPick = attr => `<div class="pick">${/** @type {import('../types').Plan[]} */(['ind', 'zona', 'pres']).map(k =>
-  `<button class="opt" data-${attr}="${k}"><b>${PLANS[k]}</b><small>${PLAN_TXT[k]}</small></button>`).join('')}</div>`;
 
 /* ---------- v6 · Piezas de videojuego: placa de media, escudos e iconos ---------- */
 

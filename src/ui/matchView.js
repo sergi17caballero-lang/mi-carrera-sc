@@ -7,9 +7,9 @@ import { sizeD } from '../core/career.js';
 import * as K from '../core/career.js';
 import { MASTERY } from '../data/moves.js';
 import * as M from '../core/match.js';
-import { $, esc, modal, closeModal } from './dom.js';
-import { buildScene, playFx, drawPlayer, rivalKit, rivalLook, SESE_KIT } from './scene.js';
-import { progressHTML, jornadaHTML, moveCard, masteryTxt, treeLink } from './parts.js';
+import { $, esc, modal, closeModal, isModalOpen } from './dom.js';
+import { buildScene, playFx, drawPlayer, rivalKit, rivalLook, ballSVG, abbr, SESE_KIT } from './scene.js';
+import { progressHTML, jornadaHTML, moveCard, masteryTxt, treeLink, crest } from './parts.js';
 import { app, career, match } from './state.js';
 import { starsTxt } from './seasonMap.js';
 import { BOOSTS, wallet, usesFor } from '../core/shop.js';
@@ -44,12 +44,23 @@ const ring = p => `<span class="ring ${tone(p)}" style="--p:${Math.max(0, Math.m
 /** Puntitos de usos (llenos los que quedan). @param {number} left @param {number} max */
 const pips = (left, max) => max > 12 ? '' : `<span class="pips" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i${i < left ? ' class="on"' : ''}></i>`).join('')}</span>`;
 
+/** Nombre del cuarto para la pantalla («1.er cuarto», «Prórroga»). @param {number} q */
+export const quarterLabel = q => q <= 4 ? `${q}.${q === 1 || q === 3 ? 'er' : 'º'} cuarto` : 'Prórroga' + (q > 5 ? ' ' + (q - 4) : '');
+/** El consejo del equipo sin repetir «Nombre:» delante. @param {Team} T */
+const tipBody = T => { let t = T.tip.startsWith(T.star.name + ':') ? T.tip.slice(T.star.name.length + 1).trim() : T.tip;
+  const pos = T.star.pos.toLowerCase(); if (t.toLowerCase().startsWith(pos + ',')) t = t.slice(pos.length + 1).trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+/** Dibujo del salto inicial: círculo central, balón arriba y dos manos que saltan. */
+const TIPOFF = `<svg class="to-svg" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="66" rx="52" ry="11" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><ellipse cx="60" cy="66" rx="16" ry="4" fill="#ff6a1a" opacity=".5"/>
+  <path d="M38,62L49,30M82,62L71,30" stroke="#0006" stroke-width="7" stroke-linecap="round"/><path d="M38,62L49,30" stroke="var(--yc)" stroke-width="5" stroke-linecap="round"/><path d="M82,62L71,30" stroke="var(--rc)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="49" cy="28" r="3.6" fill="#e0ac85"/><circle cx="71" cy="28" r="3.6" fill="#a86f48"/>${ballSVG(60, 15, 9)}
+  <path d="M44,12l-6,-3M76,12l6,-3M60,1v-4" stroke="#ffb020" stroke-width="2" stroke-linecap="round"/></svg>`;
+
 /** Mini pizarra de cada defensa (puntos = tus jugadores). @param {Plan} k */
-function defIcon(k) {
+function defIcon(k, col = '#2f6bff') {
   const P = { ind: [[8, 12], [20, 9], [32, 12], [13, 21], [27, 21]], zona: [[14, 10], [26, 10], [8, 21], [20, 23], [32, 21]], pres: [[6, 6], [16, 5], [26, 5], [35, 7], [20, 14]] }[k];
   const extra = k === 'zona' ? '<path d="M5,21Q20,28 35,21" stroke="currentColor" stroke-width="5" opacity=".18" fill="none" stroke-linecap="round"/>'
     : k === 'pres' ? '<path d="M3,2H37" stroke="#ff4d5e" stroke-width="1.2" stroke-dasharray="2 2"/>' : P.map(([x, y]) => `<path d="M${x + 3},${y - 4}l2,-2m0,2l-2,-2" stroke="#ff4d5e" stroke-width="1"/>`).join('');
-  return `<svg class="dico" viewBox="0 0 40 30" aria-hidden="true"><path d="M2,29V2H38V29" stroke="currentColor" stroke-opacity=".35" fill="none"/><path d="M12,29A8,8 0 0 1 28,29" stroke="currentColor" stroke-opacity=".35" fill="none"/>${extra}${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#2f6bff" stroke="#fff" stroke-width=".8"/>`).join('')}</svg>`;
+  return `<svg class="dico" viewBox="0 0 40 30" aria-hidden="true"><path d="M2,29V2H38V29" stroke="currentColor" stroke-opacity=".35" fill="none"/><path d="M12,29A8,8 0 0 1 28,29" stroke="currentColor" stroke-opacity=".35" fill="none"/>${extra}${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${col}" stroke="#fff" stroke-width=".8"/>`).join('')}</svg>`;
 }
 /** Selector de defensa como cartas (data-plan o data-plan2). @param {string} attr */
 const defPick = attr => `<div class="dpick">${/** @type {Plan[]} */(['ind', 'zona', 'pres']).map(k =>
@@ -104,16 +115,16 @@ export function showPlan(teamId, home) {
    ${head(`Previa · ${home ? 'En casa' : 'Fuera'}`, `SESE <i>vs</i> ${esc(T.name)}`)}
    ${faceOff(C, T)}
    <div class="pv-stats">
-     <p class="pv-who"><b>${esc(st.name)}</b> es ${esc(sizeTxt(C, st.pos))}.</p>
+     <p class="pv-who"><b>${esc(st.name)}</b> · ${esc(sizeTxt(C, st.pos))}. ${esc(tipBody(T))}</p>
      ${statBar('Físico', Math.round(st.fis ?? 50), Math.round(K.starMean(C, 'fis')))}
      ${statBar('Defensa', Math.round(st.def), Math.round(K.starMean(C, 'def')))}
-     <p class="pv-tip">${esc(T.tip)} Su equipo suele defender <b>${esc(often || 'individual')}</b>.</p>
+     <p class="pv-tip">Su equipo suele defender <b>${esc(often || 'individual')}</b>.</p>
    </div>
    <div class="mx-lbl"><b>Tu plan · elige 4 movimientos</b><span>llevas ${C.eq.length}/4 · <span class="gold">★ ${wallet(C)}</span></span></div>
    <div class="mgrid">${moves.map(a => planCard(C, a, st)).join('')}</div>
    ${treeLink(C)}
    ${app.hubMsg ? `<p class="mx-note hl">${esc(app.hubMsg)}</p>` : '<p class="mx-note">El tiro básico va siempre. <b class="good">Verde</b>: te favorece contra este rival. <b class="bad">Rojo</b>: te perjudica. «Mucho Físico» o «mucha Defensa» es más que la media de las estrellas de tu liga.</p>'}
-   <div class="mx-row"><button class="gbtn main" data-go="kick">Empezar partido</button><button class="gbtn" data-go="hub">Volver</button></div>
+   <div class="mx-row pin"><button class="gbtn main" data-go="kick">Empezar partido</button><button class="gbtn" data-go="hub">Volver</button></div>
   </div>`, { keepScroll: !!app.plan && document.querySelector('#modal .previa') !== null });
   app.hubMsg = '';
 }
@@ -135,12 +146,22 @@ export function startMatch(teamId, home, boosts = []) {
   const { n, bg } = M.startQuarter(S, C);
   persist(S); // desde aquí el partido existe: cerrar la pestaña no lo borra (ni devuelve las mejoras)
   const ctx = { ind: 'El rival defiende <b>individual</b>.', zona: 'El rival defiende en <b>zona</b>: tus triples valen más, penetrar cuesta más.', pres: 'El rival hace <b>presión a toda pista</b>: más riesgo de pérdida; el pase es clave.' }[S.rp];
+  const kit = rivalKit(T), rc = kit[0] === '#f4f1ea' ? T.col[0] : kit[0];
+  const side = /** @param {[string,string]} col @param {string} nm @param {number|null} pts */ (col, nm, pts) =>
+    `<div class="to-team">${crest(col, nm)}<b>${esc(abbr(nm))}</b>${pts != null ? `<span>+${pts}</span>` : ''}</div>`;
   modal(`<div class="mx tipoff">
-    ${head(`Salto inicial · ${n} posesiones clave por cuarto`, `SESE <i>vs</i> ${esc(T.name)}`)}
-    <div class="mx-card"><p>Tu rival directo es <b>${esc(T.star.name)}</b> (${esc(T.star.pos.toLowerCase())}, ${sizeTxt(C, T.star.pos)} · Físico ${Math.round(T.star.fis ?? 50)} · Defensa ${Math.round(T.star.def)}). ${esc(T.tip)}</p>
-    ${bg ? `<p class="mx-bg">Primeros minutos (juega el equipo): <b>SESE +${bg[0]}</b> · <b>${esc(T.short || T.name)} +${bg[1]}</b>. Ahora entras tú en las posesiones clave.</p>` : ''}
-    <p class="mx-ctx">${ctx}</p>
-    ${S.boosts.length ? `<p>Mejoras activas: ${S.boosts.map(id => { const b = BOOSTS.find(x => x.id === id); return b ? `<b>${b.icon} ${esc(b.name)}</b>` : ''; }).join(' · ')}.</p>` : ''}</div>
+    ${head(`Salto inicial · ${quarterLabel(1)}`, `SESE <i>vs</i> ${esc(T.name)}`)}
+    <div class="to-g" style="--yc:${SESE_KIT[0]};--rc:${rc}">
+      ${side(SESE_KIT, 'SESE', bg ? bg[0] : null)}${TIPOFF}${side(T.col, T.short || T.name, bg ? bg[1] : null)}
+    </div>
+    ${bg ? '<p class="mx-bg">Primeros minutos: juega el equipo. Ahora entras tú en las posesiones clave.</p>' : ''}
+    <div class="to-facts">
+      <div><small>Posesiones clave</small><b>${n}</b><small>por cuarto</small></div>
+      <div><small>Su estrella</small><b>${esc(T.star.name)}</b><small>${esc(T.star.pos)} · ${sizeTxt(C, T.star.pos)}</small></div>
+      <div><small>Físico · Defensa</small><b>${Math.round(T.star.fis ?? 50)} · ${Math.round(T.star.def)}</b><small>${esc(tipBody(T))}</small></div>
+    </div>
+    <div class="to-def">${defIcon(S.rp, rc)}<p>${ctx}</p></div>
+    ${S.boosts.length ? `<p class="mx-bg">Mejoras activas: ${S.boosts.map(id => { const b = BOOSTS.find(x => x.id === id); return b ? `<b>${b.icon} ${esc(b.name)}</b>` : ''; }).join(' · ')}.</p>` : ''}
     <div class="mx-lbl"><b>Elige tu defensa para todo el partido</b></div>
     ${defPick('plan')}</div>`);
   render();
@@ -155,7 +176,7 @@ export function resumeMatch() {
   if (settle(S, C) === 'over') { render(); endGame(); return true; }
   M.say(S, 'Continúas el partido donde lo dejaste.');
   persist(S); render();
-  if (!S.planSet) modal(`<div class="mx">${head(`${esc(S.T.name)} · ${M.qName(S.q)} · ${S.y}–${S.r}`, 'Partido a medias')}
+  if (!S.planSet) modal(`<div class="mx">${head(`${esc(S.T.name)} · ${quarterLabel(S.q)} · ${S.y}–${S.r}`, 'Partido a medias')}
     <div class="mx-lbl"><b>Elige tu defensa para todo el partido</b></div>${defPick('plan')}</div>`);
   return true;
 }
@@ -182,10 +203,13 @@ let pendingRead = '';
 /** @param {string} mode pass | self | no */
 export function onRead(mode) { closeModal(); if (mode !== 'no' && pendingRead) play(pendingRead, mode); pendingRead = ''; }
 
+/** Último ataque pulsado: el foco vuelve a su carta al repintar. */
+let lastAtk = '';
 /** @param {string} id @param {string} [mode] */
 function play(id, mode) {
   const S = match(), C = career(), a = findAtk(id);
   if (!M.shoot(S, C, a, mode)) return;
+  lastAtk = id;
   persist(S); // antes de la animación: recargar no sirve para repetir el tiro
   render(); playFx(S, a);
   setTimeout(() => {
@@ -224,7 +248,7 @@ function endGame() {
   render();
   const me = `#${S.P.dorsal} ${S.P.name}`, n = res.rec.stars, T = S.T;
   app.moveFrom = res.rec.key; app.mapSel = ''; app.tab = 'mapa';
-  const goals = [['Ganar', n >= 1], ['Ganar de 10+', n >= 2], [`…y ${T.star.name}, 0 puntos con su firma (anotó ${S.starPts})`, n >= 3]];
+  const goals = [['Ganar', n >= 1], ['Ganar de 10+', n >= 2], [`…y que ${T.star.name} no anote con su jugada estrella (anotó ${S.starPts})`, n >= 3]];
   modal(`<div class="mx endm ${res.win ? 'win' : 'loss'}">
    <div class="res" style="--rc:${T.col[0]}">
      <span class="kick">Final · ${esc(res.rec.title)}</span>
@@ -259,21 +283,21 @@ function setScore(id, v) {
 }
 
 /** Quién protagoniza una línea de la narración (para su color). @param {string} t @param {import('../types').Match} S */
-const lineSide = (t, S) => t.startsWith('#' + S.P.dorsal + ' ') || /SESE/.test(t) ? 'y' : t.includes(S.T.name) || t.includes(S.T.star.name) ? 'r' : '';
+const lineSide = (t, S) => t.startsWith('#' + S.P.dorsal + ' ') ? 'y' : t.startsWith(S.T.name) || t.startsWith(S.T.star.name) ? 'r' : /SESE/.test(t) ? 'y' : '';
 
 /** Pinta el partido entero a partir del estado. */
 export function render() {
   const S = app.S; if (!S) return;
   const C = career(), T = S.T;
   setScore('sY', S.y); setScore('sR', S.r);
-  $('qL').textContent = M.qName(S.q);
+  $('qL').textContent = quarterLabel(S.q);
   $('posL').innerHTML = S.over ? '<b>FINAL</b>' : `Posesiones <b>${S.yLeft}</b>`;
   $('tmL').innerHTML = `Tiempos muertos <span class="tmd">${Array.from({ length: Math.max(S.tm, 0) }, () => '<i></i>').join('') || '—'}</span>`;
   $('tmL').setAttribute('aria-label', 'Tiempos muertos: ' + S.tm);
   const own = S.atks.filter(a => a.id !== 'bas'), tot = own.reduce((t, a) => t + M.maxUses(S, a), 0), left = own.reduce((t, a) => t + S.usos[a.id], 0);
-  $('ybB').style.width = (tot ? left / tot * 100 : 0) + '%'; $('ybS').textContent = `#${S.P.dorsal} · ${C.pos} · usos ${left}/${tot}`;
+  $('ybB').style.width = (tot ? left / tot * 100 : 0) + '%'; $('ybS').innerHTML = `<span>#${S.P.dorsal} · ${esc(C.pos)}</span><em>usos ${left}/${tot}</em>`;
   $('rbB').style.width = (S.firma / T.star.usos * 100) + '%';
-  $('rbS').textContent = `${T.sn !== '' ? '#' + T.sn + ' · ' : ''}${T.star.pos} ★ · firma ${S.firma}/${T.star.usos}`;
+  $('rbS').innerHTML = `<span>${T.sn !== '' ? '#' + esc(T.sn) + ' · ' : ''}${esc(T.star.pos)} ★</span><em>firma ${S.firma}/${T.star.usos}</em>`;
   // Rótulos de contexto (los de ventaja, en naranja)
   const c = [`Vs ${T.star.name} (${T.star.pos.toLowerCase()})`, `Rival: ${PLANS[S.rp].toLowerCase()}`, `Tu defensa: ${PLANS[S.plan].toLowerCase()}`, S.home ? 'En casa' : 'Fuera'];
   for (const id of S.boosts) { const b = BOOSTS.find(x => x.id === id); if (b) c.push(`${b.icon} ${b.name}`); }
@@ -281,12 +305,13 @@ export function render() {
   if (S.dreb) c.push('Rebote: corres +8 %'); if (C.pos === 'Alero' && S.lastCat) c.push(`Versátil: ataca ${S.lastCat === 'in' ? 'desde fuera' : 'por dentro'} +6 %`);
   $('chips').innerHTML = c.map((x, i) => `<span class="lt${i === 0 ? ' vs' : i < 3 || /\+/.test(x) ? ' hot' : ''}">${esc(x)}</span>`).join('');
   // Narración: la última jugada grande, las anteriores atenuadas
-  $('log').innerHTML = `<div class="tk-h"><span class="livedot"></span>Jugada a jugada<span class="tk-q">${M.qName(S.q)} · ${S.y}–${S.r}</span></div>`
+  $('log').innerHTML = `<div class="tk-h"><span class="livedot"></span>Jugada a jugada<span class="tk-q">${quarterLabel(S.q)} · ${S.y}–${S.r}</span></div>`
     + (S.log.map(t => `<p class="${lineSide(t, S)}">${esc(t)}</p>`).join('') || '<p>Elige tu primer ataque.</p>');
   // Cartas de acción
+  const acts = $('acts'), ae = document.activeElement, keepFocus = !ae || ae === document.body || acts.contains(ae);
   const dis = !M.canAct(S);
   const status = S.over ? 'Final del partido' : S.busy ? 'Ataca el rival…' : S.yLeft <= 0 ? 'Fin del cuarto…' : 'Elige tu ataque';
-  $('acts').innerHTML = `<div class="cards-h"><b>Tus jugadas</b><span class="${dis ? '' : 'go'}">${status}</span></div>` + S.atks.map((a, i) => {
+  acts.innerHTML = `<div class="cards-h"><b>Tus jugadas</b><span class="${dis ? '' : 'go'}">${status}</span></div>` + S.atks.map((a, i) => {
     const max = M.maxUses(S, a), u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + max, none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
     const ml = a.id === 'bas' ? 0 : K.masteryOf(C, a.id), p = M.myProb(S, C, a);
     const extra = (ml ? `<b class="tg gold">${'★'.repeat(ml)} maestría +${MASTERY.bonus[ml - 1]} %</b>` : '')
@@ -300,4 +325,9 @@ export function render() {
       ${chips ? `<span class="ac-chips">${chips}</span>` : ''}</button>`;
   }).join('') + `<button class="acard tmc wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd>
       ${tico('M9 2h6M12 14V8M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z')}<span class="ac-main"><b class="ac-name">Tiempo muerto</b><span class="ac-meta"><span class="uses">Quedan ${S.tm}</span></span></span></button>`;
+  // El foco no se pierde al repintar: vuelve a la carta pulsada (o a la primera que se pueda usar)
+  if (keepFocus && !isModalOpen()) {
+    const b = /** @type {HTMLElement|null} */(acts.querySelector(`[data-atk="${lastAtk}"]:not([disabled])`) || acts.querySelector('[data-atk]:not([disabled])'));
+    if (b) b.focus({ preventScroll: true });
+  }
 }

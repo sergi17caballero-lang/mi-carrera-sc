@@ -8,7 +8,7 @@ import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import * as SH from '../core/shop.js';
 import { palmares, seasonRows, perGame, pct, playedGp } from '../core/record.js';
-import { moveCard, treeLink, ratingPlate, tierOf, ico, crest } from './parts.js';
+import { moveCard, treeLink, tierOf, ico, crest } from './parts.js';
 import { SESE_KIT, drawPlayer } from './scene.js';
 import { lookOf, detailOffers } from '../core/look.js';
 import { SKINS, HAIRS, HAIR_COLORS, SHOE_COLORS } from '../data/looks.js';
@@ -34,13 +34,13 @@ function bigCard(C) {
     <div class="tcard r-${tierOf(m)}">
      <div class="tc-top"><span class="tc-rate"><b>${m}</b><small>${esc(C.pos)}</small></span>${crest(SESE_KIT, 'SESE')}</div>
      <div class="tc-fig">${playerFigure(C, 'shoot')}</div>
-     <div class="tc-name"><b>${esc(C.name)}</b><span>#${esc(C.dorsal)}</span></div>
+     <div class="tc-name"><b style="--n:${Math.max(6, C.name.length + 2)}">${esc(C.name)}</b><span>#${esc(C.dorsal)}</span></div>
      <div class="tc-foot">SESE · ${LEAGUES[C.lg].name}</div>
     </div>
     <div class="pl-info">
      <span class="kick">${esc(C.pos)} · SESE · ${LEAGUES[C.lg].name}</span>
-     <b class="pname">${esc(C.name)} <span>#${esc(C.dorsal)}</span></b>
-     <div class="hero-meta">${ratingPlate(m)}<span class="starchip">★ ${SH.wallet(C)}</span></div>
+     <b class="pname" style="--n:${Math.max(5, C.name.length + 3)}">${esc(C.name)} <span>#${esc(C.dorsal)}</span></b>
+     <div class="hero-meta"><span class="starchip">★ ${SH.wallet(C)}</span></div>
      ${sp ? `<span class="spec">${esc(sp)}</span>` : ''}
      <div class="minis"><div><b>${t.gp}</b><small>Partido${t.gp === 1 ? '' : 's'}</small></div><div><b>${t.w}–${t.gp - t.w}</b><small>V–D</small></div>${t.gp ? `<div><b>${num(perGame(t.pts, t.gp))}</b><small>Puntos por partido</small></div>` : ''}</div>
     </div></div>`;
@@ -126,19 +126,23 @@ function palmaresPart(C) {
 
 /* ---------- v6 · Aspecto ---------- */
 
-/** Muestras de color (piel, pelo o zapatillas). @param {string} key @param {{id:string, name:string}[]} list @param {string} cur @param {string} label */
-const swatches = (key, list, cur, label) => `<div class="lk-sw" role="group" aria-label="${label}">${list.map(o =>
-  `<button class="sw" data-look="${key}:${o.id}" aria-pressed="${o.id === cur}" title="${esc(o.name)}" aria-label="${esc(o.name)}"><i style="background:${o.id}"></i></button>`).join('')}</div>`;
+/** Muestras de color (piel, pelo o zapatillas). hook = 'look' (Aspecto) o 'nlook' (carrera nueva).
+ * @param {string} hook @param {string} key @param {{id:string, name:string}[]} list @param {string} cur @param {string} label */
+export const swatchRow = (hook, key, list, cur, label) => `<div class="lk-sw" role="group" aria-label="${label}">${list.map(o =>
+  `<button class="sw" data-${hook}="${key}:${o.id}" aria-pressed="${o.id === cur}" title="${esc(o.name)}" aria-label="${esc(o.name)}"><i style="background:${o.id}"></i></button>`).join('')}</div>`;
+/** Mosaicos de peinado, cada uno con la cabeza de tu jugador con ese peinado. @param {string} hook @param {Partial<import('../types').Look>} look @param {string} [cls] */
+export const hairTiles = (hook, look, cls = '') => `<div class="lk-hair ${cls}" role="group" aria-label="Peinado">${HAIRS.map(h =>
+  `<button class="lk-ht" data-${hook}="hair:${h.id}" aria-pressed="${h.id === (look.hair || 'short')}"><svg viewBox="-12 -97 24 27" aria-hidden="true">${drawPlayer({ kit: SESE_KIT, num: '', look: { ...look, hair: h.id, band: false } })}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>`;
+const swatches = /** @param {string} key @param {{id:string, name:string}[]} list @param {string} cur @param {string} label */ (key, list, cur, label) => swatchRow('look', key, list, cur, label);
 
 /** Aspecto: vista previa en directo y lo que puedes elegir. @param {Career} C */
 function lookPart(C) {
   const L = lookOf(C), D = detailOffers(C), w = SH.wallet(C);
   const fig = /** @param {'stand'|'dribble'|'shoot'} pose */ pose => drawPlayer({ kit: SESE_KIT, num: C.dorsal, look: L, ball: pose !== 'stand', pose });
   const nameOf = /** @param {{id:string, name:string}[]} list @param {string} id */ (list, id) => (list.find(o => o.id === id) || { name: '' }).name;
-  const head = /** @param {string} hair */ hair => `<svg viewBox="-12 -97 24 27" aria-hidden="true">${drawPlayer({ kit: SESE_KIT, num: '', look: { ...L, hair, band: false } })}</svg>`;
   const detail = /** @param {typeof D[number]} d */ d => {
     const act = !d.owned
-      ? `<button class="btn lk-buy${d.can ? '' : ' poor'}" data-buylook="${d.id}">Comprar <span class="gold">★${d.cost}</span></button>`
+      ? `<span class="lk-buyw"><button class="btn lk-buy" data-buylook="${d.id}" ${d.can ? '' : 'disabled'}>Comprar <span class="gold">★${d.cost}</span></button>${d.can ? '' : `<small class="lk-short">Te faltan ★${d.short}</small>`}</span>`
       : d.id === 'shoes' ? '<span class="lk-own">Tuyas</span>'
       : `<button class="lk-tog" data-look="${d.id}:${d.on ? 'off' : 'on'}" aria-pressed="${d.on}"><span class="knob"></span>${d.on ? 'Puesta' : 'Quitada'}</button>`;
     return `<div class="lk-det${d.owned ? ' owned' : ''}${d.on ? ' on' : ''}"><div><b>${esc(d.name)}</b><small>${esc(d.desc)}</small></div>${act}
@@ -153,7 +157,7 @@ function lookPart(C) {
    <div class="lk-opts">
     <label>Piel <span class="lk-val">${esc(nameOf(SKINS, L.skin))}</span></label>${swatches('skin', SKINS, L.skin, 'Tono de piel')}
     <label>Peinado <span class="lk-val">${esc(nameOf(HAIRS, L.hair))}</span></label>
-    <div class="lk-hair">${HAIRS.map(h => `<button class="lk-ht" data-look="hair:${h.id}" aria-pressed="${h.id === L.hair}">${head(h.id)}<span>${esc(h.name)}</span></button>`).join('')}</div>
+    ${hairTiles('look', L)}
     <label>Color del pelo <span class="lk-val">${esc(nameOf(HAIR_COLORS, L.hairColor))}</span></label>${swatches('hairColor', HAIR_COLORS, L.hairColor, 'Color del pelo')}
     <label>Barba</label>
     <div class="seg lk-yn"><button data-look="beard:off" aria-selected="${!L.beard}">Sin barba</button><button data-look="beard:on" aria-selected="${L.beard}">Con barba</button></div>

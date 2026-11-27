@@ -18,7 +18,7 @@ import { app } from './state.js';
 /** Máximo de movimientos del árbol al final de la carrera (12 hasta ACB + 2 de élite). */
 const MAX_MOVES = 14;
 /** Nombre corto de la liga para la columna de la izquierda. */
-const SHORT = { '3feb': '3ª', '2feb': '2ª', '1feb': '1ª', acb: 'ACB', euro: 'EL', nba: 'NBA' };
+const SHORT = { '3feb': '3ª<small>FEB</small>', '2feb': '2ª<small>FEB</small>', '1feb': '1ª<small>FEB</small>', acb: 'ACB', euro: 'EURO', nba: 'NBA' };
 /** Ventaja y debilidad en palabras. */
 const GOOD = { big: 'contra rivales más grandes', small: 'contra rivales más pequeños', fis: 'contra mucho Físico', def: 'contra mucha Defensa' };
 
@@ -35,7 +35,7 @@ function stateOf(C, a, level) {
 function shortTxt(C, a, st, level) {
   const lg = LEAGUES[LEVEL_LEAGUES[level - 1]].name;
   if (st === 'own') return C.eq.includes(/** @type {Attack} */(a).id) ? '✓ Tuyo · lo llevas' : '✓ Tuyo';
-  if (st === 'avail') return `<span class="gold">★${moveCost(/** @type {Attack} */(a))}</span>`;
+  if (st === 'avail') { const c = moveCost(/** @type {Attack} */(a)), w = wallet(C); return w >= c ? `<span class="gold">★${c}</span>` : `★${c} · faltan ★${c - w}`; }
   if (st === 'closed') return '✖ Cerrado';
   if (st === 'league') return `Se abre en ${lg}`;
   if (st === 'prev') return 'Falta el anterior';
@@ -62,16 +62,19 @@ export function treeTab(C) {
   for (let l = 6; l >= 1; l--) {
     const lg = LEVEL_LEAGUES[l - 1], elite = l >= ELITE_LEVEL;
     if (l === ELITE_LEVEL - 1) rows += `<div class="tsep">★ Arriba, la élite: ${sp >= 0 ? `solo en ${esc(T[sp].name)}, tu especialización` : 'solo en una faceta, tu especialización (se elige al comprar el primer movimiento de élite)'}</div>`;
-    rows += `<div class="tlg${elite ? ' elite' : ''}">${SHORT[/** @type {keyof typeof SHORT} */(lg)]}${elite ? '<br>★' : ''}</div>`;
+    rows += `<div class="tlg${elite ? ' elite' : ''}">${SHORT[/** @type {keyof typeof SHORT} */(lg)]}${elite ? '<small>★</small>' : ''}</div>`;
     T.forEach((f, fi) => {
       const m = f.moves[l - 1], a = typeof m === 'string' ? findAtk(m) : null, st = stateOf(C, a, l), k = keyOf(m, fi, l);
       const name = a ? a.name : /** @type {{soon:string}} */(m).soon;
-      rows += `<button class="tn s-${st}${l > 1 ? ' up' : ''}${k === sel ? ' sel' : ''}" data-tnode="${esc(k)}" aria-pressed="${k === sel}"><b>${esc(name)}</b><small>${shortTxt(C, a, st, l)}</small></button>`;
+      // «avail» solo brilla en oro si te llega el dinero; si no, «faltan ★». La línea baja hasta el nivel anterior de la faceta.
+      const cls = st === 'avail' && a && wallet(C) < moveCost(a) ? 'short' : st;
+      const below = l > 1 && l !== ELITE_LEVEL ? ` tl-ln${typeof f.moves[l - 2] === 'string' && unlocked(C, findAtk(/** @type {string} */(f.moves[l - 2]))) ? ' lit' : ''}` : '';
+      rows += `<button class="tn s-${cls}${below}${k === sel ? ' sel' : ''}" data-tnode="${esc(k)}" aria-pressed="${k === sel}"><b>${esc(name)}</b><small>${shortTxt(C, a, st, l)}</small></button>`;
     });
   }
 
   return `<div class="wallet"><span class="gold big">★ ${wallet(C)}</span><small>${spTxt} · ${mine}/${MAX_MOVES} movimientos · media ${Math.round(pav(C))}</small></div>
-   <div class="tree"><div></div>${T.map(f => `<div class="thead">${esc(f.name)}</div>`).join('')}${rows}</div>
+   <div class="tree"><div class="thead tcorner"></div>${T.map(f => `<div class="thead">${esc(f.name)}</div>`).join('')}${rows}</div>
    ${detail(C, T, sel)}
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
    <p class="note">Cada columna es una faceta y cada fila, una liga: abajo la 3ª FEB, arriba la NBA. Un nivel se abre al jugar en esa liga y pide un atributo; dentro de una faceta se va en orden. Hasta la ACB puedes coger las tres facetas; la élite (Euroliga y NBA), solo una.</p>`;

@@ -30,7 +30,9 @@ function slimJS(src) {
   return out.join('\n');
 }
 /** CSS sin comentarios ni líneas vacías. @param {string} css */
-const slimCSS = css => css.replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).join('\n');
+const slimCSS = css => css.replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).join('\n')
+  // Espacios sobrantes junto a llaves, punto y coma y dos puntos de las declaraciones (no cambia el resultado).
+  .replace(/\s*([{};])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}');
 
 function load(file) {
   if (mods.has(file)) return mods.get(file);

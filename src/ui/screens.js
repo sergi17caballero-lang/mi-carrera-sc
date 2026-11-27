@@ -8,13 +8,13 @@ import { exportCode, parseCode } from '../core/backup.js';
 import { moveCost } from '../data/moves.js';
 import * as SH from '../core/shop.js';
 import * as LK from '../core/look.js';
-import { SKINS, HAIRS } from '../data/looks.js';
+import { SKINS, HAIR_COLORS } from '../data/looks.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
 import { progressHTML, jornadaHTML, resLine, ratingPlate, ico, crest } from './parts.js';
 import { treeTab } from './treeView.js';
-import { playerTab } from './playerView.js';
+import { playerTab, swatchRow, hairTiles } from './playerView.js';
 import { homeTab, optionsTab, helpTab, playerFigure, teamCrest } from './homeView.js';
 import { TREE } from '../data/tree.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
@@ -66,25 +66,35 @@ export function showSlots() {
      <label>Posición</label><div class="poscards">${FEATURES.positions.map(p => `<button class="poscard" data-npos="${p}" aria-pressed="${p === app.newPos}">
        <span class="pc-fig" data-pos="${p}">${newFig(p)}</span><b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
      <label>Aspecto</label>
-     <div class="lk-quick"><div class="lk-sw" role="group" aria-label="Tono de piel">${SKINS.map(o => `<button class="sw" data-nlook="skin:${o.id}" aria-pressed="${o.id === app.newLook.skin}" title="${esc(o.name)}" aria-label="${esc(o.name)}"><i style="background:${o.id}"></i></button>`).join('')}</div>
-      <div class="lk-chips" role="group" aria-label="Peinado">${HAIRS.filter(h => h.id !== 'bald').map(h => `<button class="chip" data-nlook="hair:${h.id}" aria-pressed="${h.id === app.newLook.hair}">${esc(h.name)}</button>`).join('')}</div>
-      <p class="note tight">Más adelante puedes cambiarlo (y añadir barba, cinta o zapatillas de color) en Mi jugador → Aspecto.</p></div>
+     ${quickLook()}
      <button class="btn main full big" data-go="create">Crear jugador</button></section>` : ''}
-   <button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar desde una copia de seguridad</button>
+   <button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar una copia de seguridad</button>
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar partidas aquí: puedes jugar, pero el progreso no se conservará.</p>'}
    </div>`);
 }
 /** Muñeco de la carrera nueva con el aspecto elegido. @param {string} p */
 const newFig = p => playerFigure({ dorsal: 7, look: app.newLook }, p === 'Base' ? 'dribble' : 'stand');
-/** Elección rápida de piel o peinado al crear la carrera (sin repintar el formulario, para no perder el nombre). @param {string} spec @param {HTMLElement} btn */
-export function pickNewLook(spec, btn) {
-  const [k, v] = spec.split(':');
-  if (k === 'skin' || k === 'hair') app.newLook[k] = v;
-  btn.parentElement?.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+/** Elección rápida del aspecto al crear la carrera: las mismas muestras y mosaicos que en Mi jugador → Aspecto. */
+const quickLook = () => `<div class="lk-quick" id="lkQuick">
+      <div class="lk-qrow"><span class="lk-ql">Piel</span>${swatchRow('nlook', 'skin', SKINS, app.newLook.skin, 'Tono de piel')}</div>
+      <div class="lk-qrow"><span class="lk-ql">Pelo</span>${swatchRow('nlook', 'hairColor', HAIR_COLORS, app.newLook.hairColor, 'Color del pelo')}</div>
+      ${hairTiles('nlook', app.newLook, 'lk-hair-q')}
+      <p class="note tight">Barba, cinta, muñequeras y zapatillas de color, luego en Mi jugador → Aspecto.</p></div>`;
+/** Cambia el aspecto de la carrera nueva sin repintar el formulario (para no perder el nombre). @param {string} spec */
+export function pickNewLook(spec) {
+  const i = spec.indexOf(':'), k = spec.slice(0, i), v = spec.slice(i + 1);
+  if (k === 'skin' || k === 'hair' || k === 'hairColor') app.newLook[k] = v;
+  const box = document.getElementById('lkQuick');
+  if (box) { box.outerHTML = quickLook(); const b = /** @type {HTMLElement|null} */(document.querySelector(`#lkQuick [data-nlook="${spec}"]`)); if (b) b.focus({ preventScroll: true }); }
   document.querySelectorAll('#modal .pc-fig').forEach(e => { e.innerHTML = newFig(/** @type {HTMLElement} */(e).dataset.pos || 'Base'); });
 }
 /** @param {number} i */
-export function newSlot(i) { app.newForm = i; app.delAsk = -1; showSlots(); const f = $('fN'); if (f) f.focus(); }
+export function newSlot(i) {
+  app.newForm = i; app.delAsk = -1; showSlots();
+  // el formulario sale debajo de las ranuras: se sube a la vista
+  const box = document.querySelector('#modal .newcar'); if (box) box.scrollIntoView({ block: 'start' });
+  const f = $('fN'); if (f) f.focus({ preventScroll: true });
+}
 /** @param {number} i */
 export function deleteSlot(i) {
   if (app.delAsk === i) { store.slots[i] = null; store.write(); app.delAsk = -1; if (app.cur === i) app.cur = -1; }
@@ -129,7 +139,7 @@ export function showHub(fresh = false) {
   const badge = /** @param {string} k */ k => k === 'jugador' && C.free ? `<span class="badge">+${C.free}</span>` : k === 'tienda' && w ? `<span class="badge">★${w}</span>` : k === 'arbol' && canBuy ? `<span class="badge">${canBuy}</span>` : '';
   const title = TITLES[tab] ? `<h1 class="tb-title">${TITLES[tab]}</h1>` : '<span class="tb-logo">Mi carrera <i>SC</i></span>';
   modal(`<div class="hub">
-   <header class="topbar">${title}<span class="tb-me"><span class="tb-name">${esc(C.name)} · ${LEAGUES[C.lg].name}</span>${ratingPlate(K.pav(C), 'Med', 'sm')}<span class="starchip">★ ${w}</span></span></header>
+   <header class="topbar">${title}<span class="tb-me"><span class="tb-name">${esc(C.name)} · ${LEAGUES[C.lg].name}</span>${ratingPlate(K.pav(C), 'Media', 'sm')}<span class="starchip">★ ${w}</span></span></header>
    <div class="tabbody t-${tab}">${body}</div>
    <nav class="bnav" aria-label="Secciones">${nav.map(([k, i, n]) => `<button data-tab="${k}" aria-current="${on === k ? 'page' : 'false'}"><span class="bico">${ico(i)}${badge(k)}</span>${n}</button>`).join('')}</nav>
    </div>`, { keepScroll: !fresh && (tab !== 'mapa' || app.keepMapScroll) });
@@ -141,8 +151,8 @@ const normPSub = k => k === 'stats' || k === 'palmares' || k === 'aspecto' ? k :
 /** Cambia de sección. Jugador se abre en la Ficha, salvo que se pida otro apartado (psub). @param {import('./state.js').Tab} t @param {string} [psub] */
 export function setTab(t, psub) {
   app.tab = t; app.mapSel = ''; app.treeSel = ''; if (t === 'jugador') app.pSub = normPSub(psub); showHub(true);
-  // El árbol va de la 3ª FEB (abajo) a la NBA (arriba): se abre centrado en lo que puedes desbloquear o, si no, en tu liga.
-  if (t === 'arbol') { const n = document.querySelector('#modal .tn.sel') || [...document.querySelectorAll('#modal .tn')].pop(); if (n) n.scrollIntoView({ block: 'center' }); }
+  // El árbol se abre arriba (facetas y ★ a la vista); si hay algo que desbloquear, se asoma sin taparlo la barra de abajo.
+  if (t === 'arbol') { const n = document.querySelector('#modal .tn.sel'); if (n) n.scrollIntoView({ block: 'nearest' }); }
 }
 /** Apartado de Mi jugador (Ficha, Estadísticas, Palmarés o Aspecto). @param {string} k */
 export function setPSub(k) { app.pSub = normPSub(k); showHub(true); }
@@ -165,7 +175,11 @@ export function buyLook(id) {
 /** @param {string} key */
 export function selectNode(key) { app.mapSel = key; app.keepMapScroll = true; showHub(); }
 /** Abre la ficha de un movimiento del árbol. @param {string} key */
-export function selectTreeNode(key) { app.treeSel = key; showHub(); }
+export function selectTreeNode(key) {
+  app.treeSel = key; showHub();
+  // en el móvil la ficha queda debajo del árbol: se trae a la vista
+  const d = document.querySelector('#modal .tdet'); if (d) d.scrollIntoView({ block: 'nearest' });
+}
 /** @param {string} id */
 export function buyBoost(id) { if (SH.buyBoost(career(), id)) save(); showHub(); }
 /** @param {string} spec point | tm | coach | uses:ataque */
@@ -228,9 +242,12 @@ export function simulateRest() {
 export function showOffseason() {
   const C = career(), s = SE.sea(C), fresh = !s.off, o = SE.offseason(C);
   if (fresh) save();
-  modal(`<div class="scr"><span class="kick">Fin de la temporada ${s.n} · ${LEAGUES[s.lg].name}</span><h1 class="scr-title">Pretemporada</h1>
+  const up = LEAGUES[s.lg].next === o.nlg, move = o.move.replace(/^[^\p{L}¡¿]+/u, ''); // sin el emoji del principio
+  // Ascenso: rótulo grande con luces y confeti (solo CSS)
+  const promo = up ? `<div class="promo"><i class="confetti"></i><span class="promo-ico">${ico('trophy')}</span><b>¡Ascenso!</b><span>El SESE sube a ${LEAGUES[o.nlg].name}</span></div>` : '';
+  modal(`<div class="scr"><span class="kick">Fin de la temporada ${s.n} · ${LEAGUES[s.lg].name}</span><h1 class="scr-title">Pretemporada</h1>${promo}
    <section class="panel offsum"><div class="bigrank"><b>${o.pos}º</b><small>SESE en la liga regular</small></div>
-    <div><span class="kick">Campeón</span><span class="tm">${teamCrest(o.champ)}<b>${esc(K.tName(o.champ))}</b></span><p class="tight">${esc(o.move)}</p></div></section>
+    <div><span class="kick">Campeón</span><span class="tm">${teamCrest(o.champ)}<b>${esc(K.tName(o.champ))}</b></span><p class="tight">${esc(move)}</p></div></section>
    <section class="panel"><label>Premios</label><table><tr><td class="l">MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td class="l">Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1).replace('.', ',')} puntos por partido</td></tr></table>
    ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note hl">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}</section>
    <section class="panel"><label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight news">${esc(n)}</p>`).join('')}</section>
@@ -243,16 +260,18 @@ export function pickBranch(b) { K.chooseBranch(career(), b); save(); showOffseas
 export function startNextSeason() { SE.nextSeason(career()); save(); showHub(); }
 
 /* ---------- Copia de seguridad ---------- */
+/** Página con barra de arriba y un icono grande (copia y restaurar). @param {string} title @param {Parameters<typeof ico>[0]} i @param {string} sub @param {string} body */
+const toolPage = (title, i, sub, body) => `<div class="scr-page"><header class="topbar"><h1 class="tb-title">${title}</h1></header>
+  <div class="scr"><div class="scr-art"><span>${ico(i)}</span><p class="sub">${sub}</p></div>${body}</div></div>`;
 /** @param {string} [msg] */
 export function showBackup(msg) {
   const C = career();
-  modal(`<div class="scr"><h1 class="scr-title">Copia de seguridad</h1>
-   <p class="sub">${esc(C.name)} · ${LEAGUES[C.lg].name} · temporada ${C.sea ? C.sea.n : 1}</p>
+  modal(toolPage('Copia de seguridad', 'save', `${esc(C.name)} · ${LEAGUES[C.lg].name} · temporada ${C.sea ? C.sea.n : 1}`, `
    <p>Este código contiene toda tu carrera. Cópialo y guárdalo (en Notas, en un mensaje a ti mismo…). Con él puedes recuperarla si se borra el navegador o pasarla a otro dispositivo.</p>
    <textarea id="bkOut" class="code" readonly rows="5">${exportCode(C)}</textarea>
    ${msg ? `<p class="note hl">${esc(msg)}</p>` : ''}
    <div class="row mt10"><button class="btn main" data-go="bkcopy">${ico('save')} Copiar código</button><button class="btn ghost" data-go="hub">Volver</button></div>
-   <p class="note">Haz una copia nueva de vez en cuando: el código guarda la carrera tal como está ahora.</p></div>`);
+   <p class="note">Haz una copia nueva de vez en cuando: el código guarda la carrera tal como está ahora.</p>`));
 }
 export function copyBackup() {
   const t = /** @type {HTMLTextAreaElement} */($('bkOut')), fail = 'No se pudo copiar automáticamente: mantén pulsado el código y cópialo a mano.';
@@ -263,14 +282,13 @@ export function copyBackup() {
 export function showImport(msg, code) {
   app.bkAsk = -1;
   const c = code ? parseCode(code) : null;
-  modal(`<div class="scr"><h1 class="scr-title">Restaurar carrera</h1>
-   <p class="sub">Pega el código de tu copia de seguridad.</p>
+  modal(toolPage('Restaurar carrera', 'swap', 'Pega el código de tu copia de seguridad (empieza por MCSC1:).', `
    <textarea id="bkIn" class="code" rows="5" placeholder="MCSC1:...">${esc(code || '')}</textarea>
    <button class="btn main wide full" data-go="bkcheck">Comprobar código</button>
    ${msg ? `<p class="note bad">${esc(msg)}</p>` : ''}
    ${c ? `<div class="opt mt10 okb"><b>${esc(c.name)} · #${esc(c.dorsal)} · ${esc(c.pos || 'Base')}</b><small>${c.lg && LEAGUES[c.lg] ? LEAGUES[c.lg].name : '3ª FEB'} · ${record(c)}</small>
      <label>¿En qué ranura la guardo?</label><div class="pick">${store.slots.map((x, i) => `<button class="opt" data-bkslot="${i}"><b>Ranura ${i + 1}</b><small>${x ? 'Ocupada por ' + esc(x.name) + ' (se sustituirá)' : 'Vacía'}</small></button>`).join('')}</div></div>` : ''}
-   <button class="btn ghost wide full" data-go="slots">Cancelar</button></div>`);
+   <button class="btn ghost wide full" data-go="slots">Cancelar</button>`));
 }
 export function checkImport() {
   const v = /** @type {HTMLTextAreaElement} */($('bkIn')).value;

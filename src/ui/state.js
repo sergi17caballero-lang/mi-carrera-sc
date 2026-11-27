@@ -9,7 +9,7 @@ export const app = {
   /** partido en curso @type {import('../types').Match|null} */ S: null,
   /** formulario de carrera nueva: ranura abierta o false */ newForm: /** @type {number|false} */(false),
   newPos: /** @type {import('../types').PosName} */('Base'),
-  /** aspecto elegido rápido al crear la carrera (v6) */ newLook: { skin: '#f1c9a5', hair: 'short' },
+  /** aspecto elegido rápido al crear la carrera (v6) */ newLook: { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14' },
   /** confirmaciones de dos toques (borrar / sobrescribir) */ delAsk: -1, bkAsk: -1,
   /** aviso para la ficha */ hubMsg: '',
   /** sección de la ficha (v5: se abre en el Inicio) */ tab: /** @type {Tab} */('inicio'),

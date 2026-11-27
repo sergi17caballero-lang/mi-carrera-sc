@@ -100,3 +100,13 @@ test('contrato con el muñeco: el aspecto de serie es el DEFAULT_LOOK de la pist
   const { DEFAULT_LOOK } = await import('../src/ui/scene.js');
   assert.deepEqual(LOOK_DEFAULT, DEFAULT_LOOK);
 });
+
+test('detailOffers dice si te llegan las ★ y cuántas te faltan', () => {
+  const C = rich(4);
+  const by = id => detailOffers(C).find(d => d.id === id);
+  assert.deepEqual([by('band').can, by('band').short], [true, 0]);
+  assert.deepEqual([by('shoes').can, by('shoes').short], [false, 1]);
+  buyDetail(C, 'band');
+  assert.deepEqual([by('band').owned, by('band').can, by('band').short], [true, false, 0]);
+  assert.equal(by('wrist').short, 2, 'queda ★1 y cuesta ★3');
+});

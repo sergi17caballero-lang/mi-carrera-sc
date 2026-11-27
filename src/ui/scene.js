@@ -39,17 +39,17 @@ function colorDist(a, b) { const A = rgb(a), B = rgb(b); return Math.hypot(...A.
 export const DEFAULT_LOOK = { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14', beard: false, band: false, wrist: false, sleeve: false, shoes: '#f4f1ea' };
 
 /** Brazos de cada postura (hombro, codo, mano), en coordenadas del tronco; c = cuánto se agacha; lift = salto.
- * @type {Record<Pose, {c:number, lift:number, R:Pt[], L:Pt[], ball:Pt, hold:boolean, legs:Pt[][]}>} */
+ * @type {Record<Pose, {c:number, lift:number, lean:number, R:Pt[], L:Pt[], ball:Pt, hold:boolean, legs:Pt[][]}>} */
 const POSE = {
-  stand: { c: 0, lift: 0, R: [[13, -68], [16, -56], [16.5, -43]], L: [[-13, -68], [-16, -56], [-16.5, -43]], ball: [19.5, -41], hold: true,
-    legs: [[[-6, -40], [-6.5, -23], [-6.5, -6]], [[6, -40], [6.5, -23], [6.5, -6]]] },
-  dribble: { c: 4, lift: 0, R: [[13, -68], [19, -55], [22, -42]], L: [[-13, -68], [-21, -61], [-28, -57]], ball: [23, -13], hold: false,
-    legs: [[[-6, -36], [-10, -21], [-8.5, -6]], [[6, -36], [9.5, -21], [8.5, -6]]] },
-  defend: { c: 7, lift: 0, R: [[13, -68], [24, -64], [31, -73]], L: [[-13, -68], [-24, -64], [-31, -73]], ball: [0, 0], hold: false,
-    legs: [[[-6, -33], [-13, -21], [-12.5, -6]], [[6, -33], [13, -21], [12.5, -6]]] },
-  shoot: { c: 1, lift: 0, R: [[12.5, -68], [16, -82], [6.5, -93]], L: [[-12.5, -68], [-12, -81], [-2, -93.5]], ball: [3, -97.5], hold: true,
-    legs: [[[-6, -39], [-6, -22], [-5.5, -7]], [[6, -39], [6.5, -22], [6, -7]]] },
-  dunk: { c: 0, lift: 4, R: [[12.5, -68], [14, -82], [11, -92]], L: [[-12.5, -68], [-19, -59], [-22, -50]], ball: [10.5, -96.5], hold: true,
+  stand: { c: 0, lift: 0, lean: -1.5, R: [[13, -68], [19, -56], [18.5, -44]], L: [[-13, -68], [-18.5, -57], [-15, -46]], ball: [20.5, -40.5], hold: true,
+    legs: [[[-6, -40], [-8.5, -23], [-9.5, -6]], [[6, -40], [7.5, -23], [8, -6]]] },
+  dribble: { c: 5, lift: 0, lean: 3, R: [[13, -68], [20, -56], [23, -43]], L: [[-13, -68], [-20, -60], [-25, -51]], ball: [24, -13], hold: false,
+    legs: [[[-6, -35], [-12, -21], [-11, -6]], [[6, -35], [11, -22], [12, -6]]] },
+  defend: { c: 7, lift: 0, lean: 0, R: [[13, -68], [22, -61], [28, -69]], L: [[-13, -68], [-23, -63], [-30, -58]], ball: [0, 0], hold: false,
+    legs: [[[-6, -33], [-14, -21], [-15, -6]], [[6, -33], [14, -21], [15, -6]]] },
+  shoot: { c: 1, lift: 0, lean: 0, R: [[12.5, -68], [16, -82], [6.5, -93]], L: [[-12.5, -68], [-12, -81], [-2, -93.5]], ball: [3, -97.5], hold: true,
+    legs: [[[-6, -39], [-7, -22], [-7, -7]], [[6, -39], [7.5, -22], [7.5, -7]]] },
+  dunk: { c: 0, lift: 4, lean: 0, R: [[12.5, -68], [14, -82], [11, -92]], L: [[-12.5, -68], [-19, -59], [-22, -50]], ball: [10.5, -96.5], hold: true,
     legs: [[[-6, -44], [-10, -28], [-12.5, -14]], [[6, -44], [8, -31], [4.5, -18]]] },
 };
 
@@ -169,7 +169,7 @@ export function drawPlayer(o) {
   let top = '';
   if (o.ball && pose !== 'dribble' && pose !== 'defend') top += ballSVG(P.ball[0], P.ball[1], 5);
   top += hand(P.L[2]) + hand(P.R[2]);
-  s += `<g transform="translate(0 ${up})">${t}${top}</g>`;
+  s += `<g transform="translate(0 ${up})${P.lean ? ` rotate(${P.lean} 0 -44)` : ''}">${t}${top}</g>`;
   if (o.ball && pose === 'dribble') s += `<path d="M${P.ball[0] - 1},${P.ball[1] - 7}l-1.5,-5M${P.ball[0] + 1.5},${P.ball[1] - 7}l1,-5" stroke="#fff" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round"/>` + ballSVG(P.ball[0], P.ball[1], 5);
   return o.size && o.size !== 1 ? `<g transform="scale(${o.size})">${s}</g>` : s;
 }
@@ -245,6 +245,13 @@ function crowdSVG(home, away, isHome) {
     }
   }
   return s;
+}
+
+/** Abreviatura de marcador: el nombre si es corto; si no, 3 letras («Real Madrid» → RMA, «Esparreguera» → ESP). @param {string} n */
+export function abbr(n) {
+  if (n.length <= 7) return n;
+  const w = n.split(/\s+/);
+  return (w.length > 1 ? w[0][0] + w[w.length - 1].slice(0, 2) : n.slice(0, 3)).toUpperCase();
 }
 
 /** Pinta la pista, el público, la canasta y los dos jugadores al empezar (o retomar) un partido.
@@ -337,9 +344,9 @@ export function buildScene(S, C) {
   box.style.setProperty('--yc', SESE_KIT[0]);
   $('ybN').textContent = S.P.name;
   $('rbN').textContent = T.star.name;
-  $('nR').textContent = T.short || T.name;
+  const sh = T.short || T.name;
+  $('nR').innerHTML = `<span class="nfull">${esc(sh)}</span><span class="nabbr">${esc(abbr(sh))}</span>`;
   $('nR').title = T.name;
-  $('nR').classList.toggle('long', (T.short || T.name).length > 8);
   const cR = document.getElementById('cR'), cY = document.getElementById('cY');
   if (cR) cR.style.background = T.col[0];
   if (cY) cY.style.background = SESE_KIT[0];
@@ -466,7 +473,7 @@ export function playFx(S, a) {
     } else {
       const hb = ballAt('shoot'), from = /** @type {Pt} */([Rv[0] - 12 + hb[0] * sr, Rv[1] + 5 + hb[1] * sr]);
       setTimeout(() => { if (scn && scn.gen === gen) poses('defend', 'shoot', false, false); }, 240);
-      fly(fade(arcFrames(from, [-30, 300], 70, 1.2, 5)), 720, 260);
+      fly(fade(arcFrames(from, [392, 120], 46, 1.2, 1.7)), 700, 260); // sale por la derecha, hacia su canasta
       if (made) {
         move('gY', [{ transform: 'none' }, { transform: `translateX(${-7 / sy}px)`, opacity: .55 }, { transform: `translateX(${5 / sy}px)` }, { transform: 'none', opacity: 1 }], 420, 700);
         if (three) setTimeout(shake, 760);

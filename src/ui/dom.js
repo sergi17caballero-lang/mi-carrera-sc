@@ -14,6 +14,3 @@ export function modal(html, o = {}) {
 }
 export function closeModal() { $('ov').hidden = true; }
 export const isModalOpen = () => !$('ov').hidden;
-
-/** Botón de ancho completo. @param {string} text @param {string} attrs @param {boolean} [main] */
-export const wideBtn = (text, attrs, main = false) => `<button class="btn ${main ? 'main ' : ''}wide full" ${attrs}>${text}</button>`;

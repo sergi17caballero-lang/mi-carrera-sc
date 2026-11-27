@@ -6,6 +6,7 @@ import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import { esc } from './dom.js';
 import { playerFigure, teamCrest } from './homeView.js';
+import { ico } from './parts.js';
 import { app } from './state.js';
 import { boostPicker } from './shopView.js';
 import { wallet } from '../core/shop.js';
@@ -62,13 +63,13 @@ export function seasonTab(C) {
       style="left:${p.x}px;top:${p.y}px;--c:${col[0]};--t:${col[1]}" aria-label="${esc(n.label)}${t ? ' contra ' + esc(t.name) : ''}"
       aria-pressed="${selected(nodes).key === n.key}">
       <span class="st">${n.status === 'out' ? '' : starsTxt(g ? g.stars : 0)}</span>
-      <span class="disc">${n.key === 'F' ? '🏆' : n.status === 'out' ? '✕' : n.short}</span>${chip}</button>`;
+      <span class="disc">${n.key === 'F' ? ico('trophy') : n.status === 'out' ? '✕' : n.short}</span>${chip}</button>`;
   }).join('');
 
   let avatar = '';
   if (avatarAt >= 0) {
     const p = pts[avatarAt], side = p.x > W / 2 ? -1 : 1, start = from >= 0 ? pts[from] : p, sSide = start.x > W / 2 ? -1 : 1;
-    avatar = `<div class="avatar" id="avatar" style="left:${start.x + sSide * 52}px;top:${start.y}px" data-x="${p.x + side * 52}" data-y="${p.y}">
+    avatar = `<div class="avatar" id="avatar" style="left:${start.x + sSide * 62}px;top:${start.y}px" data-x="${p.x + side * 62}" data-y="${p.y}">
       ${playerFigure(C, 'dribble', 'avfig')}</div>`;
   }
 
@@ -97,7 +98,7 @@ function detail(C, n, nodes) {
   const objectives = (/** @type {number} */ got) => `<ul class="goals">
      <li class="${got >= 1 ? 'ok' : ''}"><b>★</b> Ganar</li>
      <li class="${got >= 2 ? 'ok' : ''}"><b>★★</b> Ganar de 10+</li>
-     <li class="${got >= 3 ? 'ok' : ''}"><b>★★★</b> …y ${t ? esc(t.star.name) : 'su estrella'}, 0 puntos con su firma</li></ul>`;
+     <li class="${got >= 3 ? 'ok' : ''}"><b>★★★</b> …y que ${t ? esc(t.star.name) : 'su estrella'} no anote con su jugada estrella</li></ul>`;
   const head = `<b>${esc(n.label)}${t ? ` · ${where} vs ${esc(t.name)}` : ''}</b>`;
   // Sin partido para ti (fuera del playoff o eliminado): cerrar la temporada desde cualquier tarjeta
   const noMore = !nodes.some(x => x.status === 'current') && s.phase !== 'end';

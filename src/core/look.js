@@ -68,11 +68,12 @@ export function buyDetail(C, id) {
 }
 
 /** Los detalles con su precio y su estado, para pintarlos.
- * @param {Career} C @returns {{id: DetailId, name:string, desc:string, cost:number, owned:boolean, on:boolean, can:boolean}[]} */
+ * can = te llegan las ★ para comprarlo; short = cuántas ★ te faltan (0 si te llegan o ya lo tienes).
+ * @param {Career} C @returns {{id: DetailId, name:string, desc:string, cost:number, owned:boolean, on:boolean, can:boolean, short:number}[]} */
 export function detailOffers(C) {
   const L = lookOf(C), w = wallet(C);
   return DETAILS.map(d => {
     const owned = ownsDetail(C, d.id);
-    return { ...d, owned, on: d.id === 'shoes' ? L.shoes !== LOOK_DEFAULT.shoes : !!L[d.id], can: !owned && w >= d.cost };
+    return { ...d, owned, on: d.id === 'shoes' ? L.shoes !== LOOK_DEFAULT.shoes : !!L[d.id], can: !owned && w >= d.cost, short: owned ? 0 : Math.max(0, d.cost - w) };
   });
 }
