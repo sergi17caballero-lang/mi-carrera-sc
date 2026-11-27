@@ -23,6 +23,15 @@ export function spr(c, num, skin, ball) {
   ${ball ? '<circle cx="22" cy="-34" r="7" fill="#f26b1d" stroke="#1b1c20" stroke-width="1.2"/><path d="M15 -34 H29 M22 -41 V-27" stroke="#1b1c20" stroke-width="1"/>' : ''}`;
 }
 
+/** Aspecto por defecto del jugador (v6: contrato con la personalización; ver docs/v6-videojuego.md). */
+export const DEFAULT_LOOK = { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14', beard: false, band: false, wrist: false, sleeve: false, shoes: '#f4f1ea' };
+/** Jugador en SVG (contenido de un <g>, con los pies en 0,0). PROVISIONAL: el equipo de Arte de pista lo sustituye manteniendo la firma.
+ * @param {{kit?: [string,string], num?: number|string, look?: Partial<typeof DEFAULT_LOOK>, ball?: boolean, pose?: 'stand'|'dribble'|'shoot'|'dunk', size?: number}} o */
+export function drawPlayer(o) {
+  const look = { ...DEFAULT_LOOK, ...(o.look || {}) };
+  return spr(o.kit || SESE_KIT, o.num ?? '', look.skin, !!o.ball);
+}
+
 /** Distancia entre dos colores hex (para no repetir el azul del SESE). @param {string} a @param {string} b */
 function colorDist(a, b) {
   const hx = /** @param {string} c */ c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = hx(a), B = hx(b);

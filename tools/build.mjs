@@ -40,9 +40,9 @@ const js = `(() => {\n'use strict';\n${order.map(m => m.code).join('\n\n')}\n})(
 if (/<\/script/i.test(js)) throw new Error('El código contiene </script>');
 new Function(js); // comprobación de sintaxis
 
-const css = readFileSync(resolve(root, 'src/styles.css'), 'utf8');
+// Cada hoja de estilos local (<link rel="stylesheet" href="src/….css">) se mete dentro del HTML.
 let html = readFileSync(resolve(root, 'index.html'), 'utf8')
-  .replace('<link rel="stylesheet" href="src/styles.css">', () => `<style>\n${css}</style>`)
+  .replace(/<link rel="stylesheet" href="(src\/[^"]+\.css)">/g, (_, p) => `<style>\n${readFileSync(resolve(root, p), 'utf8')}</style>`)
   .replace(/<!-- BUILD:SCRIPT -->[\s\S]*<!-- \/BUILD:SCRIPT -->/, () => `<script>\n${js}\n</script>`);
 
 mkdirSync(resolve(root, 'dist'), { recursive: true });
