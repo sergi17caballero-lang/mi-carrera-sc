@@ -31,6 +31,7 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/plan-v1.md` | Replanificación y v1 (objetivo, fases, criterios) |
 | `docs/v2-arbol-movimientos.md` | v2: ventaja y debilidad por movimiento, plan de partido, compra con ★, maestría |
 | `docs/v4-arbol-ligas.md` | v4: árbol por facetas y especialización (cerrada) |
+| `docs/v5-menu.md` | **v5 (actual):** menú principal, «Mi jugador» y personalización |
 | `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
 
 ## Estado (27/11/2026)
@@ -40,7 +41,7 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 - **Entrega 1 probada por un tester:** todo bien y el árbol se entiende. **Entrega 2 hecha (27/11/2026)**: niveles 3–4, la ventaja y la debilidad comparadas con la media de la liga, perfiles de estrellas de 1ª FEB y ACB.
 - **Entrega 3 hecha (27/11/2026)**: élite y especialización (definitiva, ★15/★20). La defensa rival pesa igual que tu atributo (`DIFF.defW` 0,8) y todas las ligas están en el 53–64 %.
 - **v4 ✅ cerrada (27/11/2026)**, tras la prueba de Sergi. Al final se añadió que en Euroliga y NBA, si dominas, los rivales se refuerzan cada verano (`DIFF.lateGrowth`), y que simular resta fuerza (`DIFF.simPen`).
-- **Siguiente paso: v5.** Candidata: el **menú principal** (idea de Sergi). Se diseña y Sergi lo revisa antes de programarlo.
+- **v5 en diseño: menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`), diseño aprobado; entrega 1 hecha (Inicio, barra abajo, Opciones, Cómo se juega), pendiente de publicar. 3 entregas: menú y barra; Mi jugador; personalización.
 - Pendientes con testers: una temporada entera de 2ª FEB (v3), y saber si el tester entiende qué movimiento domina más (maestría).
 
 ## Comandos

@@ -2,6 +2,16 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
+## [Sin publicar] · v5: menú principal, «Mi jugador» y personalización (`docs/v5-menu.md`)
+- 27/11/2026: diseño aprobado por Sergi. Personalización dentro de la v5; equipación siempre del SESE; piel, pelo y barba gratis, y los detalles por ★3–5.
+- **Entrega 1 (27/11/2026):**
+  - Al abrir una carrera se llega al **Inicio**: carta del jugador, botón grande «▶ Jugar» (o «Continuar el partido», o «Cerrar temporada»), «Simular», tarjetas hacia Modo carrera, Mi jugador, Árbol y Liga, y Opciones.
+  - **Barra abajo**, siempre visible fuera del partido: Inicio · Carrera · Jugador · Árbol · Liga. Sustituye a las pestañas de arriba.
+  - **Opciones:** modo automático, claro u oscuro (se guarda en el navegador), copia de seguridad, cambiar de carrera y Cómo se juega.
+  - **Cómo se juega:** 8 apartados cortos. La primera vez, el Inicio lo enlaza.
+  - Comprobado en un móvil de 360 px y en ordenador: sin errores, sin moverse de lado, en claro y en oscuro. De la lista de carreras al plan de partido, 2 toques.
+  - Sin cambios de reglas: jugador nuevo, base 57,3 % y pívot 62,4 % (v4.1: 57,7 y 62,3); quien llega a la NBA, 49 / 53 % (igual).
+
 ## [4.0] · 27/11/2026 · v4 cerrada: árbol por facetas y especialización (`docs/v4-arbol-ligas.md`)
 - 27/11/2026: diseño y tabla de movimientos aprobados por Sergi. La entrega 1 incluye también «Tiro tras bloqueo» (base) y «Palmeo» (pívot) para que los niveles 1–2 no tengan huecos.
 - Herramientas: `balance`, `entry` y `career` no mostraban nada en Windows (la comprobación de «lo he lanzado directamente» fallaba). Corregido; en Linux funciona igual.

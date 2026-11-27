@@ -173,3 +173,26 @@ kbd{display:none;float:right;font:600 11px/1.6 Inter,sans-serif;border:1px solid
 .opt.tlink{display:block;width:100%;margin-top:6px}
 .tn.s-closed{opacity:.4;border-style:dashed}.tn.s-closed small{color:var(--ko)}
 .warnb{color:var(--ko);font-size:14px}
+/* v5 · Inicio, Opciones y barra de abajo */
+.hubhead{margin:0 0 8px;font-size:13px}
+.pcard{display:flex;align-items:center;gap:12px;background:var(--board);color:#f4f1ea;border-radius:16px;padding:10px 14px 10px 6px}
+.pcard .fig{width:72px;height:112px;flex:none;background:radial-gradient(circle at 50% 70%,#ffffff22,transparent 70%)}
+.pcard small{display:block;color:#c9c5bc;font-size:13px;margin-top:2px}
+.pname{font:800 24px/1.05 'Saira Condensed',sans-serif;display:block}
+.playrow{display:flex;gap:8px;margin:12px 0 4px}
+.btn.play{flex:1;min-height:64px;font-size:20px;margin:12px 0 4px;width:100%}
+.playrow .btn.play{margin:0}
+.btn.play small{display:block;font-size:13px;font-weight:500;opacity:.9}
+.btn.sim{flex:none;min-height:64px;font-size:14px}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hcard{display:flex;flex-direction:column;gap:2px;min-height:92px}
+.hcard.wide{width:100%;margin-top:8px;min-height:0}
+.hico{font-size:24px;line-height:1}
+.pick.three{grid-template-columns:repeat(3,1fr)}.pick.three .opt{text-align:center;padding:10px 4px;font-size:14px}
+.opt.help{cursor:default}.opt.help p{font-size:15px}
+.bnav{position:sticky;bottom:-18px;z-index:4;display:flex;margin:14px -18px -18px;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;font:600 11px/1.2 Inter,sans-serif;color:var(--soft);background:none;border:0;border-radius:10px;padding:6px 2px;min-height:52px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bnav .bico{font-size:20px;line-height:1;position:relative}
+.bnav .bico .badge{position:absolute;top:-6px;left:60%;font-size:10px;padding:0 5px;background:var(--ball);color:#fff;margin:0}
+.bnav button[aria-current=page]{color:var(--ball);background:color-mix(in srgb,var(--ball) 12%,transparent)}
+@media (min-width:900px){.bnav{bottom:-24px;margin:16px -24px -24px}}

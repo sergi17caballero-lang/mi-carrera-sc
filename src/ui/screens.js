@@ -13,6 +13,7 @@ import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
 import { progressHTML, jornadaHTML, resLine, moveCard, treeLink } from './parts.js';
 import { treeTab } from './treeView.js';
+import { homeTab, optionsTab, helpTab } from './homeView.js';
 import { TREE } from '../data/tree.js';
 import { seasonTab, afterRender, starsTxt } from './seasonMap.js';
 import { app, career } from './state.js';
@@ -50,7 +51,7 @@ export function deleteSlot(i) {
 }
 /** @param {number} i */
 export function openSlot(i) {
-  const c = store.slots[i]; if (!c) return; app.cur = i; app.C = K.migrate(c); app.delAsk = -1;
+  const c = store.slots[i]; if (!c) return; app.cur = i; app.C = K.migrate(c); app.delAsk = -1; app.tab = 'inicio';
   if (!resumeMatch()) showHub(); // con un partido a medias, se vuelve directamente a la pista
 }
 export function createCareer() {
@@ -58,12 +59,14 @@ export function createCareer() {
   const n = /** @type {HTMLInputElement} */($('fN')).value.trim() || 'Jugador';
   const dn = Math.max(0, Math.min(99, parseInt(/** @type {HTMLInputElement} */($('fD')).value) || 0));
   app.cur = app.newForm; app.C = K.newCareer(n, dn, app.newPos); app.newForm = false;
-  SE.newSeason(app.C); save(); showHub();
+  SE.newSeason(app.C); save(); app.tab = 'inicio'; showHub(true);
 }
 
 /* ---------- Ficha ---------- */
-/** Ficha con pestañas: Temporada (mapa), Jugador y Liga. */
-export function showHub() {
+/** Secciones de la barra de abajo (v5). Opciones y Cómo se juega se abren desde el Inicio. */
+const NAV = /** @type {[import('./state.js').Tab, string, string][]} */ ([['inicio', '🏠', 'Inicio'], ['mapa', '🏀', 'Carrera'], ['jugador', '👤', 'Jugador'], ['arbol', '🌳', 'Árbol'], ['tienda', '🛒', 'Tienda'], ['liga', '🏆', 'Liga']]);
+/** Ficha (v5): Inicio con el menú principal, las secciones y la barra de abajo. */
+export function showHub(fresh = false) {
   const C = career();
   if (!C.sea) { SE.newSeason(C); save(); }
   const s = SE.sea(C);
@@ -71,23 +74,25 @@ export function showHub() {
   app.S = null; app.plan = null;
   if (app.tab === 'arbol' && !TREE[C.pos]) app.tab = 'jugador';
   const tab = app.tab;
-  const tabs = /** @type {[import('./state.js').Tab, string][]} */ ([['mapa', 'Temporada'], ['jugador', 'Jugador'], ['arbol', 'Árbol'], ['tienda', 'Tienda'], ['liga', 'Liga']])
-    .filter(([k]) => (k !== 'tienda' || FEATURES.shop) && (k !== 'arbol' || TREE[C.pos]));
-  if (app.tab === 'tienda' && !FEATURES.shop) app.tab = 'mapa';
-  const body = tab === 'jugador' ? playerTab(C) : tab === 'arbol' ? treeTab(C) : tab === 'liga' ? leagueTab(C) : tab === 'tienda' ? shopTab(C) : seasonTab(C);
+  const nav = NAV.filter(([k]) => (k !== 'tienda' || FEATURES.shop) && (k !== 'arbol' || TREE[C.pos]));
+  if (app.tab === 'tienda' && !FEATURES.shop) app.tab = 'inicio';
+  const body = tab === 'jugador' ? playerTab(C) : tab === 'arbol' ? treeTab(C) : tab === 'liga' ? leagueTab(C) : tab === 'tienda' ? shopTab(C)
+    : tab === 'mapa' ? seasonTab(C) : tab === 'opciones' ? optionsTab() : tab === 'ayuda' ? helpTab() : homeTab(C);
   const w = SH.wallet(C), canBuy = K.availableAtks(C).filter(a => K.buyable(C, a) && moveCost(a) <= w).length;
+  // Opciones y Cómo se juega cuelgan del Inicio: en la barra se marca Inicio.
+  const on = tab === 'opciones' || tab === 'ayuda' ? 'inicio' : tab;
+  const badge = /** @param {string} k */ k => k === 'jugador' && C.free ? `<span class="badge">+${C.free}</span>` : k === 'tienda' && w ? `<span class="badge">★${w}</span>` : k === 'arbol' && canBuy ? `<span class="badge">${canBuy}</span>` : '';
   modal(`<div class="hub">
-   <h1>${esc(C.name)} · #${esc(C.dorsal)}</h1><p class="sub">${C.pos}${C.branch ? ' ' + esc(C.branch) : ''} · SESE · ${LEAGUES[C.lg].name}</p>
-   <div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k === 'jugador' && C.free ? ` <span class="badge">+${C.free}</span>` : ''}${k === 'tienda' && w ? ` <span class="badge">★${w}</span>` : ''}${k === 'arbol' && canBuy ? ` <span class="badge">🔓${canBuy}</span>` : ''}</button>`).join('')}</div>
+   ${tab === 'inicio' ? '' : `<p class="sub hubhead">${esc(C.name)} · #${esc(C.dorsal)} · ${C.pos} · ${LEAGUES[C.lg].name}</p>`}
    <div class="tabbody t-${tab}">${body}</div>
-   <div class="hubfoot"><button class="btn center" data-go="backup">Copia de seguridad</button><button class="btn center" data-go="slots">Cambiar de carrera</button></div>
-   </div>`, { keepScroll: tab !== 'mapa' || app.keepMapScroll });
+   <nav class="bnav" aria-label="Secciones">${nav.map(([k, ico, n]) => `<button data-tab="${k}" aria-current="${on === k ? 'page' : 'false'}"><span class="bico">${ico}${badge(k)}</span>${n}</button>`).join('')}</nav>
+   </div>`, { keepScroll: !fresh && (tab !== 'mapa' || app.keepMapScroll) });
   app.hubMsg = '';
   if (tab === 'mapa') afterRender();
 }
 /** @param {import('./state.js').Tab} t */
 export function setTab(t) {
-  app.tab = t; app.mapSel = ''; app.treeSel = ''; showHub();
+  app.tab = t; app.mapSel = ''; app.treeSel = ''; showHub(true);
   // El árbol va de la 3ª FEB (abajo) a la NBA (arriba): se abre centrado en lo que puedes desbloquear o, si no, en tu liga.
   if (t === 'arbol') { const n = document.querySelector('#modal .tn.sel') || [...document.querySelectorAll('#modal .tn')].pop(); if (n) n.scrollIntoView({ block: 'center' }); }
 }

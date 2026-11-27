@@ -4,6 +4,7 @@ import * as SC from './ui/screens.js';
 import * as MV from './ui/matchView.js';
 import { closeModal, isModalOpen } from './ui/dom.js';
 import { app } from './ui/state.js';
+import { applyTheme, setTheme } from './ui/theme.js';
 
 /** @typedef {import('./types').Plan} Plan */
 
@@ -16,7 +17,8 @@ const GO = {
   sim: SC.simulateMine,
   rest: SC.simulateRest,
   nextsea: SC.startNextSeason,
-  slots: () => { app.newForm = false; SC.showSlots(); },
+  slots: () => { app.newForm = false; applyTheme();
+SC.showSlots(); },
   backup: () => SC.showBackup(),
   bkcopy: SC.copyBackup,
   import: () => SC.showImport(),
@@ -29,6 +31,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.go && GO[d.go]) return GO[d.go]();
   if (d.tab) return SC.setTab(/** @type {import('./ui/state.js').Tab} */(d.tab));
+  if (d.themeSet) { setTheme(d.themeSet); return SC.showHub(); }
   if (d.buy) return SC.buyBoost(d.buy);
   if (d.perm) return SC.buyPerm(d.perm);
   if (d.boost) return SC.toggleBoost(d.boost);
