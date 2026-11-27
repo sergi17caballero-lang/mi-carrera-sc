@@ -41,11 +41,11 @@ export const DEFAULT_LOOK = { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d1
 /** Brazos de cada postura (hombro, codo, mano), en coordenadas del tronco; c = cuánto se agacha; lift = salto.
  * @type {Record<Pose, {c:number, lift:number, lean:number, R:Pt[], L:Pt[], ball:Pt, hold:boolean, legs:Pt[][]}>} */
 const POSE = {
-  stand: { c: 0, lift: 0, lean: -1.5, R: [[13, -68], [19, -56], [18.5, -44]], L: [[-13, -68], [-18.5, -57], [-15, -46]], ball: [20.5, -40.5], hold: true,
-    legs: [[[-6, -40], [-8.5, -23], [-9.5, -6]], [[6, -40], [7.5, -23], [8, -6]]] },
+  stand: { c: 3, lift: 0, lean: -1.5, R: [[13, -68], [21.5, -59], [15, -50]], L: [[-13, -68], [-21.5, -59], [-14.5, -51]], ball: [16.5, -45.5], hold: true,
+    legs: [[[-6, -37], [-11, -21.5], [-11.5, -6]], [[6, -37], [10.5, -21.5], [11, -6]]] },
   dribble: { c: 5, lift: 0, lean: 3, R: [[13, -68], [20, -56], [23, -43]], L: [[-13, -68], [-20, -60], [-25, -51]], ball: [24, -13], hold: false,
     legs: [[[-6, -35], [-12, -21], [-11, -6]], [[6, -35], [11, -22], [12, -6]]] },
-  defend: { c: 7, lift: 0, lean: 0, R: [[13, -68], [22, -61], [28, -69]], L: [[-13, -68], [-23, -63], [-30, -58]], ball: [0, 0], hold: false,
+  defend: { c: 7, lift: 0, lean: 0, R: [[13, -68], [23, -63], [26, -75]], L: [[-13, -68], [-23, -60], [-31, -55]], ball: [0, 0], hold: false,
     legs: [[[-6, -33], [-14, -21], [-15, -6]], [[6, -33], [14, -21], [15, -6]]] },
   shoot: { c: 1, lift: 0, lean: 0, R: [[12.5, -68], [16, -82], [6.5, -93]], L: [[-12.5, -68], [-12, -81], [-2, -93.5]], ball: [3, -97.5], hold: true,
     legs: [[[-6, -39], [-7, -22], [-7, -7]], [[6, -39], [7.5, -22], [7.5, -7]]] },
@@ -132,14 +132,17 @@ export function drawPlayer(o) {
   <path d="M-15,-28.6Q-8.6,-27 -2.2,-28.6M2.2,-28.6Q8.6,-27 15,-28.6" stroke="${k1}" stroke-width=".9" fill="none" opacity=".8"/>`;
   // Hombros (piel que asoma por la sisa)
   t += `<path d="M-15.5,-60Q-17.6,-71.2 -10,-74.2L10,-74.2Q17.6,-71.2 15.5,-60Z" fill="${sk}" stroke="${OL}" stroke-opacity=".55" stroke-width=".8"/>`;
-  // Brazos (detrás de la camiseta salvo las manos)
+  // Brazos: el brazo va detrás de la camiseta; el antebrazo, delante (así las manos pueden ir por delante del cuerpo)
   const arm = /** @param {Pt[]} a @param {boolean} sleeve */ (a, sleeve) => {
-    let r = limb([a[0], a[1]], 6, sk) + limb([a[1], a[2]], 5.2, sk);
-    if (sleeve) r += `<path d="M${lerp(a[0], a[1], .25)}L${a[1]}L${lerp(a[1], a[2], .82)}" stroke="#151922" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${lerp(a[0], a[1], .3)}L${a[1]}" stroke="#fff" stroke-opacity=".14" stroke-width="1.4" fill="none" transform="translate(-1 0)"/>`;
-    if (L.wrist) r += `<path d="M${lerp(a[1], a[2], .66)}L${lerp(a[1], a[2], .86)}" stroke="${OL}" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .66)}L${lerp(a[1], a[2], .86)}" stroke="#f4f1ea" stroke-width="5.8" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .76)}L${lerp(a[1], a[2], .78)}" stroke="${k0}" stroke-width="5.9"/>`;
-    return r;
+    let u = limb([a[0], a[1]], 6.6, sk), f = limb([a[1], a[2]], 5.4, sk);
+    if (sleeve) { u += `<path d="M${lerp(a[0], a[1], .25)}L${a[1]}" stroke="#151922" stroke-width="6.2" stroke-linecap="round"/>`; f += `<path d="M${a[1]}L${lerp(a[1], a[2], .82)}" stroke="#151922" stroke-width="5.8" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .1)}L${lerp(a[1], a[2], .7)}" stroke="#fff" stroke-opacity=".14" stroke-width="1.3" transform="translate(-.8 0)"/>`; }
+    if (L.wrist) f += `<path d="M${lerp(a[1], a[2], .66)}L${lerp(a[1], a[2], .86)}" stroke="${OL}" stroke-opacity=".5" stroke-width="7.2" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .66)}L${lerp(a[1], a[2], .86)}" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/><path d="M${lerp(a[1], a[2], .76)}L${lerp(a[1], a[2], .78)}" stroke="${k0}" stroke-width="6.1"/>`;
+    return [u, f];
   };
-  t += arm(P.L, !!L.sleeve) + arm(P.R, false);
+  const [uL, fL] = arm(P.L, !!L.sleeve), [uR, fR] = arm(P.R, false);
+  // Hombros con volumen (deltoides)
+  const delt = /** @param {number} x */ x => `<circle cx="${x}" cy="-67.4" r="4.1" fill="${sk}" stroke="${OL}" stroke-opacity=".55" stroke-width=".8"/><circle cx="${x - .9}" cy="-68.6" r="1.6" fill="#fff" opacity=".16"/>`;
+  t += uL + uR + delt(-13.6) + delt(13.6);
   // Trenzas largas (por detrás de la cabeza, sobre los hombros)
   if (L.hair === 'braids') for (const x of [-5.6, -3.4, 3.4, 5.6]) t += `<path d="M${x},-80Q${x * 1.25},-74 ${x * 1.4},-66.5" stroke="${L.hairColor}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-dasharray="1.5 .5"/>`;
   // Camiseta de tirantes con dorsal y ribetes
@@ -150,6 +153,7 @@ export function drawPlayer(o) {
   <path d="M10,-73.5Q10.6,-64 15.5,-60.5M-10,-73.5Q-10.6,-64 -15.5,-60.5" stroke="${k1}" stroke-width="1.3" fill="none"/>
   <path d="M15.2,-59.6L13.9,-45.6M-15.2,-59.6L-13.9,-45.6" stroke="${k1}" stroke-width="1.7" opacity=".9"/>
   <text x="0" y="-49.2" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${String(o.num ?? '').length > 1 ? 11.5 : 12.5}" fill="${k1}" stroke="${k0D}" stroke-width=".7" paint-order="stroke">${o.num ?? ''}</text>`;
+  t += fL + fR;
   // Cuello y cabeza
   t += `<path d="M-3.4,-77.5L-3.7,-71.6Q0,-68.8 3.7,-71.6L3.4,-77.5Z" fill="${sk}" stroke="${OL}" stroke-opacity=".5" stroke-width=".6"/><path d="M-3.4,-75.5Q0,-73.2 3.4,-75.5L3.5,-73.6Q0,-71.6 -3.5,-73.6Z" fill="${skD}" opacity=".6"/>`;
   let hd = `<ellipse cx="-6.2" cy="-81.2" rx="1.35" ry="2.1" fill="${sk}" stroke="${OL}" stroke-opacity=".5" stroke-width=".5"/><ellipse cx="6.2" cy="-81.2" rx="1.35" ry="2.1" fill="${skD}" stroke="${OL}" stroke-opacity=".5" stroke-width=".5"/>
@@ -165,10 +169,17 @@ export function drawPlayer(o) {
   if (L.band) hd += `<path d="M-6.6,-85.3Q0,-87.7 6.6,-85.3L6.7,-83.3Q0,-85.7 -6.7,-83.3Z" fill="#f4f1ea" stroke="${OL}" stroke-opacity=".45" stroke-width=".5"/><path d="M-6.6,-84.4Q0,-86.7 6.6,-84.4" stroke="${k0}" stroke-width=".6" fill="none"/>`;
   t += `<g transform="translate(0 -75) scale(1.15) translate(0 75)">${hd}</g>`; // cabeza algo grande: se lee mejor en pequeño
   // Balón y manos (las manos encima del balón cuando lo sujeta)
-  const hand = /** @param {Pt} h */ h => `<circle cx="${h[0]}" cy="${h[1]}" r="2.8" fill="${sk}" stroke="${OL}" stroke-opacity=".55" stroke-width=".7"/>`;
+  const hand = /** @param {Pt[]} a */ a => {
+    const h = a[2]; let r = '';
+    if (pose === 'defend') { // mano abierta: dedos hacia fuera del codo
+      const ang = Math.atan2(h[1] - a[1][1], h[0] - a[1][0]);
+      for (const d of [-.55, -.18, .18, .55]) r += `<path d="M${h[0]},${h[1]}l${(Math.cos(ang + d) * 4.4).toFixed(2)},${(Math.sin(ang + d) * 4.4).toFixed(2)}" stroke="${OL}" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/><path d="M${h[0]},${h[1]}l${(Math.cos(ang + d) * 4.4).toFixed(2)},${(Math.sin(ang + d) * 4.4).toFixed(2)}" stroke="${sk}" stroke-width="1.5" stroke-linecap="round"/>`;
+    }
+    return r + `<circle cx="${h[0]}" cy="${h[1]}" r="3" fill="${sk}" stroke="${OL}" stroke-opacity=".55" stroke-width=".7"/>`;
+  };
   let top = '';
   if (o.ball && pose !== 'dribble' && pose !== 'defend') top += ballSVG(P.ball[0], P.ball[1], 5);
-  top += hand(P.L[2]) + hand(P.R[2]);
+  top += hand(P.L) + hand(P.R);
   s += `<g transform="translate(0 ${up})${P.lean ? ` rotate(${P.lean} 0 -44)` : ''}">${t}${top}</g>`;
   if (o.ball && pose === 'dribble') s += `<path d="M${P.ball[0] - 1},${P.ball[1] - 7}l-1.5,-5M${P.ball[0] + 1.5},${P.ball[1] - 7}l1,-5" stroke="#fff" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round"/>` + ballSVG(P.ball[0], P.ball[1], 5);
   return o.size && o.size !== 1 ? `<g transform="scale(${o.size})">${s}</g>` : s;

@@ -74,7 +74,7 @@ export function treeTab(C) {
   }
 
   return `<div class="wallet"><span class="gold big">★ ${wallet(C)}</span><small>${spTxt} · ${mine}/${MAX_MOVES} movimientos · media ${Math.round(pav(C))}</small></div>
-   <div class="tree"><div class="thead tcorner"></div>${T.map(f => `<div class="thead">${esc(f.name)}</div>`).join('')}${rows}</div>
+   <div class="tree"><div class="thead tcorner">Liga</div>${T.map(f => `<div class="thead">${esc(f.name)}</div>`).join('')}${rows}</div>
    ${detail(C, T, sel)}
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
    <p class="note">Cada columna es una faceta y cada fila, una liga: abajo la 3ª FEB, arriba la NBA. Un nivel se abre al jugar en esa liga y pide un atributo; dentro de una faceta se va en orden. Hasta la ACB puedes coger las tres facetas; la élite (Euroliga y NBA), solo una.</p>`;
@@ -96,7 +96,7 @@ function detail(C, T, sel) {
   const why = st === 'closed' ? `Tu especialización es ${esc(T[sp].name)}: la élite de esta faceta está cerrada para siempre.`
     : st === 'league' ? `Se abre cuando juegues en ${lg}.`
     : st === 'prev' && typeof prev === 'string' ? `Antes tienes que desbloquear «${esc(findAtk(prev).name)}».`
-    : st === 'attr' ? `Te falta atributo: ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}).` : '';
+    : st === 'attr' ? `Te faltan ${r[1] - C.attr[r[0]]} de ${ANAMES[r[0]]}: pide ${r[1]} y tienes ${C.attr[r[0]]}.` : '';
   const on = C.eq.includes(a.id);
   const action = st === 'own' ? `<button class="btn main" data-eq="${a.id}">${on ? 'Quitar del partido' : 'Llevar al partido'}</button><small class="soft"> Llevas ${C.eq.length}/4</small>`
     : st === 'avail' ? `${firstElite ? `<p class="tight warnb">⚠ Tu especialización será <b>${esc(T[fi].name)}</b>. Las otras facetas se quedan en el nivel ACB para siempre.</p>` : ''}<button class="btn main" data-buymove="${a.id}" ${w >= cost ? '' : 'disabled'}>${firstElite ? `Especializarme en ${esc(T[fi].name)} · ★${cost}` : `Desbloquear ★${cost}`}</button>${w >= cost ? '' : `<small class="soft"> Te faltan ★${cost - w}</small>`}`
@@ -104,6 +104,6 @@ function detail(C, T, sel) {
   return `<div class="opt tdet"><b>${esc(a.name)}</b><small>${where}${l >= ELITE_LEVEL ? ' · ★ élite' : ''}</small>
     <p class="tight">${esc(a.desc || '')}</p>
     <p class="tight">${a.pts} puntos · ${usesFor(C, a.id)} usos por partido${a.good ? ` · <span class="good">mejor ${GOOD[a.good]}</span>` : ''}${a.bad ? ` · <span class="bad">peor ${GOOD[a.bad]}</span>` : ''}</p>
-    <p class="tight soft">Pide ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}) · ★${cost}${st === 'own' ? ` · ${masteryTxt(C, a)}` : ''}</p>
+    <p class="tight soft">${st === 'attr' ? '' : `Pide ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}) · `}Precio ★${cost}${st === 'own' ? ` · ${masteryTxt(C, a)}` : ''}</p>
     ${action}</div>`;
 }

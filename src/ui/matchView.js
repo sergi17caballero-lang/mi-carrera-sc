@@ -124,7 +124,7 @@ export function showPlan(teamId, home) {
    <div class="mgrid">${moves.map(a => planCard(C, a, st)).join('')}</div>
    ${treeLink(C)}
    ${app.hubMsg ? `<p class="mx-note hl">${esc(app.hubMsg)}</p>` : '<p class="mx-note">El tiro básico va siempre. <b class="good">Verde</b>: te favorece contra este rival. <b class="bad">Rojo</b>: te perjudica. «Mucho Físico» o «mucha Defensa» es más que la media de las estrellas de tu liga.</p>'}
-   <div class="mx-row pin"><button class="gbtn main" data-go="kick">Empezar partido</button><button class="gbtn" data-go="hub">Volver</button></div>
+   <div class="mx-row pin"><button class="gbtn main" data-go="kick">Empezar partido</button><button class="gbtn" data-go="hub">← Volver</button></div>
   </div>`, { keepScroll: !!app.plan && document.querySelector('#modal .previa') !== null });
   app.hubMsg = '';
 }
@@ -241,6 +241,10 @@ export function onTimeout(k) {
   if (M.timeout(S, k === 'uso' ? 'uso' : 'cut')) { persist(S); closeModal(); render(); }
 }
 
+/** Fila de tiro con su barra de acierto. @param {string} name @param {number} m @param {number} a */
+const shotRow = (name, m, a) => { const pc = a ? Math.round(m / a * 100) : 0;
+  return `<div class="shot"><span>${name}</span><b>${m}/${a}</b><span class="track"><i style="width:${pc}%"></i></span><em>${a ? pc + ' %' : '—'}</em></div>`; };
+
 function endGame() {
   const S = match(), C = career(), st = S.st;
   const res = M.finishMatch(S, C);
@@ -257,21 +261,22 @@ function endGame() {
      <p class="bigstars">${starsTxt(n)}</p>
      ${n ? `<p class="res-st">+${n} ★ · tienes ★${wallet(C)} para ${FEATURES.shop ? 'gastar en la Tienda' : 'desbloquear movimientos'}</p>` : ''}
    </div>
-   <ul class="goals2">${goals.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('')}</ul>
-   <div class="mx-lbl"><b>${esc(me)}</b><span>SESE vs ${esc(T.name)}</span></div>
-   <div class="boxs">
-     <div><b>${res.pts}</b><small>Puntos<br>(${st.pts} en clave)</small></div>
-     <div><b>${st.m2}/${st.a2}</b><small>Tiros de 2</small></div>
-     <div><b>${st.m3}/${st.a3}</b><small>Triples</small></div>
-     <div><b>${st.ftm}/${st.fta}</b><small>Tiros libres</small></div>
-     <div><b>${st.ast}</b><small>Asistencias</small></div>
-     <div><b>${st.reb}</b><small>Rebotes</small></div>
-     <div><b>${st.to}</b><small>Pérdidas</small></div>
-     <div class="riv"><b>${S.starPts}</b><small>Puntos de ${esc(T.star.name)} (firma)</small></div>
+   <div class="bsg">
+     <div class="bsg-h"><b>${esc(me)}</b><span>Estadísticas · SESE vs ${esc(T.short || T.name)}</span></div>
+     <div class="bsg-k">
+       <div class="pts"><b>${res.pts}</b><small>Puntos</small><em>${st.pts} en clave</em></div>
+       <div><b>${st.ast}</b><small>Asistencias</small></div>
+       <div><b>${st.reb}</b><small>Rebotes</small></div>
+       <div><b>${st.to}</b><small>Pérdidas</small></div>
+     </div>
+     <div class="bsg-s">${shotRow('Tiros de 2', st.m2, st.a2)}${shotRow('Triples', st.m3, st.a3)}${shotRow('Tiros libres', st.ftm, st.fta)}</div>
+     <div class="bsg-r"><span>Puntos de ${esc(T.star.name)} con su jugada estrella</span><b>${S.starPts}</b></div>
    </div>
-   ${jornadaHTML(res.rec)}
-   ${progressHTML(C, res.pr, res.free)}
-   ${res.mastery.map(m => `<p class="mx-mas">⭐ <b>${esc(m.a.name)}: ${'★'.repeat(m.lvl)} ${MASTERY.names[m.lvl - 1]}</b> · +${MASTERY.bonus[m.lvl - 1]} % de acierto con este movimiento.</p>`).join('')}
+   <div class="bsg obj"><div class="bsg-h"><b>Objetivos</b><span>${n}/3 ★</span></div>
+     <ul class="goals2">${goals.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('')}</ul></div>
+   <div class="mx-panel">${jornadaHTML(res.rec)}</div>
+   <div class="mx-panel">${progressHTML(C, res.pr, res.free)}</div>
+   ${res.mastery.map(m => `<p class="mx-mas"><i>★</i><b>${esc(m.a.name)}: ${'★'.repeat(m.lvl)} ${MASTERY.names[m.lvl - 1]}</b> · +${MASTERY.bonus[m.lvl - 1]} % de acierto con este movimiento.</p>`).join('')}
    ${store.canSave ? '' : '<p class="mx-note">Tu navegador no permite guardar: el progreso se perderá al cerrar.</p>'}
    <button class="gbtn main full" data-go="hub">Continuar</button></div>`);
 }
@@ -309,6 +314,7 @@ export function render() {
     + (S.log.map(t => `<p class="${lineSide(t, S)}">${esc(t)}</p>`).join('') || '<p>Elige tu primer ataque.</p>');
   // Cartas de acción
   const acts = $('acts'), ae = document.activeElement, keepFocus = !ae || ae === document.body || acts.contains(ae);
+  acts.style.setProperty('--rows', String(Math.ceil(S.atks.length / 2)));
   const dis = !M.canAct(S);
   const status = S.over ? 'Final del partido' : S.busy ? 'Ataca el rival…' : S.yLeft <= 0 ? 'Fin del cuarto…' : 'Elige tu ataque';
   acts.innerHTML = `<div class="cards-h"><b>Tus jugadas</b><span class="${dis ? '' : 'go'}">${status}</span></div>` + S.atks.map((a, i) => {

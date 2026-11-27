@@ -39,7 +39,7 @@ function bigCard(C) {
     </div>
     <div class="pl-info">
      <span class="kick">${esc(C.pos)} · SESE · ${LEAGUES[C.lg].name}</span>
-     <b class="pname" style="--n:${Math.max(5, C.name.length + 3)}">${esc(C.name)} <span>#${esc(C.dorsal)}</span></b>
+     <b class="pname" style="--n:${Math.max(5, C.name.length)}">${esc(C.name)}</b><span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)}</span>
      <div class="hero-meta"><span class="starchip">★ ${SH.wallet(C)}</span></div>
      ${sp ? `<span class="spec">${esc(sp)}</span>` : ''}
      <div class="minis"><div><b>${t.gp}</b><small>Partido${t.gp === 1 ? '' : 's'}</small></div><div><b>${t.w}–${t.gp - t.w}</b><small>V–D</small></div>${t.gp ? `<div><b>${num(perGame(t.pts, t.gp))}</b><small>Puntos por partido</small></div>` : ''}</div>

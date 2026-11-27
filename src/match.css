@@ -119,14 +119,16 @@
 
 /* ---------- Ordenador: marcador arriba, pista a la izquierda, narración y cartas a la derecha ---------- */
 @media (min-width:900px){
-  .game{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(380px,1fr);grid-template-areas:"sb sb" "l r";gap:14px 22px;align-items:start;
+  .game{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(380px,1fr);grid-template-areas:"sb sb" "l r";gap:14px 22px;align-items:stretch;
     padding:0 max(24px,calc((100% - 1300px)/2)) 32px}
   .game>*{max-width:none}
   .sb{grid-area:sb;margin-inline:calc(-1 * max(24px,calc((100% - 1300px)/2)))!important;padding:0 max(24px,calc((100% - 760px)/2))}
   .sb .pts{font-size:50px}.sb-name{font-size:20px}.tchip{height:38px;width:12px}.sb-mid{min-width:150px}.sb-mid>b{font-size:21px}.sb-mid span{font-size:12px}
-  .g-left{grid-area:l;position:sticky;top:92px;display:flex;flex-direction:column;gap:10px}
-  .g-right{grid-area:r;display:flex;flex-direction:column;gap:10px}
-  .ticker{min-height:150px}
+  .g-left{grid-area:l;display:flex;flex-direction:column;gap:10px}
+  .g-right{grid-area:r;display:flex;flex-direction:column;gap:10px;align-self:stretch}
+  .cards{flex:1;grid-template-rows:auto repeat(var(--rows,3),minmax(108px,1fr)) auto}
+  .acard{align-content:center}
+  .ticker{flex:1;min-height:120px}
   .plate b{font-size:20px}.plate small{font-size:12.5px}
   .acard{min-height:108px}.ac-name{font-size:19px}
 }
@@ -166,6 +168,7 @@
 .mx-bg{font-size:13.5px;color:var(--soft)}
 .mx-note{font-size:13px;color:var(--soft);margin:0}
 .mx-mas{margin:0;font-size:14px}
+.mx-row.pin>.gbtn:first-child{flex:2.4;white-space:nowrap}.mx-row.pin>.gbtn:last-child{flex:1;white-space:nowrap;font-size:15px;padding-inline:8px}
 .mx-row{display:flex;gap:8px;margin-top:4px}.mx-row>*{flex:1}
 .gbtn{font:italic 800 17px/1.1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--card2);border:1px solid var(--line);
   min-height:52px;padding:10px 14px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s,transform .12s}
@@ -231,15 +234,36 @@
 .res-score span{display:flex;align-items:center;gap:5px}.res-score span i{width:8px;height:22px;transform:skewX(-12deg)}
 .res .bigstars{margin:6px 0 0}
 .res-st{margin:4px 0 0;font-size:13.5px;color:#ffe08a}
-.goals2{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
-.goals2 li{color:var(--soft);padding:5px 10px;background:var(--card2);border-left:3px solid var(--line)}
-.goals2 li::before{content:'○ '}
-.goals2 li.ok{color:var(--ink);border-left-color:var(--goldb,#f5b301)}.goals2 li.ok::before{content:'★ ';color:var(--goldb,#f5b301)}
-.boxs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.boxs div{background:var(--card2);padding:7px 4px;text-align:center}
-.boxs b{display:block;font:800 22px/1.1 'Saira Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.boxs small{display:block;font-size:10.5px;line-height:1.2;color:var(--soft)}
-.boxs .riv{border-bottom:2px solid var(--ko)}
+/* Gráfico de estadísticas de retransmisión (siempre oscuro, como la tele) */
+.bsg{color:#eef2fa;background:linear-gradient(170deg,#141c30,#0b111d);box-shadow:inset 0 0 0 1px #26324a;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));padding-bottom:10px}
+.bsg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 6px;margin-bottom:10px;
+  background:linear-gradient(100deg,#2f6bff,#1f4fa3 70%,transparent);border-bottom:2px solid #ff6a1a}
+.bsg-h b{font:italic 800 18px/1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.bsg-h span{font:italic 800 12px/1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#c9d6f2}
+.bsg-k{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px;padding:0 10px}
+.bsg-k div{text-align:center;background:#ffffff08;padding:6px 2px;border-bottom:2px solid #33425f}
+.bsg-k b{display:block;font:800 30px/1 'Saira Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.bsg-k small{display:block;font:italic 800 11px/1.2 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#93a0b8;margin-top:2px}
+.bsg-k em{display:block;font:600 10.5px Inter,sans-serif;font-style:normal;color:#ffb020}
+.bsg-k .pts{border-bottom-color:#ff6a1a;background:linear-gradient(#ff6a1a22,#ff6a1a08)}.bsg-k .pts b{font-size:40px;color:#ffb020}
+.bsg-s{display:grid;gap:7px;padding:12px 14px 4px}
+.shot{display:grid;grid-template-columns:88px 44px minmax(0,1fr) 42px;align-items:center;gap:8px;font-size:13px}
+.shot>span:first-child{font:italic 800 13px/1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#c9d6f2}
+.shot b{font:800 18px/1 'Saira Condensed',sans-serif;text-align:right}
+.shot .track{height:8px;background:#ffffff14;transform:skewX(-20deg)}.shot .track i{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#5d8dff)}
+.shot em{font:800 15px/1 'Saira Condensed',sans-serif;font-style:normal;text-align:right;color:#fff}
+.bsg-r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 10px 0;padding:6px 10px;background:linear-gradient(90deg,#ff4d5e2e,transparent);border-left:3px solid #ff4d5e;font-size:13px;color:#ffc2c8}
+.bsg-r b{font:800 24px/1 'Saira Condensed',sans-serif;color:#fff}
+.bsg.obj .bsg-h{background:linear-gradient(100deg,#b88400,#f5b301 30%,transparent);border-bottom-color:#f5b301}
+.goals2{list-style:none;margin:0;padding:0 10px;display:grid;gap:5px;font-size:14px}
+.goals2 li{display:flex;gap:8px;align-items:center;color:#93a0b8;padding:6px 10px;background:#ffffff08;border-left:3px solid #33425f}
+.goals2 li::before{content:'★';flex:none;display:grid;place-items:center;width:22px;height:22px;font-size:13px;color:#4a5878;background:#0b0f17;transform:skewX(-8deg)}
+.goals2 li.ok{color:#fff;border-left-color:#f5b301}.goals2 li.ok::before{color:#2b1d00;background:linear-gradient(135deg,#ffe27a,#f5b301)}
+.mx-panel{background:var(--card2);padding:2px 12px 10px;border-left:3px solid var(--sese)}
+.mx-panel table{margin-bottom:0}
+.mx-mas{display:flex;gap:8px;align-items:center;background:linear-gradient(90deg,#f5b30126,transparent);border-left:3px solid #f5b301;padding:6px 10px}
+.mx-mas i{font-style:normal;color:#f5b301;font-size:18px}
 
 @media (prefers-reduced-motion:reduce){
   .bump,.ticker p,.flashbulb,.live i,.livedot,.cards-h span.go::before{animation:none}

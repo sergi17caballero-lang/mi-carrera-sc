@@ -87,6 +87,11 @@ export const crest = (col, name) => `<svg class="crest" viewBox="0 0 40 46" aria
   <path d="M20 6v35" stroke="${col[1]}" stroke-opacity=".25" stroke-width="6"/>
   <text x="20" y="28" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${initials(name).length > 3 ? 11 : 14}" fill="${col[1]}">${esc(initials(name))}</text></svg>`;
 
+/** Guía corta en pasos numerados. @param {string[]} xs */
+export const steps = xs => `<ol class="steps">${xs.map((x, i) => `<li><b>${i + 1}</b><span>${x}</span></li>`).join('')}</ol>`;
+/** Cabecera de una sección con icono, como los mosaicos del menú. @param {keyof typeof ICONS} i @param {string} t @param {string} sub */
+export const secHero = (i, t, sub) => `<div class="sechero"><span class="tile-ico">${ico(i)}</span><div><b>${t}</b><small>${sub}</small></div></div>`;
+
 /** Círculo como trazo (para meterlo en un path). @param {number} x @param {number} y @param {number} r */
 const O = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 /** Iconos de línea (24×24, del color del texto). */

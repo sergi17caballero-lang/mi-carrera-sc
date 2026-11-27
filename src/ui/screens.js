@@ -12,7 +12,7 @@ import { SKINS, HAIR_COLORS } from '../data/looks.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
 import { $, esc, modal } from './dom.js';
-import { progressHTML, jornadaHTML, resLine, ratingPlate, ico, crest } from './parts.js';
+import { progressHTML, jornadaHTML, resLine, ratingPlate, ico, crest, steps } from './parts.js';
 import { treeTab } from './treeView.js';
 import { playerTab, swatchRow, hairTiles } from './playerView.js';
 import { homeTab, optionsTab, helpTab, playerFigure, teamCrest } from './homeView.js';
@@ -57,9 +57,9 @@ export function showSlots() {
   store.load(); app.S = null;
   const f = app.newForm;
   modal(`<div class="title">${LOGO}
-   <h2 class="sect">Partidas guardadas</h2>
+   ${f === false ? `<h2 class="sect">Partidas guardadas</h2>
    <div class="slots">${store.slots.map((c, i) => c ? slotCard(c, i)
-    : `<button class="slot empty${f === i ? ' on' : ''}" data-new="${i}"><span class="plus">+</span><b>Nueva carrera</b><small>Ranura ${i + 1} · vacía</small></button>`).join('')}</div>
+    : `<button class="slot empty" data-new="${i}"><span class="plus">+</span><b>Nueva carrera</b><small>Ranura ${i + 1} · vacía</small></button>`).join('')}</div>` : ''}
    ${f !== false ? `<section class="panel newcar"><h2>Nueva carrera <small>Ranura ${f + 1}</small></h2>
      <div class="row"><div><label for="fN">Nombre</label><input id="fN" value="Sergi" maxlength="16"></div>
      <div class="dorsal"><label for="fD">Dorsal</label><input id="fD" type="number" min="0" max="99" value="7"></div></div>
@@ -67,8 +67,9 @@ export function showSlots() {
        <span class="pc-fig" data-pos="${p}">${newFig(p)}</span><b>${p}</b><small>${POS[p].mech}</small></button>`).join('')}</div>
      <label>Aspecto</label>
      ${quickLook()}
-     <button class="btn main full big" data-go="create">Crear jugador</button></section>` : ''}
-   <button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar una copia de seguridad</button>
+     <button class="btn main full big" data-go="create">Crear jugador</button>
+     <button class="btn ghost wide full" data-go="slots">Cancelar</button></section>` : `<button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar una copia de seguridad</button>
+   <section class="howto"><h2 class="sect">Cómo funciona</h2>${steps(['<b>Crea tu jugador</b> del SESE: base o pívot, con tu nombre y tu dorsal.', '<b>Juega la temporada</b>: elige tus movimientos contra cada estrella rival y gana ★.', '<b>Asciende</b> de la 3ª FEB a la NBA mejorando tus atributos y tu árbol.'])}</section>`}
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar partidas aquí: puedes jugar, pero el progreso no se conservará.</p>'}
    </div>`);
 }
@@ -138,8 +139,11 @@ export function showHub(fresh = false) {
   const on = tab === 'opciones' || tab === 'ayuda' ? 'inicio' : tab;
   const badge = /** @param {string} k */ k => k === 'jugador' && C.free ? `<span class="badge">+${C.free}</span>` : k === 'tienda' && w ? `<span class="badge">★${w}</span>` : k === 'arbol' && canBuy ? `<span class="badge">${canBuy}</span>` : '';
   const title = TITLES[tab] ? `<h1 class="tb-title">${TITLES[tab]}</h1>` : '<span class="tb-logo">Mi carrera <i>SC</i></span>';
+  // Arriba a la derecha: media y ★ en todas las secciones, salvo Inicio y Mi jugador (ya las enseñan en grande): ahí, la liga y la temporada.
+  const right = tab === 'inicio' || tab === 'jugador' ? `<span class="tb-chip">${LEAGUES[C.lg].name} · Temporada ${s.n}</span>`
+    : `<span class="tb-me"><span class="tb-name">${esc(C.name)} · ${LEAGUES[C.lg].name}</span>${ratingPlate(K.pav(C), 'Media', 'sm')}<span class="starchip">★ ${w}</span></span>`;
   modal(`<div class="hub">
-   <header class="topbar">${title}<span class="tb-me"><span class="tb-name">${esc(C.name)} · ${LEAGUES[C.lg].name}</span>${ratingPlate(K.pav(C), 'Media', 'sm')}<span class="starchip">★ ${w}</span></span></header>
+   <header class="topbar">${title}${right}</header>
    <div class="tabbody t-${tab}">${body}</div>
    <nav class="bnav" aria-label="Secciones">${nav.map(([k, i, n]) => `<button data-tab="${k}" aria-current="${on === k ? 'page' : 'false'}"><span class="bico">${ico(i)}${badge(k)}</span>${n}</button>`).join('')}</nav>
    </div>`, { keepScroll: !fresh && (tab !== 'mapa' || app.keepMapScroll) });
@@ -199,7 +203,7 @@ export function toggleBoost(id) {
 function leagueTab(C) {
   const s = SE.sea(C), tb = SE.table(C), L = LEAGUES[C.lg];
   return `<div class="lgwrap"><div class="lghead"><span class="kick">Clasificación${s.phase !== 'reg' ? ' final' : ''} · Temporada ${s.n}</span><b>${L.name}</b></div>
-   <table class="standings"><tr><th>#</th><th class="l">Equipo</th><th>PJ</th><th>V–D</th><th>Pts</th><th>Dif</th></tr>
+   <table class="standings bc"><tr><th>#</th><th class="l">Equipo</th><th>PJ</th><th>V–D</th><th>Pts</th><th>Dif</th></tr>
    ${tb.map((x, i) => `<tr class="${x.id === 'sese' ? 'me ' : ''}${i < 4 ? 'po' : ''}"><td><span class="rk">${i + 1}</span></td><td class="l"><span class="tm">${teamCrest(x.id)}<span>${esc(K.tName(x.id))}</span></span></td><td>${x.pj}</td><td>${x.v}–${x.d}</td><td><b>${x.pts}</b></td><td class="${x.pf - x.pc > 0 ? 'good' : x.pf - x.pc < 0 ? 'bad' : ''}">${x.pf - x.pc > 0 ? '+' : ''}${x.pf - x.pc}</td></tr>`).join('')}</table>
    <p class="note"><span class="pokey"></span> Playoff. Victoria 2 puntos, derrota 1. Los 4 primeros juegan el playoff (semifinales 1º–4º y 2º–3º, y final); el campeón asciende.</p>
    <button class="opt orow" data-tab="jugador" data-psub-go="stats"><span class="orow-ico">${ico('chart')}</span><span><b>Tu historial y tus estadísticas</b><small>En Mi jugador</small></span></button></div>`;
@@ -226,11 +230,11 @@ export function simulateMine() {
   if (liveOf(career())) return showHub(); // hay un partido a medias: se continúa, no se simula
   const C = career(), r = SE.simMine(C); save();
   app.moveFrom = r.rec.key; app.mapSel = ''; app.tab = 'mapa';
-  modal(`<div class="scr"><div class="result ${r.win ? 'win' : 'loss'}"><span class="kick">${esc(r.rec.title)} · simulado</span>
+  modal(`<div class="scr"><div class="result ${r.win ? 'win' : 'loss'}"><span class="simtag">${ico('sim', 'fill')} Simulado</span><span class="kick">${esc(r.rec.title)}</span>
     <p class="bigstars">${starsTxt(r.rec.stars)}</p><h2>${r.win ? 'Victoria' : 'Derrota'}</h2>
     <div class="scoreline">${crest(SESE_KIT, 'SESE')}<b>${r.y}</b><span>–</span><b>${r.r}</b>${teamCrest(r.opp)}</div>
     <p class="sub">SESE vs ${esc(K.tName(r.opp))} · ${r.pts} puntos tuyos (estimados)</p></div>
-   <section class="panel">${jornadaHTML(r.rec)}</section><section class="panel">${progressHTML(C, r.pr, r.free)}</section><p class="note">Simular da menos experiencia que jugar.</p>
+   <div class="rgrid"><section class="panel">${jornadaHTML(r.rec)}</section><section class="panel">${progressHTML(C, r.pr, r.free)}</section></div><p class="note">Simular da menos experiencia que jugar.</p>
    <button class="btn main wide full big" data-go="hub">Continuar</button></div>`);
 }
 export function simulateRest() {
@@ -244,10 +248,11 @@ export function showOffseason() {
   if (fresh) save();
   const up = LEAGUES[s.lg].next === o.nlg, move = o.move.replace(/^[^\p{L}¡¿]+/u, ''); // sin el emoji del principio
   // Ascenso: rótulo grande con luces y confeti (solo CSS)
+  const fin = s.po && s.po.fres, finTxt = fin ? `Final: ${esc(K.tName(fin.h))} ${fin.hp}–${fin.ap} ${esc(K.tName(fin.a))}` : '';
   const promo = up ? `<div class="promo"><i class="confetti"></i><span class="promo-ico">${ico('trophy')}</span><b>¡Ascenso!</b><span>El SESE sube a ${LEAGUES[o.nlg].name}</span></div>` : '';
   modal(`<div class="scr"><span class="kick">Fin de la temporada ${s.n} · ${LEAGUES[s.lg].name}</span><h1 class="scr-title">Pretemporada</h1>${promo}
    <section class="panel offsum"><div class="bigrank"><b>${o.pos}º</b><small>SESE en la liga regular</small></div>
-    <div><span class="kick">Campeón</span><span class="tm">${teamCrest(o.champ)}<b>${esc(K.tName(o.champ))}</b></span><p class="tight">${esc(move)}</p></div></section>
+    <div><span class="kick">Campeón</span><span class="tm">${teamCrest(o.champ)}<b>${esc(K.tName(o.champ))}</b></span><p class="tight">${up ? finTxt || 'Campeones de la liga.' : esc(move)}</p></div></section>
    <section class="panel"><label>Premios</label><table><tr><td class="l">MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td class="l">Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1).replace('.', ',')} puntos por partido</td></tr></table>
    ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note hl">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}</section>
    <section class="panel"><label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight news">${esc(n)}</p>`).join('')}</section>
@@ -271,6 +276,7 @@ export function showBackup(msg) {
    <textarea id="bkOut" class="code" readonly rows="5">${exportCode(C)}</textarea>
    ${msg ? `<p class="note hl">${esc(msg)}</p>` : ''}
    <div class="row mt10"><button class="btn main" data-go="bkcopy">${ico('save')} Copiar código</button><button class="btn ghost" data-go="hub">Volver</button></div>
+   <section class="panel"><label>Cómo recuperarla</label>${steps(['Copia el código y guárdalo fuera del juego (Notas, un mensaje a ti mismo).', 'En el otro móvil o navegador, abre el juego y toca «Restaurar una copia de seguridad».', 'Pega el código y elige la ranura: la carrera vuelve tal como estaba.'])}</section>
    <p class="note">Haz una copia nueva de vez en cuando: el código guarda la carrera tal como está ahora.</p>`));
 }
 export function copyBackup() {
@@ -288,6 +294,7 @@ export function showImport(msg, code) {
    ${msg ? `<p class="note bad">${esc(msg)}</p>` : ''}
    ${c ? `<div class="opt mt10 okb"><b>${esc(c.name)} · #${esc(c.dorsal)} · ${esc(c.pos || 'Base')}</b><small>${c.lg && LEAGUES[c.lg] ? LEAGUES[c.lg].name : '3ª FEB'} · ${record(c)}</small>
      <label>¿En qué ranura la guardo?</label><div class="pick">${store.slots.map((x, i) => `<button class="opt" data-bkslot="${i}"><b>Ranura ${i + 1}</b><small>${x ? 'Ocupada por ' + esc(x.name) + ' (se sustituirá)' : 'Vacía'}</small></button>`).join('')}</div></div>` : ''}
+   ${c ? '' : `<section class="panel"><label>Cómo se hace</label>${steps(['Busca el código que guardaste (empieza por MCSC1:).', 'Pégalo arriba y toca «Comprobar código».', 'Elige en qué ranura guardarla y sigue jugando.'])}</section>`}
    <button class="btn ghost wide full" data-go="slots">Cancelar</button>`));
 }
 export function checkImport() {

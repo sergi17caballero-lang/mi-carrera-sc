@@ -9,7 +9,7 @@ import { liveOf } from '../core/live.js';
 import { drawPlayer, SESE_KIT } from './scene.js';
 import { esc } from './dom.js';
 import { getTheme } from './theme.js';
-import { ratingPlate, crest, ico } from './parts.js';
+import { ratingPlate, crest, ico, secHero } from './parts.js';
 
 /** @typedef {import('../types').Career} Career */
 
@@ -88,7 +88,7 @@ const optRow = (attrs, icon, title, sub) => `<button class="opt orow" ${attrs}><
 export function optionsTab() {
   const t = getTheme();
   const th = (/** @type {string} */ k, /** @type {string} */ n) => `<button class="opt" data-theme-set="${k}" aria-pressed="${t === k}"><b>${n}</b></button>`;
-  return `<div class="panel-col">
+  return `<div class="panel-col">${secHero('gear', 'Ajustes', 'Tu carrera, tu copia de seguridad y cómo se ve el juego')}
    <label>Aspecto de la pantalla</label>
    <div class="pick three">${th('auto', 'Automático')}${th('light', 'Claro')}${th('dark', 'Oscuro')}</div>
    <p class="note tight">Automático sigue el modo de tu móvil.</p>
@@ -105,7 +105,7 @@ export function optionsTab() {
 export function helpTab() {
   const sec = (/** @type {Parameters<typeof ico>[0]} */ i, /** @type {string} */ t, /** @type {string} */ p) =>
     `<div class="opt help"><span class="orow-ico">${ico(i)}</span><div><b>${t}</b><p class="tight">${p}</p></div></div>`;
-  return `<div class="helpgrid">
+  return `${secHero('help', 'En un minuto', 'Lo básico para jugar, ganar estrellas y ascender hasta la NBA')}<div class="helpgrid">
    ${sec('ball', 'El partido', 'Cuatro cuartos. Al empezar cada uno juega tu equipo solo; después llegan tus <b>posesiones clave</b>: eliges un movimiento y se suman puntos. Cada movimiento tiene <b>usos</b> limitados por partido; el tiro básico, infinitos.')}
    ${sec('plan', 'El plan de partido', 'Antes de jugar ves a la estrella rival y eliges tus 4 movimientos. Cada movimiento tiene <b>una ventaja y una debilidad</b>: en <span class="good">verde</span> lo que te favorece contra ese rival y en <span class="bad">rojo</span> lo que te perjudica. «Mucho Físico» o «mucha Defensa» es más que la media de las estrellas de tu liga.')}
    ${sec('eye', '«Te lo esperan»', 'Si repites el mismo tipo de jugada, la defensa se la espera y aciertas menos. Alterna movimientos.')}

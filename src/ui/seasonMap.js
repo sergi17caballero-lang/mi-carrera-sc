@@ -69,7 +69,7 @@ export function seasonTab(C) {
   let avatar = '';
   if (avatarAt >= 0) {
     const p = pts[avatarAt], side = p.x > W / 2 ? -1 : 1, start = from >= 0 ? pts[from] : p, sSide = start.x > W / 2 ? -1 : 1;
-    avatar = `<div class="avatar" id="avatar" style="left:${start.x + sSide * 62}px;top:${start.y}px" data-x="${p.x + side * 62}" data-y="${p.y}">
+    avatar = `<div class="avatar" id="avatar" style="left:${start.x + sSide * 74}px;top:${start.y}px" data-x="${p.x + side * 74}" data-y="${p.y}">
       ${playerFigure(C, 'dribble', 'avfig')}</div>`;
   }
 
