@@ -171,3 +171,5 @@ kbd{display:none;float:right;font:600 11px/1.6 Inter,sans-serif;border:1px solid
 .tdet{cursor:default;margin-top:8px}
 .tdet .btn{margin-top:6px;min-height:48px}
 .opt.tlink{display:block;width:100%;margin-top:6px}
+.tn.s-closed{opacity:.4;border-style:dashed}.tn.s-closed small{color:var(--ko)}
+.warnb{color:var(--ko);font-size:14px}

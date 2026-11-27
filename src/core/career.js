@@ -7,7 +7,7 @@ import { LEAGUES, findTeam, leagueOf } from '../data/teams.js';
 import { clamp } from './rng.js';
 import { DIFF } from '../data/difficulty.js';
 import { MASTERY, masteryLevel } from '../data/moves.js';
-import { TREE, treeSlot, LEVEL_LEAGUES } from '../data/tree.js';
+import { TREE, treeSlot, LEVEL_LEAGUES, ELITE_LEVEL } from '../data/tree.js';
 
 /** @typedef {import('../types').Career} Career */
 /** @typedef {import('../types').Attack} Attack */
@@ -62,10 +62,21 @@ export function treeLevel(C) {
   const ids = [C.lg, ...C.hist.map(h => Object.keys(LEAGUES).find(k => LEAGUES[k].name === h.lg) || h.lg)];
   return Math.max(1, ...ids.map(id => LEVEL_LEAGUES.indexOf(id) + 1));
 }
-/** Qué le falta a un movimiento del árbol, además del atributo: 'league' (aún no has llegado a su liga),
- * 'prev' (falta el nivel anterior de su faceta) o '' (nada, o no es del árbol). @param {Career} C @param {Attack} a */
+/** Tu especialización: la faceta de tus movimientos de élite (índice en TREE), o -1 si aún no la has elegido.
+ * Se elige al comprar el primer movimiento de élite y es definitiva (decisión de Sergi, 27/11/2026). @param {Career} C */
+export function specOf(C) {
+  for (const id of (C.moves && C.moves.owned) || []) {
+    const s = treeSlot(C.pos, id);
+    if (s && s.level >= ELITE_LEVEL) return s.facet;
+  }
+  return -1;
+}
+/** Qué le falta a un movimiento del árbol, además del atributo: 'closed' (élite de una faceta que no es tu
+ * especialización), 'league' (aún no has llegado a su liga), 'prev' (falta el nivel anterior de su faceta)
+ * o '' (nada, o no es del árbol). @param {Career} C @param {Attack} a */
 export function treeBlock(C, a) {
   const slot = treeSlot(a.pos, a.id); if (!slot) return '';
+  if (slot.level >= ELITE_LEVEL && !owned(C, a)) { const sp = specOf(C); if (sp >= 0 && sp !== slot.facet) return 'closed'; }
   if (slot.level > treeLevel(C)) return 'league';
   const prev = slot.level > 1 && /** @type {NonNullable<typeof TREE['Base']>} */(TREE[C.pos])[slot.facet].moves[slot.level - 2];
   if (typeof prev === 'string' && !owned(C, findAtk(prev))) return 'prev';
@@ -89,12 +100,13 @@ export const share = C => clamp(.1 + (pav(C) - 55) * .004, .06, .2);
 /** @param {string} id */
 export const tName = id => id === 'sese' ? 'SESE' : findTeam(id).name;
 
-/** Equipo rival con los fichajes de la carrera aplicados. @param {Career} C @param {string} id */
+/** Equipo rival con los fichajes de la carrera aplicados. Tope de los rivales: 99, como el tuyo en la NBA
+ * (v4, entrega 3: con 95, subir a los equipos de la NBA no tenía efecto). @param {Career} C @param {string} id */
 export function teamEff(C, id) {
   const t = structuredClone(findTeam(id)), m = ((C.mods && C.mods[id]) || 0) + (DIFF.leagueAdj[leagueOf(id)] || 0);
-  for (const k of ATTR_KEYS) t[k] = clamp(t[k] + m, 20, 95);
-  t.star.def = clamp(t.star.def + m, 20, 95); t.star.p += m * .4;
-  t.star.fis = t.star.fis === undefined ? t.fis : clamp(t.star.fis + m, 20, 95);
+  for (const k of ATTR_KEYS) t[k] = clamp(t[k] + m, 20, 99);
+  t.star.def = clamp(t.star.def + m, 20, 99); t.star.p += m * .4;
+  t.star.fis = t.star.fis === undefined ? t.fis : clamp(t.star.fis + m, 20, 99);
   return t;
 }
 /** Media del Físico o la Defensa de las estrellas de tu liga (con fichajes y ajuste de liga, como teamEff).
@@ -104,7 +116,7 @@ export function starMean(C, k) {
   const ts = LEAGUES[C.lg].teams;
   return ts.reduce((n, t) => {
     const m = ((C.mods && C.mods[t.id]) || 0) + (DIFF.leagueAdj[C.lg] || 0);
-    return n + clamp((k === 'fis' ? (t.star.fis ?? t.fis) : t.star.def) + m, 20, 95);
+    return n + clamp((k === 'fis' ? (t.star.fis ?? t.fis) : t.star.def) + m, 20, 99);
   }, 0) / ts.length;
 }
 /** Favorito de la liga actual. @param {Career} C */

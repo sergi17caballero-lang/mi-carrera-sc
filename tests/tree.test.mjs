@@ -1,7 +1,7 @@
 // v4 · entrega 1: árbol por facetas. Cada nivel se abre al jugar en su liga y va en orden dentro de su faceta.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newCareer, migrate, unlocked, buyable, treeBlock, treeLevel, toggleEquip, applyXP } from '../src/core/career.js';
+import { newCareer, migrate, unlocked, buyable, treeBlock, treeLevel, toggleEquip, applyXP, specOf } from '../src/core/career.js';
 import { newSeason } from '../src/core/season.js';
 import { buyMove, wallet } from '../src/core/shop.js';
 import { ATK, findAtk } from '../src/data/attacks.js';
@@ -24,8 +24,8 @@ test('el árbol: 3 facetas × 6 niveles, y todos los movimientos de base y pívo
     const ids = [];
     for (const f of T) {
       assert.equal(f.moves.length, 6, `${pos} · ${f.name}`);
-      // Entregas 1–2: los niveles 1–4 son movimientos de verdad; la élite (5–6), aún por llegar.
-      for (const m of f.moves.slice(0, 4)) assert.equal(typeof m, 'string', `${f.name}: niveles 1–4 sin huecos`);
+      // Desde la entrega 3, el árbol está completo: 6 niveles de verdad en cada faceta.
+      for (const m of f.moves) assert.equal(typeof m, 'string', `${f.name}: sin huecos`);
       for (const m of f.moves) if (typeof m === 'string') {
         const a = findAtk(m);
         assert.equal(a.pos, pos, m); assert.ok(a.req, `${m}: los del árbol tienen requisito`);
@@ -102,7 +102,7 @@ test('entrega 2: precios de los niveles 3–4 y total del árbol hasta ACB', asy
   assert.equal(moveCost(findAtk('hpc')), 15, 'nivel 4');
   for (const pos of /** @type {const} */(['Base', 'Pívot'])) {
     const total = ATK.filter(a => a.pos === pos && a.req).reduce((n, a) => n + moveCost(a), 0);
-    assert.equal(total, 3 * (6 + 9 + 12 + 15), pos);
+    assert.equal(total, 3 * (6 + 9 + 12 + 15 + 15 + 20), pos);
   }
 });
 
@@ -115,4 +115,32 @@ test('entrega 2: los niveles 3 y 4 se abren en 1ª FEB y en ACB', () => {
   assert.match(buyMove(C, 'dream'), /Se abre en ACB/);
   C.lg = 'acb';
   assert.equal(buyMove(C, 'dream'), '');
+});
+
+test('entrega 3: el primer movimiento de élite elige tu especialización y cierra la élite de las otras facetas', () => {
+  const C = rich(500, 'Pívot', 'euro');
+  for (const k of /** @type {const} */(['tiro', 'pase', 'fin', 'fis', 'def'])) C.attr[k] = 95;
+  for (const id of ['spin', 'power', 'turn', 'dream', 'dunk', 'tip', 'and1', 'oop']) assert.equal(buyMove(C, id), '', id);
+  assert.equal(specOf(C), -1, 'aún sin especialización');
+  assert.ok(buyable(C, findAtk('sky')) && buyable(C, findAtk('smash')), 'antes de elegir, la élite de cualquier faceta se puede comprar');
+  assert.equal(buyMove(C, 'sky'), '', 'Gancho del cielo: especialización en Poste');
+  assert.equal(specOf(C), 0);
+  assert.equal(treeBlock(C, findAtk('smash')), 'closed');
+  assert.match(buyMove(C, 'smash'), /Tu especialización es Poste/);
+  assert.equal(treeBlock(C, findAtk('cdir')), 'closed', 'también la NBA de las otras facetas');
+  assert.equal(buyMove(C, 'face'), '', 'los niveles 1–4 de las otras facetas siguen abiertos');
+  assert.match(buyMove(C, 'spind'), /Se abre en NBA/);
+  C.lg = 'nba';
+  assert.equal(buyMove(C, 'spind'), '', 'Mate tras giro: la NBA de tu especialización');
+  const elite = C.moves?.owned.filter(id => (treeSlot('Pívot', id)?.level || 0) >= 5);
+  assert.deepEqual(elite, ['sky', 'spind'], 'como mucho 2 de élite: 14 de 18 en total');
+});
+
+test('entrega 3: los movimientos de élite mejoran el nivel anterior de su faceta', () => {
+  for (const pos of /** @type {const} */(['Base', 'Pívot'])) for (const f of TREE[pos] || []) {
+    const [l4, l5, l6] = [3, 4, 5].map(i => findAtk(/** @type {string} */(f.moves[i])));
+    if (l5.pts === l4.pts) assert.ok(l5.p > l4.p, `${l5.name} > ${l4.name}`);
+    // La NBA mejora en acierto o en usos (Dominio de la pintura: 66 % con 6 usos frente al 70 % con 4 del Mate destructor).
+    if (l6.pts === l5.pts) assert.ok(l6.p > l5.p || l6.usos > l5.usos, `${l6.name} > ${l5.name}`);
+  }
 });

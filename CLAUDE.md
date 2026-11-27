@@ -38,7 +38,8 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 - **v4 en marcha: árbol por facetas** (`docs/v4-arbol-ligas.md`). Diseño **aprobado por Sergi**: 3 facetas por posición × 6 niveles (uno por liga); hasta ACB se avanza en todas; la élite (Euroliga y NBA) solo en una, tu especialización; como mucho 14 de 18 movimientos.
 - **Entrega 1 de la v4 hecha (27/11/2026)**: facetas (`src/data/tree.js`), niveles por liga, pestaña «Árbol» y los niveles 1–2 completos (10 movimientos recolocados + «Tiro tras bloqueo» y «Palmeo»). Falta publicarla y que la pruebe un tester.
 - **Entrega 1 probada por un tester:** todo bien y el árbol se entiende. **Entrega 2 hecha (27/11/2026)**: niveles 3–4, la ventaja y la debilidad comparadas con la media de la liga, perfiles de estrellas de 1ª FEB y ACB.
-- **Siguiente paso: entrega 3** (élite, especialización y equilibrio de Euroliga y NBA, que hoy dan un 73–78 %). Después, la idea de Sergi de un **menú principal** (en `IDEAS.md`, se planifica antes de programarla).
+- **Entrega 3 hecha (27/11/2026)**: élite y especialización (definitiva, ★15/★20). La defensa rival pesa igual que tu atributo (`DIFF.defW` 0,8) y todas las ligas están en el 53–64 %.
+- **Siguiente paso: que un tester pruebe la élite** (¿entiende que solo hay élite en una faceta? ¿nota que su jugador de la NBA es mucho mejor y especialista?) y cerrar la v4 (etiqueta v4.0). Después, la idea de Sergi de un **menú principal** (en `IDEAS.md`, se planifica antes de programarla).
 - Pendientes con testers: una temporada entera de 2ª FEB (v3), y saber si el tester entiende qué movimiento domina más (maestría).
 
 ## Comandos

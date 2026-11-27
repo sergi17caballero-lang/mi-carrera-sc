@@ -8,14 +8,19 @@
 // Medido antes (26/11/2026, 60 carreras por posición, bot que elige el ataque de más valor esperado):
 //   1,6–1,9 temporadas por ascenso en todas las posiciones; NBA hacia la temporada 8–10.
 //   Un jugador humano que elige bien debería ir algo más rápido.
+// v4 (entrega 3, 27/11/2026): la defensa rival pesa como tu atributo (defW 0,8) y el tope de los rivales sube a 99.
+//   Rivales reequilibrados con el bot: quien llega a cada liga gana el 53–64 %; 1,2–1,5 temporadas por ascenso; NBA mediana T8.
 export const DIFF = {
   /** Puntos que se suman a la fuerza del SESE (equipo de fondo y partidos simulados). */
   seseBonus: 5,
   /** Ajuste de los rivales por liga (se suma a todos sus atributos; negativo = más fáciles). */
   /** @type {Record<string, number>} */
-  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 2, acb: 3, euro: 2, nba: 2 },
+  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 3, nba: 5 },
   /** Peso de tu atributo en el acierto: (atributo − 50) × attrW. Antes 0,4; con 0,8 se nota ser especialista. */
   attrW: 0.8,
+  /** Peso de la defensa rival en tu acierto: (defensa − 50) × defW. Antes 0,3: en Euroliga y NBA todo llegaba al 88 %
+   *  y no contaban la élite, la ventaja y la debilidad ni «te lo esperan». v4 (entrega 3, decisión de Sergi): igual que attrW. */
+  defW: 0.8,
   /** % por cada punto de diferencia de tamaño con la estrella rival (× factor dentro/fuera del ataque). Antes 2. */
   sizeW: 3,
   /** Azar que queda en los minutos simulados del equipo (1 = todo, 0 = cada equipo anota justo lo esperado).

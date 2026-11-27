@@ -4,7 +4,7 @@
 import { pathToFileURL } from 'node:url';
 import { newCareer, chooseBranch, spendPoint, unlocked, buyable, ownAtk, capOf } from '../src/core/career.js';
 import { moveCost } from '../src/data/moves.js';
-import { treeSlot } from '../src/data/tree.js';
+import { treeSlot, TREE, ELITE_LEVEL } from '../src/data/tree.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea, seasonStars } from '../src/core/season.js';
 import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
 import { ATK } from '../src/data/attacks.js';
@@ -18,11 +18,23 @@ const wanted = (C, a) => ownAtk(C, a) && !!a.req && (treeSlot(a.pos, a.id) ? tru
 
 /** Compra (lo más barato primero) y equipa los movimientos que quiere en cuanto puede.
  * Desde la v2 hay que pagarlos con estrellas: así el ritmo medido tiene en cuenta el gasto.
+ * Élite (v4, entrega 3): si ya puede optar a un movimiento de élite, ahorra para él en vez de gastar en otros,
+ * como haría una persona (si no, no le llegaba nunca para la élite).
  * @param {import('../src/types').Career} C */
 export function autoEquip(C) {
   for (let guard = 0; guard < 20; guard++) { // comprar uno puede abrir el siguiente nivel de su faceta
-    const next = ATK.filter(a => wanted(C, a) && buyable(C, a)).sort((x, y) => moveCost(x) - moveCost(y))[0];
+    const opts = ATK.filter(a => wanted(C, a) && buyable(C, a)).sort((x, y) => moveCost(x) - moveCost(y));
+    const elite = opts.filter(a => (treeSlot(a.pos, a.id)?.level || 0) >= ELITE_LEVEL);
+    const next = (elite.length ? elite : opts)[0];
     if (!next || SHOP.buyMove(C, next.id)) break;
+  }
+  // Base y pívot (árbol): lleva los 4 movimientos de nivel más alto que tiene (antes se quedaba con los
+  // 4 primeros que compraba y nunca usaba los de 1ª FEB en adelante).
+  if (TREE[C.pos]) {
+    const best = ATK.filter(a => ownAtk(C, a) && a.req && unlocked(C, a))
+      .sort((x, y) => (treeSlot(y.pos, y.id)?.level || 0) - (treeSlot(x.pos, x.id)?.level || 0)).slice(0, 4).map(a => a.id);
+    C.eq = [...best, ...C.eq.filter(id => !best.includes(id) && !ATK.find(x => x.id === id)?.req)].slice(0, 4);
+    return;
   }
   for (const a of ATK) if (wanted(C, a) && unlocked(C, a) && !C.eq.includes(a.id)) {
     const drop = C.eq.findIndex(id => !ATK.find(x => x.id === id)?.req);

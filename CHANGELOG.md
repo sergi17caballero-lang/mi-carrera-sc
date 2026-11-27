@@ -21,12 +21,21 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
   - 12 movimientos nuevos en los niveles 3–4 (1ª FEB y ACB), 6 por posición, aprobados por Sergi. Precio: ★12 y ★15.
   - Pick and roll con lectura pasa a «− contra grandes» y Pase sin mirar a «− contra mucho Físico»: antes, su debilidad no se aplicaba nunca.
   - **La ventaja y la debilidad se miden respecto a la media de las estrellas de tu liga**, no respecto a 50 (peso 0,5 → 1; máximo 10 %). Medido antes: en 1ª FEB, cada movimiento daba lo mismo contra las 5 estrellas.
-  - Perfiles propios (Físico y Defensa) para las estrellas de 1ª FEB y ACB, con la misma media que antes. Pendiente de que Sergi los revise.
+  - Perfiles propios (Físico y Defensa) para las estrellas de 1ª FEB y ACB, con la misma media que antes. Revisados y aprobados por Sergi.
   - El plan de partido enseña la media de la liga junto al Físico y la Defensa de la estrella.
   - Rivales: 1ª FEB de +1 a +2 y ACB de +1 a +3 (con los movimientos nuevos se ganaba demasiado).
   - Variación de la ventaja y la debilidad de un rival a otro (puntos, por movimiento): 2ª FEB 8–19 (igual que antes); 1ª FEB de 0 a 8–18; ACB de 0–6 a 4–15.
   - Medido antes → después (entry, semilla fija). Al llegar a: 3ª FEB, base 55 → 58 % y pívot 63 → 64 %; 2ª FEB, 58 → 59 % y 62 → 62 %; 1ª FEB, 60 → 61 % y 61 → 62 %; ACB, 65 → 61 % y 65 → 64 %. Jugador nuevo: base 56,8 % y pívot 61,3 %. 1,1–1,3 temporadas por ascenso, NBA mediana T7. Al llegar a la NBA, el bot tiene unos 11 de los 12 movimientos y casi ninguna ★ sin gastar.
   - Fuera del objetivo, para la entrega 3: quien llega a Euroliga gana el 73–77 % y quien llega a la NBA, el 78 % (no se midió antes; ya se ganaba el título el primer año el 83–86 % de las veces).
+- **Entrega 3 (27/11/2026): élite y especialización.**
+  - 12 movimientos de élite (Euroliga y NBA), aprobados por Sergi, que solo se pueden tener en una faceta: tu especialización. Se elige al comprar el primer movimiento de élite (con un aviso) y es definitiva. La élite de las otras facetas sale como «✖ Cerrado». Como mucho, 14 de 18 movimientos.
+  - Precio: ★15 y ★20 (decisión de Sergi; con ★20 y ★25, la mitad de los jugadores llegaba a la NBA sin ninguno).
+  - Acierto: la élite acierta unos +8 (Euroliga) y +12 (NBA) más que el nivel ACB de su faceta; la del base, +4 más (si no, casi no se notaba). Los pases de élite pierden menos balones (6 % y 4 %).
+  - **La defensa rival pesa igual que tu atributo** (0,3 → 0,8; decisión de Sergi). Antes, en Euroliga y NBA casi todo llegaba al 88 % de acierto y no contaban la élite, la ventaja y la debilidad ni «te lo esperan». El tope de los rivales sube de 95 a 99 (con 95, subir a los de la NBA no tenía efecto).
+  - Rivales reequilibrados: 3ª FEB −3 · 2ª FEB −2 · 1ª FEB +1 · ACB +1 · Euroliga +3 · NBA +5.
+  - Bot de medición: lleva sus 4 movimientos de nivel más alto (antes nunca cambiaba los primeros que compraba, así que lo medido en la entrega 2 se quedaba corto) y ahorra para la élite cuando ya puede optar a ella.
+  - Medido (entry, semilla fija). Al llegar a cada liga, base / pívot: 3ª FEB 57 / 63 % · 2ª FEB 58 / 61 % · 1ª FEB 59 / 60 % · ACB 60 / 64 % · Euroliga 59 / 64 % · NBA 53 / 58 %. Jugador nuevo: 57,7 / 62,3 %. 1,2–1,5 temporadas por ascenso, NBA mediana T8.
+  - ¿Se nota la élite? El mismo jugador de la NBA, con sus 2 movimientos de élite y sin ellos: pívot +4 (Poste), +9 (Aro y físico) y +9 (Tiro y pase); base +2 (Bote), +3 (Tiro) y +10 (Dirección). En el base, Bote y Tiro se notan poco: que lo diga el tester.
 
 ## [3.0] · 26/11/2026 · v3 cerrada: 2ª FEB
 - Las 5 estrellas de la 2ª FEB tienen Físico propio y perfiles distintos para el plan de partido (aprobados por Sergi): Orrit (mucha Defensa), Kai Johnson (mucho de todo), Medor y Amabilino (mucho Físico), Zion Williams (poco de todo).

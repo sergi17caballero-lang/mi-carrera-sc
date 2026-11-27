@@ -1,6 +1,6 @@
 # v4: árbol por facetas y especialización
 
-> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 publicada y probada por un tester (todo bien, el árbol se entiende). Entrega 2 hecha (27/11/2026). Siguiente: entrega 3.
+> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 publicada y probada por un tester (todo bien, el árbol se entiende). Entregas 2 y 3 hechas (27/11/2026). Falta que un tester pruebe la élite para cerrar la v4.
 > Ideas de Sergi (26/11/2026):
 > - una pestaña con todo el árbol a la vista;
 > - una progresión que se note mucho de la 2ª FEB a la NBA;
@@ -70,7 +70,7 @@ Aprobados tal cual: los 12 movimientos, el arreglo de las debilidades y la regla
 - **Decisión de Sergi:** «mucho Físico» y «mucha Defensa» se miden **respecto a la media de las estrellas de su liga**, no respecto a 50. Se mantienen el peso (0,5 por punto) y el máximo (10 %).
 - Hay que volver a medir 3ª y 2ª FEB, porque sus números cambiarán algo.
 - **Al programar se vio que no bastaba**: las 5 estrellas de 1ª FEB tenían casi el mismo Físico y la misma Defensa. Por eso también:
-  - las estrellas de 1ª FEB y ACB tienen perfiles propios, con la misma media que antes (pendientes de que Sergi los revise):
+  - las estrellas de 1ª FEB y ACB tienen perfiles propios, con la misma media que antes (revisados y aprobados por Sergi, 27/11/2026):
     - 1ª FEB: Teague F66 D78 · Littleson F70 D64 · Townes F80 D72 · Silverio F84 D66 · Jenkins F70 D80;
     - ACB: Luwawu-Cabarrot F86 D84 · Shorts F74 D72 · Guy F72 D70 · Martin F90 D80 · Jaworski F82 D80;
   - el peso sube de 0,5 a 1 por punto, porque ahora se compara entre estrellas parecidas.
@@ -115,6 +115,46 @@ Aprobados tal cual: los 12 movimientos, el arreglo de las debilidades y la regla
 - **Pick and pop de 3 pide solo Tiro 66** porque el pívot llega con poco tiro: es lo que le da «un tiro decente».
 - **Las ★:** el bot gana unas ★22 por liga, y los niveles 3–4 cuestan ★81 por posición, así que se compran 1–2 movimientos por liga. Decisión de Sergi: se mantiene, para que haya que elegir.
 
+### Entrega 3: aprobada por Sergi y programada (27/11/2026)
+Cambios respecto a la propuesta, decididos por Sergi tras medir (detalle en `CHANGELOG.md`):
+- **Acierto:** +8 y +12 en lugar de +3 y +6 (en el base, +4 más).
+- **Precio:** ★15 y ★20.
+- **Defensa rival:** pesa igual que tu atributo (0,8), para que en Euroliga y NBA no llegue todo al 88 %.
+
+Propuesta original:
+**Con qué llega el bot:** a Euroliga, con ~90 en sus atributos fuertes; a la NBA, con ~95. Hoy gana el 73–77 % al llegar a Euroliga y el 78 % al llegar a la NBA (objetivo: 50–65 %).
+
+**12 movimientos de élite.** Acierto: unos +3 respecto al nivel ACB de su faceta en Euroliga, y unos +6 en la NBA. Dentro de cada faceta no se repite ninguna combinación de ventaja y debilidad.
+
+| Posición · faceta | Nivel | Movimiento | + / − | Números | Requisito · ★ |
+|---|---|---|---|---|---|
+| Base · Bote | 5 · Euroliga | Spin y bandeja | + mucho Físico / − mucha Defensa | 2 pts · 61 % · 6 usos · faltas 18 % | Fin 88 · ★20 |
+| Base · Bote | 6 · NBA | Mate en carrera | + grandes / − mucho Físico | 2 pts · 66 % · 4 usos · faltas 24 % | Fin 94 · ★25 |
+| Base · Tiro | 5 · Euroliga | Triple en transición de élite | + mucha Defensa / − mucho Físico | 3 pts · 40 % · 4 usos · presión +4 | Tiro 90 · ★20 |
+| Base · Tiro | 6 · NBA | Triple desde el logo | + mucho Físico / − grandes | 3 pts · 41 % · 4 usos | Tiro 95 · ★25 |
+| Base · Dirección | 5 · Euroliga | Pase por la espalda | + mucho Físico / − mucha Defensa | 2 pts · 68 % · 4 usos · asistencia | Pase 90 · ★20 |
+| Base · Dirección | 6 · NBA | Asistencia imposible | + grandes / − mucha Defensa | 2 pts · 72 % · 4 usos · asistencia | Pase 95 · ★25 |
+| Pívot · Poste | 5 · Euroliga | Gancho del cielo | + mucha Defensa / − mucho Físico | 2 pts · 60 % · 6 usos · la zona casi no lo frena | Fin 90 · ★20 |
+| Pívot · Poste | 6 · NBA | Mate tras giro | + mucho Físico / − pequeños | 2 pts · 66 % · 4 usos · faltas 22 % | Fin 95 · ★25 |
+| Pívot · Aro | 5 · Euroliga | Mate destructor | + mucho Físico / − mucha Defensa | 2 pts · 70 % · 4 usos · faltas 26 % | Fís 90 · ★20 |
+| Pívot · Aro | 6 · NBA | Dominio de la pintura | + mucha Defensa / − pequeños | 2 pts · 66 % · 6 usos · faltas 24 % | Fís 95 · ★25 |
+| Pívot · Tiro y pase | 5 · Euroliga | Triple de pívot moderno | + pequeños / − mucho Físico | 3 pts · 38 % · 4 usos · zona +6 | Tiro 80 · ★20 |
+| Pívot · Tiro y pase | 6 · NBA | Pívot director | + mucha Defensa / − mucho Físico | 2 pts · 70 % · 4 usos · asistencia | Pase 95 · ★25 |
+
+- **«Te lo esperan»:**
+  - el Gancho del cielo cuenta como gancho;
+  - el Mate tras giro, como juego de poste;
+  - el Mate destructor, como continuación;
+  - los demás, cada uno es su propia familia.
+- **Especialización:**
+  - se elige al comprar el primer movimiento de élite;
+  - antes de comprar sale el aviso «Tu especialización será Poste. Las otras facetas se quedan en el nivel ACB para siempre»;
+  - después, la élite de las otras dos facetas sale como **cerrada** (✖);
+  - arriba del árbol: «Especialización: Poste · 9/14 movimientos».
+- **Precio:** con ★20 y ★25, los 2 de élite suman ★45, unas 2 ligas de ★. Hay que medir si el bot llega a comprarlos.
+- **Equilibrio:** se ajusta `DIFF.leagueAdj` de Euroliga y NBA, sin tocar los movimientos, hasta el 50–65 %. Después se comprueba que el mismo jugador gana claramente más con sus 2 de élite que sin ellos.
+- **Base en ACB:** hoy nota poco al rival (4–8 puntos de un rival a otro). Se revisa al medir.
+
 ## Pestaña «Árbol» (nueva, entre Jugador y Liga)
 - Arriba, el progreso: «Especialización: Poste · 9/14 movimientos · media 78».
 - **3 columnas (facetas) × 6 filas (ligas)**, de abajo (3ª FEB) arriba (NBA), con líneas entre niveles. Las filas de élite van marcadas con ★ y una línea separadora.
@@ -138,8 +178,8 @@ Las carreras actuales conservan los movimientos que tienen. Como algunos requisi
 
 ## Criterios para cerrar la v4
 - [ ] Un tester entiende sin ayuda las facetas (✅ entrega 1, 27/11/2026) y que la élite solo se puede tener en una.
-- [ ] En cada liga hay algo nuevo que desbloquear.
-- [ ] Quien llega a cada liga gana el 50–65 % (bot). Hoy: hasta ACB, sí; Euroliga 73–77 % y NBA 78 %, todavía no (entrega 3).
+- [x] En cada liga hay algo nuevo que desbloquear (6 niveles, uno por liga).
+- [x] Quien llega a cada liga gana el 50–65 % (bot): 53–64 % en todas (27/11/2026).
 - [ ] El tester nota que su jugador de la NBA es mucho mejor que el de la 2ª FEB, y que es especialista en algo.
 
 ## Entregas

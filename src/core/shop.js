@@ -6,7 +6,7 @@
 import { ATK, findAtk } from '../data/attacks.js';
 import { moveCost } from '../data/moves.js';
 import { ANAMES } from '../data/positions.js';
-import { availableAtks, unlocked, xpMult, reqMet, ownAtk, treeBlock } from './career.js';
+import { availableAtks, unlocked, xpMult, reqMet, ownAtk, treeBlock, specOf } from './career.js';
 import { TREE, treeSlot, LEVEL_LEAGUES } from '../data/tree.js';
 import { LEAGUES } from '../data/teams.js';
 import { sea, seasonStars } from './season.js';
@@ -53,6 +53,7 @@ function pay(C, cost) { if (wallet(C) < cost) return false; shop(C).spent += cos
 export function treeWhy(C, a) {
   const b = treeBlock(C, a), slot = treeSlot(a.pos, a.id);
   if (!b || !slot) return '';
+  if (b === 'closed') return `Tu especialización es ${(TREE[C.pos] || [])[specOf(C)].name}: la élite de esta faceta está cerrada.`;
   if (b === 'league') return `Se abre en ${LEAGUES[LEVEL_LEAGUES[slot.level - 1]].name}.`;
   const prev = /** @type {string} */ ((TREE[C.pos] || [])[slot.facet].moves[slot.level - 2]);
   return `Antes necesitas «${findAtk(prev).name}».`;

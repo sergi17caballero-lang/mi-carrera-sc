@@ -6,7 +6,7 @@ import { LEAGUES } from '../data/teams.js';
 import { ANAMES } from '../data/positions.js';
 import { findAtk } from '../data/attacks.js';
 import { moveCost } from '../data/moves.js';
-import { unlocked, buyable, treeBlock, treeLevel, reqMet, pav } from '../core/career.js';
+import { unlocked, buyable, treeBlock, treeLevel, reqMet, pav, specOf } from '../core/career.js';
 import { wallet, usesFor } from '../core/shop.js';
 import { masteryTxt } from './parts.js';
 import { esc } from './dom.js';
@@ -22,7 +22,7 @@ const SHORT = { '3feb': '3ª', '2feb': '2ª', '1feb': '1ª', acb: 'ACB', euro: '
 /** Ventaja y debilidad en palabras. */
 const GOOD = { big: 'contra rivales más grandes', small: 'contra rivales más pequeños', fis: 'contra mucho Físico', def: 'contra mucha Defensa' };
 
-/** Estado de un nodo: own | avail | league | prev | attr | soon. @param {Career} C @param {Attack|null} a @param {number} level */
+/** Estado de un nodo: own | avail | closed | league | prev | attr | soon. @param {Career} C @param {Attack|null} a @param {number} level */
 function stateOf(C, a, level) {
   if (!a) return level > treeLevel(C) ? 'league' : 'soon';
   if (unlocked(C, a)) return 'own';
@@ -36,6 +36,7 @@ function shortTxt(C, a, st, level) {
   const lg = LEAGUES[LEVEL_LEAGUES[level - 1]].name;
   if (st === 'own') return C.eq.includes(/** @type {Attack} */(a).id) ? '✓ Tuyo · lo llevas' : '✓ Tuyo';
   if (st === 'avail') return `<span class="gold">★${moveCost(/** @type {Attack} */(a))}</span>`;
+  if (st === 'closed') return '✖ Cerrado';
   if (st === 'league') return `Se abre en ${lg}`;
   if (st === 'prev') return 'Falta el anterior';
   if (st === 'soon') return 'Próximamente';
@@ -56,10 +57,11 @@ export function treeTab(C) {
   let sel = app.treeSel;
   if (!sel) { const first = ids.find(a => buyable(C, a)); sel = first ? first.id : ''; }
 
+  const sp = specOf(C), spTxt = sp >= 0 ? `Especialización: <b>${esc(T[sp].name)}</b>` : 'Especialización: se elige en Euroliga';
   let rows = '';
   for (let l = 6; l >= 1; l--) {
     const lg = LEVEL_LEAGUES[l - 1], elite = l >= ELITE_LEVEL;
-    if (l === ELITE_LEVEL - 1) rows += `<div class="tsep">★ Arriba, la élite: solo en tu especialización (se elige en Euroliga)</div>`;
+    if (l === ELITE_LEVEL - 1) rows += `<div class="tsep">★ Arriba, la élite: ${sp >= 0 ? `solo en ${esc(T[sp].name)}, tu especialización` : 'solo en una faceta, tu especialización (se elige al comprar el primer movimiento de élite)'}</div>`;
     rows += `<div class="tlg${elite ? ' elite' : ''}">${SHORT[/** @type {keyof typeof SHORT} */(lg)]}${elite ? '<br>★' : ''}</div>`;
     T.forEach((f, fi) => {
       const m = f.moves[l - 1], a = typeof m === 'string' ? findAtk(m) : null, st = stateOf(C, a, l), k = keyOf(m, fi, l);
@@ -68,11 +70,11 @@ export function treeTab(C) {
     });
   }
 
-  return `<div class="wallet"><span class="gold big">★ ${wallet(C)}</span><small>Especialización: se elige en Euroliga · ${mine}/${MAX_MOVES} movimientos · media ${Math.round(pav(C))}</small></div>
+  return `<div class="wallet"><span class="gold big">★ ${wallet(C)}</span><small>${spTxt} · ${mine}/${MAX_MOVES} movimientos · media ${Math.round(pav(C))}</small></div>
    <div class="tree"><div></div>${T.map(f => `<div class="thead">${esc(f.name)}</div>`).join('')}${rows}</div>
    ${detail(C, T, sel)}
    ${app.hubMsg ? `<p class="note hl">${esc(app.hubMsg)}</p>` : ''}
-   <p class="note">Cada columna es una faceta y cada fila, una liga: abajo la 3ª FEB, arriba la NBA. Un nivel se abre al jugar en esa liga y pide un atributo; dentro de una faceta se va en orden. Hasta la ACB puedes coger las tres facetas.</p>`;
+   <p class="note">Cada columna es una faceta y cada fila, una liga: abajo la 3ª FEB, arriba la NBA. Un nivel se abre al jugar en esa liga y pide un atributo; dentro de una faceta se va en orden. Hasta la ACB puedes coger las tres facetas; la élite (Euroliga y NBA), solo una.</p>`;
 }
 
 /** Ficha del movimiento seleccionado. @param {Career} C @param {NonNullable<typeof TREE['Base']>} T @param {string} sel */
@@ -87,14 +89,16 @@ function detail(C, T, sel) {
   }
   const a = findAtk(m), st = stateOf(C, a, l), r = /** @type {[import('../types').AttrKey, number]} */ (a.req), cost = moveCost(a), w = wallet(C);
   const prev = l > 1 ? T[fi].moves[l - 2] : null;
-  const why = st === 'league' ? `Se abre cuando juegues en ${lg}.`
+  const sp = specOf(C), firstElite = l >= ELITE_LEVEL && sp < 0;
+  const why = st === 'closed' ? `Tu especialización es ${esc(T[sp].name)}: la élite de esta faceta está cerrada para siempre.`
+    : st === 'league' ? `Se abre cuando juegues en ${lg}.`
     : st === 'prev' && typeof prev === 'string' ? `Antes tienes que desbloquear «${esc(findAtk(prev).name)}».`
     : st === 'attr' ? `Te falta atributo: ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}).` : '';
   const on = C.eq.includes(a.id);
   const action = st === 'own' ? `<button class="btn main" data-eq="${a.id}">${on ? 'Quitar del partido' : 'Llevar al partido'}</button><small class="soft"> Llevas ${C.eq.length}/4</small>`
-    : st === 'avail' ? `<button class="btn main" data-buymove="${a.id}" ${w >= cost ? '' : 'disabled'}>Desbloquear ★${cost}</button>${w >= cost ? '' : `<small class="soft"> Te faltan ★${cost - w}</small>`}`
+    : st === 'avail' ? `${firstElite ? `<p class="tight warnb">⚠ Tu especialización será <b>${esc(T[fi].name)}</b>. Las otras facetas se quedan en el nivel ACB para siempre.</p>` : ''}<button class="btn main" data-buymove="${a.id}" ${w >= cost ? '' : 'disabled'}>${firstElite ? `Especializarme en ${esc(T[fi].name)} · ★${cost}` : `Desbloquear ★${cost}`}</button>${w >= cost ? '' : `<small class="soft"> Te faltan ★${cost - w}</small>`}`
     : `<p class="tight bad">${why}</p>`;
-  return `<div class="opt tdet"><b>${esc(a.name)}</b><small>${where}</small>
+  return `<div class="opt tdet"><b>${esc(a.name)}</b><small>${where}${l >= ELITE_LEVEL ? ' · ★ élite' : ''}</small>
     <p class="tight">${esc(a.desc || '')}</p>
     <p class="tight">${a.pts} puntos · ${usesFor(C, a.id)} usos por partido${a.good ? ` · <span class="good">mejor ${GOOD[a.good]}</span>` : ''}${a.bad ? ` · <span class="bad">peor ${GOOD[a.bad]}</span>` : ''}</p>
     <p class="tight soft">Pide ${ANAMES[r[0]]} ${r[1]} (tienes ${C.attr[r[0]]}) · ★${cost}${st === 'own' ? ` · ${masteryTxt(C, a)}` : ''}</p>

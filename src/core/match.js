@@ -99,7 +99,7 @@ export const traitB = (S, C, a) => traitParts(C, S.T.star, a).reduce((n, x) => n
 /** Tu probabilidad de acierto con un ataque (8–88 %). @param {Match} S @param {Career} C @param {Attack} a */
 export function myProb(S, C, a) {
   const oppDef = S.T.def * .6 + S.T.star.def * .4;
-  let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * .3;
+  let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * DIFF.defW;
   if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
   p -= readPen(S, a);
   p += traitB(S, C, a) + masteryB(C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
