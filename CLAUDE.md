@@ -32,6 +32,7 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/v2-arbol-movimientos.md` | v2: ventaja y debilidad por movimiento, plan de partido, compra con ★, maestría |
 | `docs/v4-arbol-ligas.md` | v4: árbol por facetas y especialización (cerrada) |
 | `docs/v5-menu.md` | **v5 (actual):** menú principal, «Mi jugador» y personalización |
+| `docs/v6-videojuego.md` | **v6 (rama `v6-videojuego`):** salto a videojuego (dirección de arte, equipos y contrato del muñeco) |
 | `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
 
 ## Estado (27/11/2026)
@@ -41,7 +42,8 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 - **Entrega 1 probada por un tester:** todo bien y el árbol se entiende. **Entrega 2 hecha (27/11/2026)**: niveles 3–4, la ventaja y la debilidad comparadas con la media de la liga, perfiles de estrellas de 1ª FEB y ACB.
 - **Entrega 3 hecha (27/11/2026)**: élite y especialización (definitiva, ★15/★20). La defensa rival pesa igual que tu atributo (`DIFF.defW` 0,8) y todas las ligas están en el 53–64 %.
 - **v4 ✅ cerrada (27/11/2026)**, tras la prueba de Sergi. Al final se añadió que en Euroliga y NBA, si dominas, los rivales se refuerzan cada verano (`DIFF.lateGrowth`), y que simular resta fuerza (`DIFF.simPen`).
-- **v5 en diseño: menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`), diseño aprobado; entrega 1 publicada (Inicio, barra abajo, Opciones, Cómo se juega) y entrega 2 hecha (Mi jugador: ficha, estadísticas y palmarés). Falta la 3 (personalización). 3 entregas: menú y barra; Mi jugador; personalización.
+- **v5 en diseño: menú principal, «Mi jugador» y personalización** (`docs/v5-menu.md`), diseño aprobado; entrega 1 publicada (Inicio, barra abajo, Opciones, Cómo se juega) y entrega 2 hecha (Mi jugador: ficha, estadísticas y palmarés). La 3 (personalización) se hizo en la v6. 3 entregas: menú y barra; Mi jugador; personalización.
+- **v6 en la rama `v6-videojuego`: salto a videojuego** (`docs/v6-videojuego.md`). Hecho la noche del 27/11/2026 por equipos de agentes (Interfaz, Arte de pista, Personalización) con revisor de calidad. **No está publicado**: Sergi revisa el antes y el después y decide si se fusiona con `main`.
 - Pendientes con testers: una temporada entera de 2ª FEB (v3), y saber si el tester entiende qué movimiento domina más (maestría).
 
 ## Comandos

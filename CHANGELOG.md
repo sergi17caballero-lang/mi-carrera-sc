@@ -2,6 +2,15 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
+## [Sin publicar, rama `v6-videojuego`] · v6: salto a videojuego (`docs/v6-videojuego.md`)
+- Encargo de Sergi (27/11/2026): «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K». Inspirado en la sensación de un juego de consola, sin copiar marcas ni pantallas.
+- Trabajo por equipos de agentes (Interfaz, Arte de pista, Personalización) y un revisor de calidad; Claude como ingeniero jefe.
+- **Interfaz:** portada con logo y partidas guardadas, menú principal con el jugador grande, placa de media por niveles y botón JUGAR con el escudo del rival, mosaicos, barra inferior de consola, carta de jugador tipo cromo, Liga y Temporada con estética de retransmisión.
+- **Arte de pista:** marcador de retransmisión, pista en perspectiva con público, focos, canasta y LED; atleta en SVG con poses; balón con arco y estela, red, textos de impacto (¡TRIPLE!, ¡MATE!, ¡2+1!…) y sacudida de cámara; cartas de acción con anillo de %; previa cara a cara y final con banner.
+- **Personalización (entrega 3 de la v5):** piel, pelo y barba gratis; cinta ★3, muñequeras ★3, manga ★4 y zapatillas de color ★5. Elección rápida al crear la carrera.
+- **Construcción:** la versión publicada va sin comentarios ni sangrías (204 → 162 KB antes del rediseño; 257 KB con todo).
+- Sin cambios de reglas: jugador nuevo, base 57,1 % y pívot 63,5 %. 75 pruebas.
+
 ## [Sin publicar] · v5: menú principal, «Mi jugador» y personalización (`docs/v5-menu.md`)
 - 27/11/2026: diseño aprobado por Sergi. Personalización dentro de la v5; equipación siempre del SESE; piel, pelo y barba gratis, y los detalles por ★3–5.
 - **Entrega 1 (27/11/2026):**
