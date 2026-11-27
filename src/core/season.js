@@ -1,6 +1,7 @@
 // @ts-check
 // Temporada: calendario, partidos simulados, clasificación, playoff y pretemporada. Sin DOM.
 import { LEAGUES, findTeam } from '../data/teams.js';
+import { DIFF } from '../data/difficulty.js';
 import { applyXP, freeFor, addCareerStats, seseStr, share, pav, teamEff, tstr, tName } from './career.js';
 import { clamp, gauss, rnd } from './rng.js';
 
@@ -29,9 +30,10 @@ export function sea(C) { if (!C.sea) throw new Error('La carrera no tiene tempor
 /** Jornadas de liga regular. @param {Career} C */
 export const rounds = C => sea(C).sched.length;
 
-/** Marcador simulado según la fuerza de cada equipo. @param {Career} C @param {string} h @param {string} a @returns {[number, number]} */
-export function simScore(C, h, a) {
-  const sh = h === 'sese' ? seseStr(C) : tstr(teamEff(C, h)), sa = a === 'sese' ? seseStr(C) : tstr(teamEff(C, a));
+/** Marcador simulado según la fuerza de cada equipo. pen: fuerza que pierde el SESE (al simular tu propio partido).
+ * @param {Career} C @param {string} h @param {string} a @param {number} [pen] @returns {[number, number]} */
+export function simScore(C, h, a, pen = 0) {
+  const ss = seseStr(C) - pen, sh = h === 'sese' ? ss : tstr(teamEff(C, h)), sa = a === 'sese' ? ss : tstr(teamEff(C, a));
   let hp = Math.round(74 + (sh - sa) * .9 + gauss() * 8 + 2.5), ap = Math.round(74 + (sa - sh) * .9 + gauss() * 8);
   while (hp === ap) { hp += Math.round(3 + rnd() * 7); ap += Math.round(3 + rnd() * 7); }
   return [clamp(hp, 45, 125), clamp(ap, 45, 125)];
@@ -179,7 +181,7 @@ export function simRest(C) {
 export function simMine(C) {
   const f = fixture(C); if (!f) throw new Error('No tienes partido');
   const home = f.h === 'sese', opp = home ? f.a : f.h;
-  const [hp, ap] = simScore(C, f.h, f.a), y = home ? hp : ap, r = home ? ap : hp, win = y > r;
+  const [hp, ap] = simScore(C, f.h, f.a, DIFF.simPen), y = home ? hp : ap, r = home ? ap : hp, win = y > r;
   const pr = applyXP(C, { tiro: 2, pase: 2, fin: 2, fis: 1.5, def: 1.5 }), free = freeFor(C, win, y - r, opp); C.free += free;
   const st = { pts: Math.round(8 * pav(C) / 55 * (.6 + rnd() * .8)), bg: Math.round(y * share(C)) };
   const pts = addCareerStats(C, st, win, opp);
@@ -206,10 +208,13 @@ export function offseason(C) {
   /** @type {string[]} */ const news = [];
   if (nlg !== lg) { LEAGUES[nlg].teams.forEach(x => C.mods[x.id] = 0); news.push(`Nueva categoría: ${LEAGUES[nlg].name}. Los rivales son más fuertes que en tu liga anterior.`); }
   else {
-    const rk = t.filter(x => x.id !== 'sese').map(x => x.id), dom = pos <= 2;
+    const rk = t.filter(x => x.id !== 'sese').map(x => x.id), dom = pos <= 2 || champ === 'sese';
+    // Fin de carrera: en Euroliga y NBA, si dominas, todos los rivales se refuerzan cada verano.
+    const G = DIFF.lateGrowth, late = G.leagues.includes(lg) && dom;
     rk.forEach((id, i) => {
-      const d = i < 2 ? (dom ? 1 + Math.floor(rnd() * 2) : Math.floor(rnd() * 2)) : Math.floor(rnd() * 5) - 2;
-      C.mods[id] = clamp((C.mods[id] || 0) + d, -5, 5);
+      const d = late ? G.min + Math.floor(rnd() * (G.max - G.min + 1))
+        : i < 2 ? (dom ? 1 + Math.floor(rnd() * 2) : Math.floor(rnd() * 2)) : Math.floor(rnd() * 5) - 2;
+      C.mods[id] = clamp((C.mods[id] || 0) + d, -5, late || (C.mods[id] || 0) > 5 ? G.cap : 5);
       news.push(d > 0 ? `${tName(id)} se refuerza con fichajes (+${d}).` : d < 0 ? `${tName(id)} pierde jugadores importantes (${d}).` : `${tName(id)} mantiene el bloque.`);
     });
   }

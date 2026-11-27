@@ -30,16 +30,17 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 | `docs/diseno.md` | Diseño original completo (partido, progresión, ligas, rivales) |
 | `docs/plan-v1.md` | Replanificación y v1 (objetivo, fases, criterios) |
 | `docs/v2-arbol-movimientos.md` | v2: ventaja y debilidad por movimiento, plan de partido, compra con ★, maestría |
-| `docs/v4-arbol-ligas.md` | **v4 (actual):** árbol por facetas y especialización |
+| `docs/v4-arbol-ligas.md` | v4: árbol por facetas y especialización (cerrada) |
 | `src/data/features.js` | Interruptores de la v1 (solo base y pívot, tienda y ramas ocultas) |
 
 ## Estado (27/11/2026)
 - **v1 ✅** 3ª FEB con base y pívot · **v2 ✅** árbol de movimientos y maestría · **v3 ✅** 2ª FEB con perfiles de las estrellas.
-- **v4 en marcha: árbol por facetas** (`docs/v4-arbol-ligas.md`). Diseño **aprobado por Sergi**: 3 facetas por posición × 6 niveles (uno por liga); hasta ACB se avanza en todas; la élite (Euroliga y NBA) solo en una, tu especialización; como mucho 14 de 18 movimientos.
+- **v4: árbol por facetas** (`docs/v4-arbol-ligas.md`). Diseño **aprobado por Sergi**: 3 facetas por posición × 6 niveles (uno por liga); hasta ACB se avanza en todas; la élite (Euroliga y NBA) solo en una, tu especialización; como mucho 14 de 18 movimientos.
 - **Entrega 1 de la v4 hecha (27/11/2026)**: facetas (`src/data/tree.js`), niveles por liga, pestaña «Árbol» y los niveles 1–2 completos (10 movimientos recolocados + «Tiro tras bloqueo» y «Palmeo»). Falta publicarla y que la pruebe un tester.
 - **Entrega 1 probada por un tester:** todo bien y el árbol se entiende. **Entrega 2 hecha (27/11/2026)**: niveles 3–4, la ventaja y la debilidad comparadas con la media de la liga, perfiles de estrellas de 1ª FEB y ACB.
 - **Entrega 3 hecha (27/11/2026)**: élite y especialización (definitiva, ★15/★20). La defensa rival pesa igual que tu atributo (`DIFF.defW` 0,8) y todas las ligas están en el 53–64 %.
-- **Siguiente paso: que un tester pruebe la élite** (¿entiende que solo hay élite en una faceta? ¿nota que su jugador de la NBA es mucho mejor y especialista?) y cerrar la v4 (etiqueta v4.0). Después, la idea de Sergi de un **menú principal** (en `IDEAS.md`, se planifica antes de programarla).
+- **v4 ✅ cerrada (27/11/2026)**, tras la prueba de Sergi. Al final se añadió que en Euroliga y NBA, si dominas, los rivales se refuerzan cada verano (`DIFF.lateGrowth`), y que simular resta fuerza (`DIFF.simPen`).
+- **Siguiente paso: v5.** Candidata: el **menú principal** (idea de Sergi). Se diseña y Sergi lo revisa antes de programarlo.
 - Pendientes con testers: una temporada entera de 2ª FEB (v3), y saber si el tester entiende qué movimiento domina más (maestría).
 
 ## Comandos

@@ -14,7 +14,7 @@
 | v1 ✅ | 3ª FEB, base y pívot | Cerrada el 26/11/2026 |
 | v2 ✅ | Árbol de movimientos y maestría (`docs/v2-arbol-movimientos.md`) | Cerrada el 26/11/2026 |
 | v3 ✅ | 2ª FEB: perfiles de las estrellas, estilos y firmas revisados | Cerrada el 26/11/2026 (falta que un tester juegue una temporada entera) |
-| v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | Ahora: entregas 1–3 hechas (27/11/2026). Para cerrarla falta que un tester pruebe la élite y la especialización |
+| v4 | **Árbol por facetas**: pestaña Árbol, 3 facetas × 6 ligas, todo hasta ACB y élite solo en tu especialización (`docs/v4-arbol-ligas.md`) | ✅ Cerrada el 27/11/2026 |
 | v5 | Por decidir: **menú principal** (idea de Sergi, 27/11/2026: una pantalla de inicio desde la que entrar al modo carrera o a «Mi jugador» con sus estadísticas; se planifica antes de programarla), gráficos y animaciones (ver abajo) o perfiles de Euroliga y NBA | La v4 está cerrada y probada |
 | v6+ | El resto de posiciones (escolta, alero, ala-pívot) con su árbol | … |
 
@@ -63,5 +63,5 @@ Ningún tester se ha quejado de los gráficos. Pasan a ser importantes si se pub
 | Minijuego de tiros libres | Diseño §13 |
 | Estadísticas de eficiencia por ataque | Diseño §13 |
 | Catalán | Diseño §13 |
-| Edad, pico de rendimiento y retiro | Diseño §13 |
+| Edad, pico de rendimiento y retiro. Además daría un final a la carrera: hoy, tras ser campeón de la NBA, el juego sigue sin fin (apuntado por Sergi, 27/11/2026) | Diseño §13 |
 | Inventar nombres de equipos y jugadores (solo si se publica fuera del círculo de amigos) | Diseño §5 |

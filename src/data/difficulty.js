@@ -15,7 +15,7 @@ export const DIFF = {
   seseBonus: 5,
   /** Ajuste de los rivales por liga (se suma a todos sus atributos; negativo = más fáciles). */
   /** @type {Record<string, number>} */
-  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 3, nba: 5 },
+  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 5, nba: 7 },
   /** Peso de tu atributo en el acierto: (atributo − 50) × attrW. Antes 0,4; con 0,8 se nota ser especialista. */
   attrW: 0.8,
   /** Peso de la defensa rival en tu acierto: (defensa − 50) × defW. Antes 0,3: en Euroliga y NBA todo llegaba al 88 %
@@ -31,4 +31,10 @@ export const DIFF = {
    *  v4 (entrega 2): antes se medía respecto a 50 con 0,5, y desde la 1ª FEB todas las estrellas daban el máximo. */
   traitW: 1,
   traitCap: 10,
+  /** Fin de carrera (v4, decisión de Sergi): en estas ligas, si quedas 1º o 2º (o eres campeón de la NBA),
+   *  todos los rivales se refuerzan entre min y max cada verano, hasta cap. Sin esto, con tu media en 99
+   *  se ganaba el 72–80 % jugando y el 83–92 % simulando. */
+  lateGrowth: { leagues: ['euro', 'nba'], min: 2, max: 3, cap: 12 },
+  /** Fuerza que pierdes al simular tu propio partido (simular no debe ser más fácil que jugar). */
+  simPen: 2,
 };

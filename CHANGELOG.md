@@ -2,7 +2,7 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
 
-## [Sin publicar] · v4: árbol por facetas y especialización (`docs/v4-arbol-ligas.md`)
+## [4.0] · 27/11/2026 · v4 cerrada: árbol por facetas y especialización (`docs/v4-arbol-ligas.md`)
 - 27/11/2026: diseño y tabla de movimientos aprobados por Sergi. La entrega 1 incluye también «Tiro tras bloqueo» (base) y «Palmeo» (pívot) para que los niveles 1–2 no tengan huecos.
 - Herramientas: `balance`, `entry` y `career` no mostraban nada en Windows (la comprobación de «lo he lanzado directamente» fallaba). Corregido; en Linux funciona igual.
 - Medido antes de la entrega 1: un jugador nuevo en 3ª FEB gana base 55,6 % y pívot 61,3 %; 1,1–1,3 temporadas por ascenso, NBA mediana T7; quien llega gana en 3ª FEB base 55 % y pívot 63 %, en 2ª FEB base 59 % y pívot 65 %.
@@ -36,6 +36,13 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
   - Bot de medición: lleva sus 4 movimientos de nivel más alto (antes nunca cambiaba los primeros que compraba, así que lo medido en la entrega 2 se quedaba corto) y ahorra para la élite cuando ya puede optar a ella.
   - Medido (entry, semilla fija). Al llegar a cada liga, base / pívot: 3ª FEB 57 / 63 % · 2ª FEB 58 / 61 % · 1ª FEB 59 / 60 % · ACB 60 / 64 % · Euroliga 59 / 64 % · NBA 53 / 58 %. Jugador nuevo: 57,7 / 62,3 %. 1,2–1,5 temporadas por ascenso, NBA mediana T8.
   - ¿Se nota la élite? El mismo jugador de la NBA, con sus 2 movimientos de élite y sin ellos: pívot +4 (Poste), +9 (Aro y físico) y +9 (Tiro y pase); base +2 (Bote), +3 (Tiro) y +10 (Dirección). En el base, Bote y Tiro se notan poco: que lo diga el tester.
+- **Fin de carrera (27/11/2026, tras la prueba de Sergi):** «a la que llegas a una media alta, en Euroliga o NBA es muy fácil ganar».
+  - Medido antes: jugando se ganaba el 71–80 % en Euroliga y NBA, y simulando el 83–92 %. La medida de «al llegar» engañaba: durante esa primera temporada tu media sube de 94 a 99 y los rivales no cambiaban.
+  - En Euroliga y NBA, si quedas 1º o 2º (o eres campeón de la NBA), todos los rivales se refuerzan +2 o +3 cada verano, hasta +12 (`DIFF.lateGrowth`).
+  - Simular tu partido te quita 2 de fuerza (`DIFF.simPen`).
+  - Rivales: Euroliga +5 y NBA +7.
+  - Medido después: en la NBA se gana el 60–69 % jugando y el 57–71 % simulando, cada vez menos con los años. Al llegar a Euroliga y NBA, el 49–55 %. Título de la NBA en ~40 % de las temporadas. 1,3–1,6 temporadas por ascenso, NBA mediana T8.
+- **Tester:** élite y especialización probadas por Sergi: «está bien».
 
 ## [3.0] · 26/11/2026 · v3 cerrada: 2ª FEB
 - Las 5 estrellas de la 2ª FEB tienen Físico propio y perfiles distintos para el plan de partido (aprobados por Sergi): Orrit (mucha Defensa), Kai Johnson (mucho de todo), Medor y Amabilino (mucho Físico), Zion Williams (poco de todo).

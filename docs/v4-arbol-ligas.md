@@ -1,6 +1,6 @@
 # v4: árbol por facetas y especialización
 
-> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 publicada y probada por un tester (todo bien, el árbol se entiende). Entregas 2 y 3 hechas (27/11/2026). Falta que un tester pruebe la élite para cerrar la v4.
+> Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 publicada y probada por un tester (todo bien, el árbol se entiende). **v4 cerrada (27/11/2026).** Entregas 1–3 hechas y probadas; además, el fin de carrera se reequilibró tras la prueba de Sergi.
 > Ideas de Sergi (26/11/2026):
 > - una pestaña con todo el árbol a la vista;
 > - una progresión que se note mucho de la 2ª FEB a la NBA;
@@ -177,10 +177,10 @@ Las carreras actuales conservan los movimientos que tienen. Como algunos requisi
 - Que la élite se note: con el mismo jugador, gana claramente más con sus 2 movimientos de élite que sin ellos.
 
 ## Criterios para cerrar la v4
-- [ ] Un tester entiende sin ayuda las facetas (✅ entrega 1, 27/11/2026) y que la élite solo se puede tener en una.
+- [x] Un tester entiende sin ayuda las facetas y que la élite solo se puede tener en una (27/11/2026).
 - [x] En cada liga hay algo nuevo que desbloquear (6 niveles, uno por liga).
-- [x] Quien llega a cada liga gana el 50–65 % (bot): 53–64 % en todas (27/11/2026).
-- [ ] El tester nota que su jugador de la NBA es mucho mejor que el de la 2ª FEB, y que es especialista en algo.
+- [x] Quien llega a cada liga gana el 50–65 % (bot): 49–64 % al llegar y, en la NBA, 60–69 % en las temporadas siguientes, con rivales que se refuerzan cada verano (27/11/2026).
+- [x] El tester nota que su jugador de la NBA es mucho mejor que el de la 2ª FEB, y que es especialista en algo (Sergi: «está bien»; pidió que el final no fuera tan fácil, y se arregló).
 
 ## Entregas
 1. Facetas, niveles por liga y pestaña Árbol con los 10 movimientos actuales recolocados y los 2 nuevos que faltaban en los niveles 1–2 («Tiro tras bloqueo» del base y «Palmeo» del pívot): los niveles 1–2 quedan completos.
