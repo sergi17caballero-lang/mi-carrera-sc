@@ -2,9 +2,14 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego hoy está en `docs/juego.md`, lo que falta en `IDEAS.md` y los diseños antiguos en `docs/historia/`.
 
+## [En marcha] · v8: edad y retiro (`docs/v8-edad-retiro.md`)
+- **Entrega 1 (publicada el 01/12/2026): edad y bajada.** Empiezas con 20 años. Desde los 32, tu techo baja cada verano (Físico, Finalización y Defensa −3; Tiro y Pase −1). En la pretemporada ves la bajada y puedes **cuidarte**: 8 puntos libres evitan que baje un atributo, como mucho 2 por verano (Sergi; con puntos ahorrados y sin límite no se notaba la bajada los dos primeros veranos). Los movimientos comprados se conservan. La edad se ve en la portada, Inicio, Mi jugador y la pretemporada; «La edad» en Cómo se juega.
+- Carreras antiguas: edad por temporadas, como mucho 30.
+- Medido: antes de los 32, `entry.mjs` idéntico en las cinco ligas; desde los 31, sin cuidarse se gana el 69 · 60 · 50 · 45 · 46 % y cuidándose el 69 · 63 · 62 · 58 · 54 % (tabla completa en el documento). 12 pruebas nuevas (91). Herramienta `tools/veteran.mjs`.
+
 ## Documentación · 01/12/2026
 - Reorganizada por encargo de Sergi: `docs/juego.md` explica el juego tal como es hoy (comprobado contra el código); los diseños cerrados pasan a `docs/historia/`; `CLAUDE.md`, `README.md` e `IDEAS.md`, al día. Se borra `docs/resumen-para-ia.md` (sin subir y desfasado).
-- Decisiones de Sergi: límite de peso, 320 KB; la v8 se elige al cerrar la v7.
+- Decisiones de Sergi: límite de peso, 320 KB (orientativo: se puede superar sin que sea excesivo); la v8 se elige al cerrar la v7.
 - Corregido en este registro: la v5 estaba publicada, y la v6 se publicó y se cerró el 27/11/2026 (según Git), no el 28. Sin cambios en el juego.
 
 ## [v7.0] · 01/12/2026 · v7: las cinco posiciones (`docs/historia/v7-posiciones.md`)

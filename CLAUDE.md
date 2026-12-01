@@ -23,7 +23,7 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
    - `node tools/entry.mjs <liga> 16 40`: cuánto gana quien acaba de ascender a una liga (semilla fija, sirve para comparar dos versiones). **Objetivo: 50–65 %.**
    - Los ajustes son números en `src/data` (sobre todo `src/data/difficulty.js`), no lógica nueva.
 5. **Arquitectura:** `src/data` (datos), `src/core` (reglas, sin pantalla), `src/ui` (solo pinta). El motor nunca toca la pantalla y la interfaz nunca decide reglas. Sin dependencias; tipos con `// @ts-check` y `src/types.d.ts`.
-6. **Antes de cada commit:** `npm run all` (tipos + pruebas + construcción). Comprobar en el navegador lo que cambie en pantalla (Playwright con un móvil emulado, o `npm run dev`). **Límite de peso: 320 KB** (decisión de Sergi, 01/12/2026).
+6. **Antes de cada commit:** `npm run all` (tipos + pruebas + construcción). Comprobar en el navegador lo que cambie en pantalla (Playwright con un móvil emulado, o `npm run dev`). **Peso: 320 KB orientativos**; se puede superar sin que sea excesivo, avisando a Sergi (01/12/2026).
 7. Cada cambio queda apuntado en `CHANGELOG.md`, y el estado de la versión en su documento de `docs/` y en `IDEAS.md`. **Si cambia una regla o un número del juego, se actualiza `docs/juego.md` en el mismo commit.**
 8. Al subir a `main`, GitHub Actions pasa las pruebas y publica en https://sergi17caballero-lang.github.io/mi-carrera-sc/.
 
@@ -36,13 +36,14 @@ Cada dato vive en **un solo sitio**; los demás documentos enlazan a él.
 | `IDEAS.md` | Qué falta: hoja de ruta, pendientes, decisiones abiertas e ideas aparcadas |
 | `CHANGELOG.md` | Qué se hizo en cada versión y lo que se midió |
 | `README.md` | Instalar, comandos, estructura del código y publicar |
+| `docs/v8-edad-retiro.md` | Versión actual (v8): decisiones, reglas, medidas y criterios |
 | `docs/playtest-plantilla.md` | Hoja de notas para testers |
 | `docs/historia/` | Diseños cerrados (original y v1–v7). El documento de la versión actual va en `docs/` |
 
 ## Estado (01/12/2026)
 - **Cerradas:** v1 a v7 (la v5 se publicó por partes y su última entrega se hizo en la v6). Etiquetas: `v1.0`, `v2.0`, `v3.0`, `v4.1` (la `v4.0` apunta por error a una versión anterior), `v6.0` y `v7.0`.
-- **Publicada: v7.0, las cinco posiciones.** Cerrada el 01/12/2026: probada por un tester y aprobada por Sergi. 79 pruebas, 304 KB. No hay ninguna versión en marcha.
-- **Siguiente:** elegir la v8 con Sergi (3D, o edad y retiro) y diseñarla antes de programar. No empezar ninguna sin Sergi.
+- **Publicada: v7.0, las cinco posiciones.** Cerrada el 01/12/2026: probada por un tester y aprobada por Sergi. 79 pruebas, 304 KB.
+- **En marcha: v8, edad y retiro.** Entrega 1 (edad, bajada desde los 32 y cuidarse) publicada el 01/12/2026 (falta un tester). «Cuidarse»: 8 puntos, máximo 2 por verano (elegido por Sergi). La entrega 2 (retiro y Salón de la fama) va después.
 - **Pendientes y riesgos:** en `IDEAS.md`.
 
 ## Al cerrar una sesión

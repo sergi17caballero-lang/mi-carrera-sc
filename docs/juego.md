@@ -76,7 +76,9 @@ Código: `src/core/career.js`.
 
 - **Experiencia:** un acierto da 3 y un fallo 1, como mucho unos 15 por atributo y partido. 10 = +1 punto. Da más contra rivales fuertes y ×1,5 si el final está igualado.
 - **Puntos libres:** 1 por victoria; 2 si ganas de 10 o más o al favorito. Máximo anotador +1, MVP +2.
-- **Techo por liga:** 3ª FEB 70 · 2ª FEB 78 · 1ª FEB 84 · ACB 90 · Euroliga 95 · NBA 99. Es lo que de verdad marca el ritmo.
+- **Edad (v8):** empieza con 20 años y cada temporada es uno más (las carreras de antes de la v8, por temporadas y como mucho 30 al actualizar). **Al cumplir 32** se fija un techo propio por atributo, que baja cada verano: Físico, Finalización y Defensa −3; Tiro y Pase −1. Ya no depende de la liga. El atributo baja si queda por encima; si está por debajo, se puede entrenar hasta él.
+- **Cuidarse (v8):** en la pretemporada, 8 puntos libres evitan que un atributo baje ese verano; como mucho, 2 atributos cada verano.
+- **Techo por liga (hasta los 31):** 3ª FEB 70 · 2ª FEB 78 · 1ª FEB 84 · ACB 90 · Euroliga 95 · NBA 99. Es lo que de verdad marca el ritmo.
 - **Maestría:** usos en partidos jugados. 15 → Aprendiz +2 % · 40 → Experto +4 % · 80 → Maestro +6 %. Cuentan los movimientos iniciales, pero no el tiro básico.
 - **Media de la carta:** pesa más lo importante de tu posición. Solo se enseña: el motor usa la media simple de los 5 atributos.
 
@@ -97,7 +99,7 @@ Datos y textos: `src/data/positions.js`. El motor nunca pregunta «¿eres pívot
 Código: `src/data/tree.js` (facetas y precios) y `src/data/attacks.js` (cada movimiento).
 
 - Cada posición tiene **3 facetas × 6 niveles, uno por liga**. Los 4 movimientos iniciales no están en el árbol: se tienen siempre.
-- Para comprar un movimiento hace falta haber **jugado en su liga o en una superior**, llegar al **atributo** que pide, tener el **nivel anterior** de la faceta y pagar las **★**. Si desciendes, lo abierto sigue abierto.
+- Para comprar un movimiento hace falta haber **jugado en su liga o en una superior**, llegar al **atributo** que pide, tener el **nivel anterior** de la faceta y pagar las **★**. Si desciendes, lo abierto sigue abierto, y lo comprado se conserva aunque el atributo baje con la edad.
 - **Precio por nivel:** nivel 1 ★6 · nivel 2 ★9 · nivel 3 ★12 · nivel 4 ★15 · nivel 5 ★15 · nivel 6 ★20.
 - **Niveles 1–4:** se pueden tener en las tres facetas.
 - **Élite (niveles 5–6): solo en una faceta, tu especialización.** Se elige al comprar el primer movimiento de élite (con aviso), es definitiva y da una **ventaja propia en el partido**.
@@ -151,9 +153,9 @@ Código: `src/core/season.js` · equipos: `src/data/teams.js`.
 
 - **Liga:** 6 equipos (el SESE y 5 rivales) a doble vuelta, 10 jornadas. Victoria 2, derrota 1; desempata el enfrentamiento directo y luego la diferencia de puntos.
 - **Playoff:** los 4 primeros, a partido único (1º–4º y 2º–3º). **El campeón asciende.** El último desciende, salvo en 3ª FEB.
-- **Pretemporada:** resumen, premios (MVP y máximo anotador, entre tú y las 5 estrellas), ascenso o descenso y fichajes.
+- **Pretemporada:** resumen, premios (MVP y máximo anotador, entre tú y las 5 estrellas), ascenso o descenso, fichajes y, desde los 31, la bajada por edad y cuidarse.
 - **Fichajes de los rivales:** cada uno mejora o empeora un poco. Si quedas 1º o 2º, los dos mejores rivales se refuerzan +1 o +2. Al cambiar de liga empiezan de cero.
-- **Final de carrera:** en Euroliga y NBA, si quedas 1º o 2º o ganas el título, **todos** los rivales suben +2 o +3 cada verano, hasta +12. Tras ganar la NBA se puede seguir: **el juego no tiene final** (idea apuntada: edad y retiro).
+- **Final de carrera:** en Euroliga y NBA, si quedas 1º o 2º o ganas el título, **todos** los rivales suben +2 o +3 cada verano, hasta +12. Tras ganar la NBA se puede seguir: **el juego aún no tiene final** (el retiro es la entrega 2 de la v8).
 - **Estrellas por partido:** ★ ganar · ★★ ganar de 10 o más · ★★★ además, dejar a la estrella rival en 0 con su ataque firma. Se acumulan y pagan movimientos y detalles del aspecto.
 - **Ajuste de los rivales por liga** (`leagueAdj`): 3ª FEB −3 · 2ª FEB −2 · 1ª FEB +1 · ACB +1 · Euroliga +5 · NBA +7.
 
@@ -181,7 +183,7 @@ El estilo visual («pabellón de noche, retransmisión en directo») y el contra
 
 ## 8. Lo que está oculto y lo que no existe
 - **Oculto** (`src/data/features.js`): la **tienda** (mejoras de partido, entrenador, puntos libres…), que está programada y con pruebas, y la elección de **rama**, un resto antiguo: las ramas ya no existen, las sustituyó el árbol.
-- **No existe:** compañeros con atributos, fichajes propios, faltas personales, sonido, edad y retiro, niveles de dificultad, catalán y 3D.
+- **No existe:** compañeros con atributos, fichajes propios, faltas personales, sonido, retiro (v8, entrega 2), niveles de dificultad, catalán y 3D.
 
 ## 9. Dónde se cambia cada cosa
 | Quiero cambiar… | Archivo |
@@ -190,6 +192,7 @@ El estilo visual («pabellón de noche, retransmisión en directo») y el contra
 | Un movimiento (acierto, usos, ventaja, debilidad, requisito) | `src/data/attacks.js` |
 | Facetas, orden, precios y ventaja de la especialización | `src/data/tree.js` |
 | Maestría | `src/data/moves.js` |
+| Edad, bajada y precio de cuidarse | `src/data/age.js` (medir con `node tools/veteran.mjs`) |
 | Posiciones, papeles, perfiles y textos de la guía | `src/data/positions.js` |
 | Equipos, estrellas y techo de cada liga | `src/data/teams.js` |
 | Aspecto y precio de los detalles | `src/data/looks.js` |
@@ -204,7 +207,7 @@ Para el equilibrio: **primero se mide, luego se cambia el número y se vuelve a 
 | Jugador nuevo en 3ª FEB | 50–65 % y a ≤10 puntos | Base 60,5 · Escolta 61,4 · Alero 64,9 · Ala-pívot 60,2 · Pívot 57,4 |
 | Temporadas por ascenso | 1–2 | 1,3–1,6; NBA hacia la temporada 8 |
 | Al llegar a cada liga | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA 49–54 (el base, 49 con 16 carreras y 51 con 48) |
-| Peso | ≤ 320 KB | 304 KB |
+| Peso | 320 KB, orientativo | 304 KB (v8, entrega 1: 310) |
 
 **Límites de la medición:** el bot elige siempre el ataque de más valor esperado, defiende siempre individual y no usa tiempos muertos. Sirve para comparar versiones; si es divertido o se entiende lo dicen los testers.
 

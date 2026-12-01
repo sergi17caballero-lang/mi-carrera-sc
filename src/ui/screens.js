@@ -1,6 +1,6 @@
 // @ts-check
 // Pantallas fuera del partido: carreras, ficha (hub), pretemporada y copia de seguridad.
-import { POS, SIZE } from '../data/positions.js';
+import { POS, SIZE, ANAMES } from '../data/positions.js';
 import { LEAGUES } from '../data/teams.js';
 import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
@@ -8,6 +8,8 @@ import { exportCode, parseCode } from '../core/backup.js';
 import { moveCost } from '../data/moves.js';
 import * as SH from '../core/shop.js';
 import * as LK from '../core/look.js';
+import * as AG from '../core/age.js';
+import { AGE } from '../data/age.js';
 import { SKINS, HAIR_COLORS } from '../data/looks.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
@@ -48,8 +50,8 @@ function slotCard(c, i) {
   return `<div class="slot">
     <div class="slot-fig">${playerFigure(c, 'stand')}</div>
     <div class="slot-info"><span class="kick">Ranura ${i + 1} · ${c.lg && LEAGUES[c.lg] ? LEAGUES[c.lg].name : '3ª FEB'}</span>
-     <b class="sname">${esc(c.name)}</b><small>#${esc(c.dorsal)} · ${esc(c.pos || 'Base')}${c.sea ? ' · Temporada ' + c.sea.n : ''}</small>
-     <small>${record(c)}</small>${c.live ? '<span class="livetag">Partido a medias</span>' : ''}</div>
+     <b class="sname">${esc(c.name)}</b><small>#${esc(c.dorsal)} · ${esc(c.pos || 'Base')} · <span class="nw">${AG.ageOf(c)} años</span></small>
+     <small>${c.sea ? `T${c.sea.n} · ` : ''}${record(c)}</small>${c.live ? '<span class="livetag">Partido a medias</span>' : ''}</div>
     ${ratingPlate(K.ovr(c))}
     <div class="slot-acts"><button class="btn main" data-slot="${i}">${ico('play', 'fill')} Continuar</button><button class="btn ghost${app.delAsk === i ? ' danger' : ''}" data-del="${i}">${app.delAsk === i ? '¿Seguro? Toca otra vez' : 'Borrar'}</button></div></div>`;
 }
@@ -255,22 +257,42 @@ export function simulateRest() {
 }
 
 /* ---------- Pretemporada ---------- */
-export function showOffseason() {
+/** Panel del veterano (v8): qué baja este verano y qué atributos cuidas. @param {Career} C */
+function agePanel(C) {
+  if (!AG.declinesNext(C)) return '';
+  const P = AG.agePreview(C), full = AG.cared(C).length >= AGE.careMax;
+  const row = /** @param {typeof P[number]} p */ p => `<tr><td class="l">${ANAMES[p.k]}</td>
+     <td class="${p.next < p.now ? 'bad' : p.cared ? 'good' : ''}">${p.next < p.now ? `${p.now} → <b>${p.next}</b>` : `<b>${p.now}</b> ${p.cared ? '' : 'no baja'}`}</td>
+     <td>${p.cared || p.drops ? `<button class="btn ${p.cared ? 'main' : 'ghost'} carebtn" data-care="${p.k}" aria-pressed="${p.cared}" aria-label="Cuidar ${ANAMES[p.k]}" ${p.cared || (C.free >= AGE.care && !full) ? '' : 'disabled'}>${p.cared ? '✓ Cuidado' : `Cuidar · ${AGE.care}`}</button>` : ''}</td></tr>`;
+  return `<section class="panel"><label>Cumples ${AG.ageOf(C) + 1} años</label>
+   <p class="tight">${C.tops ? 'Un año más: tu techo vuelve a bajar.' : 'El cuerpo empieza a notarlo: desde ahora tu techo baja cada verano.'} Tus movimientos los conservas.</p>
+   <table class="agetbl">${P.map(row).join('')}</table>
+   <p class="note tight"><b>Cuidarse:</b> ${AGE.care} puntos libres evitan que un atributo baje este verano${AGE.careMax < 5 ? ` (máximo ${AGE.careMax} cada verano)` : ''}. Tienes <b class="hl">${C.free} punto${C.free === 1 ? '' : 's'} libre${C.free === 1 ? '' : 's'}</b>.</p>
+   ${app.hubMsg ? `<p class="note hl" role="status">${esc(app.hubMsg)}</p>` : ''}</section>`;
+}
+/** Cuida un atributo este verano (o deja de cuidarlo). @param {import('../types').AttrKey} k */
+export function care(k) {
+  app.hubMsg = AG.toggleCare(career(), k); save(); showOffseason(true); app.hubMsg = '';
+  const b = /** @type {HTMLElement|null} */(document.querySelector(`[data-care="${k}"]`)); if (b) b.focus({ preventScroll: true });
+}
+/** @param {boolean} [keepScroll] */
+export function showOffseason(keepScroll = false) {
   const C = career(), s = SE.sea(C), fresh = !s.off, o = SE.offseason(C);
   if (fresh) save();
   const up = LEAGUES[s.lg].next === o.nlg, move = o.move.replace(/^[^\p{L}¡¿]+/u, ''); // sin el emoji del principio
   // Ascenso: rótulo grande con luces y confeti (solo CSS)
   const fin = s.po && s.po.fres, finTxt = fin ? `Final: ${esc(K.tName(fin.h))} ${fin.hp}–${fin.ap} ${esc(K.tName(fin.a))}` : '';
   const promo = up ? `<div class="promo"><i class="confetti"></i><span class="promo-ico">${ico('trophy')}</span><b>¡Ascenso!</b><span>El SESE sube a ${LEAGUES[o.nlg].name}</span></div>` : '';
-  modal(`<div class="scr"><span class="kick">Fin de la temporada ${s.n} · ${LEAGUES[s.lg].name}</span><h1 class="scr-title">Pretemporada</h1>${promo}
+  modal(`<div class="scr"><span class="kick">Fin de la temporada ${s.n} · ${LEAGUES[s.lg].name} · ${AG.ageOf(C)} años</span><h1 class="scr-title">Pretemporada</h1>${promo}
    <section class="panel offsum"><div class="bigrank"><b>${o.pos}º</b><small>SESE en la liga regular</small></div>
     <div><span class="kick">Campeón</span><span class="tm">${teamCrest(o.champ)}<b>${esc(K.tName(o.champ))}</b></span><p class="tight">${up ? finTxt || 'Campeones de la liga.' : esc(move)}</p></div></section>
    <section class="panel"><label>Premios</label><table><tr><td class="l">MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td class="l">Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1).replace('.', ',')} puntos por partido</td></tr></table>
    ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note hl">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}</section>
+   ${agePanel(C)}
    <section class="panel"><label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight news">${esc(n)}</p>`).join('')}</section>
    ${!C.branch && FEATURES.branches ? `<label>Elige tu rama (definitiva)</label><div class="pick">
      ${(POS[C.pos].br || []).map(([n, t]) => `<button class="opt" data-branch="${esc(n)}"><b>${esc(n)}</b><small>${esc(t)}</small></button>`).join('')}</div>`
-    : `<button class="btn main wide full big" data-go="nextsea">Empezar temporada ${s.n + 1}</button>`}</div>`);
+    : `<button class="btn main wide full big" data-go="nextsea">Empezar temporada ${s.n + 1}</button>`}</div>`, { keepScroll });
 }
 /** @param {string} b */
 export function pickBranch(b) { K.chooseBranch(career(), b); save(); showOffseason(); }

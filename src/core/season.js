@@ -4,6 +4,7 @@ import { LEAGUES, findTeam } from '../data/teams.js';
 import { DIFF } from '../data/difficulty.js';
 import { emptySeasonStats } from './record.js';
 import { applyXP, freeFor, addCareerStats, seseStr, share, pav, teamEff, tstr, tName } from './career.js';
+import { growOld } from './age.js';
 import { clamp, gauss, rnd } from './rng.js';
 
 /** @typedef {import('../types').Career} Career */
@@ -228,5 +229,5 @@ export function offseason(C) {
   if (top.id === 'sese') C.free += 1; if (mvp.id === 'sese') C.free += 2;
   return s.off;
 }
-/** @param {Career} C */
-export function nextSeason(C) { const o = sea(C).off; if (o) C.lg = o.nlg; newSeason(C); }
+/** Empieza la temporada siguiente: pasa un año (v8: desde los 32, baja) y cambias de liga si toca. @param {Career} C */
+export function nextSeason(C) { growOld(C); const o = sea(C).off; if (o) C.lg = o.nlg; newSeason(C); }

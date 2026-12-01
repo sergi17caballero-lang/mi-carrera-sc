@@ -152,6 +152,7 @@ td small{display:block;color:var(--soft)}
 .simtag{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;font:800 11px/1 var(--head);text-transform:uppercase;letter-spacing:.1em;color:#cfd8ea;background:#ffffff14;padding:5px 8px}
 .simtag .ico{width:12px;height:12px}
 .rgrid .panel{margin:12px 0}
+.agetbl td{vertical-align:middle}.agetbl td:last-child{width:8.5em}.carebtn{width:100%;min-height:44px;padding:6px 8px;font-size:14px;text-align:center}
 .offsum{display:flex;align-items:center;gap:16px}
 .bigrank{flex:none;text-align:center;padding:10px 14px 12px;background:linear-gradient(160deg,var(--tv2),var(--tv));color:#fff;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
 .bigrank b{display:block;font:italic 800 52px/.9 var(--head)}.bigrank small{display:block;max-width:7em;font:800 11px/1.2 var(--head);text-transform:uppercase;letter-spacing:.06em;color:#aab6cc}

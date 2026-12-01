@@ -77,6 +77,8 @@ export interface Playoff {
 export interface Candidate { id: string; name: string; ppg: number }
 export interface Offseason {
   pos: number; champ: string; top: Candidate; mvp: Candidate; move: string; news: string[]; nlg: string;
+  /** atributos que cuidas este verano (v8): ya pagados con puntos libres */
+  care?: AttrKey[];
 }
 /** Uno de tus partidos de la temporada (para el mapa). key: J1…J10, SF, F */
 export interface MyGame {
@@ -107,6 +109,10 @@ export interface Career {
   arch?: string;
   mods: Record<string, number>; sea: Season | null;
   hist: HistEntry[];
+  /** edad en la temporada 1 (v8) */
+  age0?: number;
+  /** techo de veterano de cada atributo, desde los 32 (v8) */
+  tops?: Attrs;
   /** récord de puntos en un partido jugado (v5) */
   best?: { pts: number; opp: string; lg: string; n: number };
   attr: Attrs; xp: Attrs; free: number; eq: string[]; st: CareerStats;

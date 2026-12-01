@@ -46,6 +46,7 @@ Juego web, en el móvil primero y también en ordenador (teclas **1–9** para a
 | `node tools/ladder.mjs 20 15` | Ritmo de ascensos, liga a liga (carreras por posición, temporadas) |
 | `node tools/entry.mjs acb 16 40` | Cuánto gana quien acaba de llegar a una liga (`3feb`, `2feb`, `1feb`, `acb`, `euro`, `nba`). Con la variable `POS=Base,Pívot`, solo esas posiciones |
 | `node tools/career.mjs 60 12 no` | Carreras enteras: cuándo se llega a cada liga y cuántas estrellas se ganan (`si` = el bot gasta en la tienda oculta) |
+| `node tools/veteran.mjs 20` | % de victorias por edad (31–39) y posición, con y sin cuidarse. `node tools/veteran.mjs codigo Base` crea un jugador de 30 años en la NBA para probar |
 
 > `index.html` en la raíz usa módulos y **necesita** `npm run dev` (con doble clic sale vacío). Para jugar sin servidor, usa `dist/index.html`.
 
@@ -62,12 +63,14 @@ src/
     moves.js          precio de cada movimiento y maestría
     positions.js      posiciones: atributos, papel, perfiles y textos de la guía
     difficulty.js     equilibrio: pesos, ajuste por liga, final de carrera
+    age.js            edad: cuándo y cuánto se baja, precio de cuidarse
     looks.js          aspecto del jugador y precio de los detalles
     features.js       interruptores (qué se muestra)
   core/               REGLAS, sin pantalla (se prueban en Node)
     rng.js            azar con semilla
     career.js         carrera, atributos, experiencia, árbol, papel, migraciones
     match.js          partido: aciertos, tus ataques, turno rival, cuartos
+    age.js            edad, techos de veterano y cuidarse
     live.js           partido a medias
     season.js         calendario, clasificación, playoff, pretemporada, estrellas
     record.js         estadísticas y palmarés

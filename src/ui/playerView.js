@@ -6,6 +6,8 @@ import { TREE } from '../data/tree.js';
 import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import * as SH from '../core/shop.js';
+import { ageOf } from '../core/age.js';
+import { AGE } from '../data/age.js';
 import { palmares, seasonRows, perGame, pct, playedGp } from '../core/record.js';
 import { moveCard, treeLink, tierOf, ico, crest } from './parts.js';
 import { SESE_KIT, drawPlayer } from './scene.js';
@@ -39,7 +41,7 @@ function bigCard(C) {
     </div>
     <div class="pl-info">
      <span class="kick">${esc(C.pos)} · SESE · ${LEAGUES[C.lg].name}</span>
-     <b class="pname" style="--n:${Math.max(5, C.name.length)}">${esc(C.name)}</b><span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)}</span>
+     <b class="pname" style="--n:${Math.max(5, C.name.length)}">${esc(C.name)}</b><span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)} · <span class="nw">${ageOf(C)} años</span></span>
      <div class="hero-meta"><span class="starchip">★ ${SH.wallet(C)}</span></div>
      ${sp ? `<span class="spec">${esc(sp)}</span>` : ''}
      <div class="minis"><div><b>${t.gp}</b><small>Partido${t.gp === 1 ? '' : 's'}</small></div><div><b>${t.w}–${t.gp - t.w}</b><small>V–D</small></div>${t.gp ? `<div><b>${num(perGame(t.pts, t.gp))}</b><small>Puntos por partido</small></div>` : ''}</div>
@@ -58,15 +60,16 @@ export function playerTab(C) {
 
 /** Ficha: atributos, puntos libres y movimientos (lo que antes era la pestaña Jugador). @param {Career} C */
 function fichaPart(C) {
-  const cap = K.capOf(C), L = LEAGUES[C.lg], P = POS[C.pos], T = TREE[C.pos], sp = K.specOf(C);
+  const cap = K.capOf(C), age = ageOf(C), L = LEAGUES[C.lg], P = POS[C.pos], T = TREE[C.pos], sp = K.specOf(C);
   const arch = P.arch.find(a => a.id === C.arch);
   const perk = T && sp >= 0 ? T[sp].perkTxt : '';
   return `<div class="gmech role"><span class="tile-ico">${ico('ball')}</span><p><b>Tu papel · ${esc(C.pos)}${arch && arch.id !== 'eq' ? ` ${esc(arch.name.toLowerCase())}` : ''}</b>${nb(P.mech)}${perk ? `<br><span class="good">Especialización: ${nb(perk)}</span>` : ''}
     <button class="link" data-tab="guia">Ver la guía de posiciones</button></p></div>
    <label>Atributos${C.free ? ` · <span class="hl">${C.free} punto${C.free > 1 ? 's' : ''} libre${C.free > 1 ? 's' : ''}</span>` : ''}</label>
-   <div class="attrs">${ATTR_KEYS.map(k => `<div class="arow"><span class="an">${ANAMES[k]}</span><div class="abar r-${tierOf(C.attr[k])}"><i style="width:${C.attr[k] / 99 * 100}%"></i><em style="left:${cap / 99 * 100}%" title="Techo ${cap}"></em></div><b class="av">${C.attr[k]}</b>
-     <button class="btn up" data-up="${k}" ${C.free && C.attr[k] < cap ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}</div>
-   <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. Techo en ${L.name}: ${cap} (la raya de cada barra).</p>
+   <div class="attrs">${ATTR_KEYS.map(k => `<div class="arow"><span class="an">${ANAMES[k]}</span><div class="abar r-${tierOf(C.attr[k])}"><i style="width:${C.attr[k] / 99 * 100}%"></i><em style="left:${K.capOf(C, k) / 99 * 100}%" title="Techo ${K.capOf(C, k)}"></em></div><b class="av">${C.attr[k]}</b>
+     <button class="btn up" data-up="${k}" ${C.free && C.attr[k] < K.capOf(C, k) ? '' : 'disabled'} aria-label="Subir ${ANAMES[k]}">+</button></div>`).join('')}</div>
+   <p class="note">Suben con el uso en los partidos (10 de experiencia = +1) y con los puntos libres de las victorias. ${C.tops ? 'La raya de cada barra es tu techo de veterano: baja cada verano.' : `Techo en ${L.name}: ${cap} (la raya de cada barra).`}</p>
+   ${C.tops ? `<p class="note">Guarda puntos libres: en la pretemporada, ${AGE.care} evitan que baje un atributo.</p>` : age >= AGE.decline - 2 ? `<p class="note">Tienes ${age} años: a los ${AGE.decline} empezarás a bajar, sobre todo en Físico, Finalización y Defensa. Con puntos libres podrás cuidarte.</p>` : ''}
    <label>Movimientos · llevas ${C.eq.length}/4${TREE[C.pos] ? '' : ` · <span class="gold">★ ${SH.wallet(C)} para desbloquear</span>`}</label>
    <div class="pick atkgrid">${K.availableAtks(C).map(a => moveCard(C, a, 'eq', `${esc(a.desc || '')} ${a.pts} puntos · ${SH.usesFor(C, a.id)} usos.`)).join('')}</div>
    ${treeLink(C)}

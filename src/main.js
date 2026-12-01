@@ -48,6 +48,7 @@ document.addEventListener('click', e => {
   if (d.tm) return MV.timeoutMenu();
   if (d.tmk) return MV.onTimeout(d.tmk);
   if (d.up) return SC.addPoint(/** @type {import('./types').AttrKey} */(d.up));
+  if (d.care) return SC.care(/** @type {import('./types').AttrKey} */(d.care));
   if (d.eq) return SC.equip(d.eq);
   if (d.pk) return MV.planToggle(d.pk);
   if (d.buymove) return SC.buyMoveAt(d.buymove);

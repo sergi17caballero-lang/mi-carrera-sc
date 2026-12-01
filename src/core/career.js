@@ -9,6 +9,8 @@ import { DIFF } from '../data/difficulty.js';
 import { MASTERY, masteryLevel } from '../data/moves.js';
 import { TREE, treeSlot, LEVEL_LEAGUES, ELITE_LEVEL } from '../data/tree.js';
 import { leagueId } from './record.js';
+import { AGE } from '../data/age.js';
+import { firstAge } from './age.js';
 
 /** @typedef {import('../types').Career} Career */
 /** @typedef {import('../types').Attack} Attack */
@@ -28,7 +30,7 @@ export function newCareer(name, dorsal, pos = 'Base', arch = 'eq') {
     name, dorsal, pos, arch, lg: '3feb', branch: null, mods: {}, sea: null, hist: [],
     attr: startAttrs(pos, arch), xp: { tiro: 0, pase: 0, fin: 0, fis: 0, def: 0 }, free: 0, eq: POS[pos].eq.slice(),
     st: { gp: 0, w: 0, pts: 0, ast: 0, reb: 0, to: 0, m2: 0, a2: 0, m3: 0, a3: 0, ftm: 0, fta: 0 }, vs: {},
-    moves: { owned: [], uses: {} },
+    moves: { owned: [], uses: {} }, age0: AGE.start,
   };
 }
 
@@ -42,6 +44,8 @@ export function migrate(C) {
   if (!C.moves.uses) C.moves.uses = {};
   // v7: movimientos retirados al pasar las ramas al árbol.
   C.moves.owned = C.moves.owned.filter(id => ATK.some(a => a.id === id));
+  // v8: edad. Sale de las temporadas jugadas, sin pasar de 30 años al actualizar.
+  if (C.age0 === undefined) C.age0 = firstAge(C);
   return C;
 }
 
@@ -52,8 +56,9 @@ export const masteryOf = (C, id) => masteryLevel(masteryUses(C, id));
 /** +% de acierto por maestría. @param {Career} C @param {Attack} a */
 export const masteryB = (C, a) => { const l = masteryOf(C, a.id); return l ? MASTERY.bonus[l - 1] : 0; };
 
-/** @param {Career} C */
-export const capOf = C => LEAGUES[C.lg].cap;
+/** Techo de un atributo: el de tu liga o, desde los 32 (v8), tu techo de veterano, que ya no depende de la liga.
+ * Sin atributo, el más alto. @param {Career} C @param {import('../types').AttrKey} [k] */
+export const capOf = (C, k) => !C.tops ? LEAGUES[C.lg].cap : k ? C.tops[k] : Math.max(...ATTR_KEYS.map(x => /** @type {Attrs} */(C.tops)[x]));
 /** Diferencia de tamaño: positivo si la otra posición es más grande que tú. @param {Career} C @param {PosName} sp */
 export const sizeD = (C, sp) => SIZE[sp] - SIZE[C.pos];
 /** ¿El ataque es de tu posición (o común)? @param {Career} C @param {Attack} a */
@@ -62,9 +67,10 @@ export const ownAtk = (C, a) => !a.pos || a.pos === C.pos;
 export const reqMet = (C, a) => !a.req || C.attr[a.req[0]] >= a.req[1];
 /** ¿Lo has comprado? @param {Career} C @param {Attack} a */
 export const owned = (C, a) => !!(C.moves && C.moves.owned.includes(a.id));
-/** ¿Lo puedes usar? Los iniciales siempre; los demás, si llegas al requisito y lo has comprado.
+/** ¿Lo puedes usar? Los iniciales siempre; los demás, si lo has comprado. Desde la v8 no se pierde aunque el atributo
+ * baje con la edad (para comprarlo sí hay que llegar al requisito).
  * @param {Career} C @param {Attack} a */
-export const unlocked = (C, a) => !a.req || (reqMet(C, a) && owned(C, a));
+export const unlocked = (C, a) => !a.req || owned(C, a);
 /** Nivel más alto del árbol que has abierto: el de la mejor liga en la que has jugado (1 = 3ª FEB … 6 = NBA).
  * Si desciendes, lo abierto se queda abierto. @param {Career} C */
 export function treeLevel(C) {
@@ -154,10 +160,11 @@ export const xpMult = C => C.shop && C.sea && C.shop.coach === C.sea.n ? 1.25 : 
  * newU: movimientos que acabas de poder comprar (has llegado a su requisito).
  * @param {Career} C @param {Attrs} xp @returns {{before: Attrs, newU: Attack[]}} */
 export function applyXP(C, xp) {
-  const cap = capOf(C), before = { ...C.attr };
+  const before = { ...C.attr };
   const wasUnl = ATK.filter(a => ownAtk(C, a) && reachable(C, a)).map(a => a.id);
   const mult = xpMult(C);
   for (const k of ATTR_KEYS) {
+    const cap = capOf(C, k);
     C.xp[k] += xp[k] * mult;
     while (C.xp[k] >= 10) { if (C.attr[k] >= cap) { C.xp[k] = 0; break; } C.attr[k]++; C.xp[k] -= 10; }
   }
@@ -184,7 +191,7 @@ export function addCareerStats(C, st, win, oppId, sim = false) {
 
 /** Gasta un punto libre. Devuelve true si deja un movimiento nuevo disponible para comprar. @param {Career} C @param {import('../types').AttrKey} k */
 export function spendPoint(C, k) {
-  if (C.free <= 0 || C.attr[k] >= capOf(C)) return false;
+  if (C.free <= 0 || C.attr[k] >= capOf(C, k)) return false;
   const was = ATK.filter(a => ownAtk(C, a) && reachable(C, a)).length;
   C.attr[k]++; C.free--;
   return ATK.filter(a => ownAtk(C, a) && reachable(C, a)).length > was;

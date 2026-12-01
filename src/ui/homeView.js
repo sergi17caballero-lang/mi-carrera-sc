@@ -6,6 +6,8 @@ import * as K from '../core/career.js';
 import * as SE from '../core/season.js';
 import { wallet } from '../core/shop.js';
 import { liveOf } from '../core/live.js';
+import { ageOf } from '../core/age.js';
+import { AGE } from '../data/age.js';
 import { drawPlayer, SESE_KIT } from './scene.js';
 import { esc } from './dom.js';
 import { getTheme } from './theme.js';
@@ -29,7 +31,7 @@ function hero(C) {
     <div class="hero-info">
      <span class="kick">SESE · ${LEAGUES[C.lg].name}</span>
      <b class="pname" style="--n:${Math.max(5, C.name.length)}">${esc(C.name)}</b>
-     <span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)}</span>
+     <span class="pnum">#${esc(C.dorsal)} · ${esc(C.pos)} · <span class="nw">${ageOf(C)} años</span></span>
      <div class="hero-meta">${ratingPlate(K.ovr(C))}<span class="starchip">★ ${wallet(C)}</span></div>
      ${T && sp >= 0 ? `<span class="spec">Especialización · ${esc(T[sp].name)}</span>` : ''}
     </div></section>`;
@@ -117,6 +119,7 @@ export function helpTab() {
    ${sec('star', 'Las estrellas', '★ por ganar, ★★ por ganar de 10 o más y ★★★ si además dejas a la estrella rival en 0 con su ataque firma. Simular da como mucho ★.')}
    ${sec('up', 'Subir de nivel', 'Tus atributos suben al usarlos y con los puntos libres de las victorias, hasta el techo de cada liga. Cuanto más usas un movimiento, más lo dominas (maestría).')}
    ${sec('trophy', 'Ascender', 'Liga de 6 equipos a doble vuelta; los 4 primeros juegan el playoff y el campeón asciende. Meta: llegar a la NBA y ganarla. Allí los rivales se refuerzan cada verano.')}
+   ${sec('sim', 'La edad', `Empiezas con ${AGE.start} años y cada temporada es uno más. Desde los ${AGE.decline} tu techo baja cada verano: más en Físico, Finalización y Defensa, menos en Tiro y Pase. Tus movimientos los conservas. En la pretemporada puedes <b>cuidarte</b>: ${AGE.care} puntos libres evitan que baje un atributo (como mucho ${AGE.careMax} cada verano).`)}
    </div>
    <button class="btn back" data-tab="inicio">${ico('back')} Volver al inicio</button>`;
 }
