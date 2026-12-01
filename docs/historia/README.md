@@ -11,5 +11,6 @@
 | [`v5-menu.md`](v5-menu.md) | Menú principal, «Mi jugador» y personalización | Rediseñado en la v6; el límite de peso es otro |
 | [`v6-videojuego.md`](v6-videojuego.md) | Dirección de arte, contrato del muñeco `drawPlayer` y enganches que no se pueden romper | **Arte y contrato siguen vigentes**; el límite de peso es otro |
 | [`v7-posiciones.md`](v7-posiciones.md) | Las cinco posiciones: papel, árboles, perfiles, guía y lo medido | Vigente |
+| [`v8-edad-retiro.md`](v8-edad-retiro.md) | Edad, bajada desde los 32, cuidarse, retiro y Salón de la fama, con lo medido | Vigente |
 
 La v3 (2ª FEB) no tuvo documento propio: está en el [`CHANGELOG.md`](../../CHANGELOG.md).

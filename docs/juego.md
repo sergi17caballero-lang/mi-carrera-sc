@@ -1,6 +1,6 @@
 # Cómo es el juego hoy
 
-> **Documento de referencia de las reglas**, comprobado contra el código el 01/12/2026 (v7.0).
+> **Documento de referencia de las reglas**, comprobado contra el código el 01/12/2026 (v8.0).
 > Si otro documento dice algo distinto, vale este. Si este no coincide con el código, **vale el código** y hay que corregir este.
 > Por qué se decidió cada cosa y qué se midió: [`CHANGELOG.md`](../CHANGELOG.md) y [`historia/`](historia/README.md). Qué falta: [`IDEAS.md`](../IDEAS.md).
 
@@ -208,7 +208,8 @@ Para el equilibrio: **primero se mide, luego se cambia el número y se vuelve a 
 | Jugador nuevo en 3ª FEB | 50–65 % y a ≤10 puntos | Base 60,5 · Escolta 61,4 · Alero 64,9 · Ala-pívot 60,2 · Pívot 57,4 |
 | Temporadas por ascenso | 1–2 | 1,3–1,6; NBA hacia la temporada 8 |
 | Al llegar a cada liga | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA 49–54 (el base, 49 con 16 carreras y 51 con 48) |
-| Peso | 320 KB, orientativo | 304 KB (v8: 318) |
+| Veterano, de los 31 a los 35 (01/12/2026, `veteran.mjs 120`) | Bajar cada año; posiciones a ≤10 puntos | Sin cuidarse 69 · 60 · 50 · 45 · 46; cuidándose 69 · 63 · 62 · 58 · 54 |
+| Peso | 320 KB, orientativo | 318 KB (v8) |
 
 **Límites de la medición:** el bot elige siempre el ataque de más valor esperado, defiende siempre individual y no usa tiempos muertos. Sirve para comparar versiones; si es divertido o se entiende lo dicen los testers.
 

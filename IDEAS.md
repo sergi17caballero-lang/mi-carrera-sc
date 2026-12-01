@@ -15,29 +15,23 @@
 | v5 | Menú principal, «Mi jugador» y personalización | ✅ Publicada (27/11/2026); la personalización se hizo en la v6. El tester encuentra los menús (01/12/2026) |
 | v6 | Salto a videojuego | ✅ Cerrada (27/11/2026), aprobada por Sergi |
 | v7 | Las cinco posiciones | ✅ Cerrada (`v7.0`, 01/12/2026): probada por un tester y aprobada por Sergi |
-| **v8** | **Edad y retiro** ([documento](docs/v8-edad-retiro.md)) | **Actual.** Entrega 1 (edad y bajada) publicada; la 2 (retiro y Salón de la fama) programada, sin publicar |
-| v9 (idea) | Salto al 3D | Aplazado por Sergi |
+| v8 | Edad, retiro y Salón de la fama | ✅ Cerrada (`v8.0`, 01/12/2026): probada y aprobada por Sergi |
+| v9 | **Por decidir** (el salto al 3D sigue como idea) | Elegir con Sergi |
 
-### Candidatas a v8 (Sergi eligió edad y retiro el 01/12/2026)
-| | Edad y retiro | Salto al 3D |
-|---|---|---|
-| Origen | Diseño §13 y Sergi (27/11/2026) | Sergi (misión autónoma); lo aplazó él |
-| Qué problema resuelve | Tras ganar la NBA el juego sigue sin fin: daría un final y motivos para empezar otra carrera | Que se vea mejor; animaciones propias de cada recurso técnico |
-| A favor | Toca reglas y datos, pesa poco, se puede medir con el bot | Es lo que más impresiona al abrirlo |
-| En contra | Cambia el ritmo de la carrera: hay que volver a medir todo | Peso, móviles modestos y choque con «sin dependencias»; ningún tester se ha quejado de los gráficos |
-| Antes de empezar | Diseñar curva de edad, retiro y qué queda al acabar | Prueba de rendimiento en un móvil real y **límite de peso propio** |
+### Candidata a v9: salto al 3D
+- Origen: Sergi (misión autónoma); lo aplazó él. A favor: es lo que más impresiona y permite animaciones propias de cada recurso técnico.
+- En contra: peso, móviles modestos y choque con «sin dependencias»; ningún tester se ha quejado de los gráficos.
+- Antes de empezar: prueba de rendimiento en un móvil real y límite de peso propio.
 
 ## 2. Pendientes
 
-**v8**
-- [ ] Sergi prueba la entrega 2 y da permiso para publicarla.
-- [x] Sergi elige el ajuste de «cuidarse»: 8 puntos, máximo 2 por verano.
-- [ ] Que la pruebe un tester con el código de un jugador de 30 años.
+**Elegir y diseñar la v9** (con Sergi, antes de programar).
 
 **Equilibrio, para vigilar**
 - El base, al llegar a la NBA, está en el mínimo (50): 49 % con 16 carreras, 51 % con 48. No hace falta tocarlo; mirarlo si cambia algo.
 - Escolta: 11 de 16 carreras llegan a la NBA en el tiempo de `entry.mjs` (las demás posiciones, 15). Es la que más tarda.
 - La v7 bajó atributos de salida de escolta, alero, ala-pívot y pívot para equilibrar las cinco posiciones. El pívot nuevo pasa de 63,5 a 57,4 % en 3ª FEB: dentro del objetivo, pero ahora es el que menos gana.
+- Veteranos: sin cuidarse, desde los 36 se gana el 40–44 %, porque el SESE desciende.
 - El bot defiende siempre individual y no usa tiempos muertos: no mide si esas decisiones sirven.
 
 **Orden del proyecto**
@@ -53,7 +47,7 @@
 | ¿Sobran movimientos que nadie usa? | Notas: «ataques que no he usado» |
 | ¿Liga o mapa de «ganar a cada equipo»? | «¿Mirabas la clasificación?» |
 | ¿Playoff a partido único o al mejor de 3? | Si los testers lo viven como injusto |
-| ¿Tiene sentido la tienda (oculta) ahora que las ★ pagan el árbol? | Al cerrar la v8: activarla, rehacerla o quitarla (ahorra peso) |
+| ¿Tiene sentido la tienda (oculta) ahora que las ★ pagan el árbol? | Al elegir la v9: activarla, rehacerla o quitarla (ahorra peso) |
 
 ## 4. Ideas aparcadas
 
@@ -61,6 +55,7 @@
 |---|---|
 | Animaciones propias de cada recurso técnico (pinoy step, fade away, step back…): ahora usan las poses comunes. Encaja con el 3D | v7 |
 | Ilustraciones dibujadas en lugar de muñecos hechos con código. Riesgo alto: hace falta un estilo coherente y pesan más | 26/11/2026 |
+| Salón de la fama: evitar duplicados al restaurar y volver a retirar una carrera; incluirlo en la copia de seguridad; compartirlo | v8 |
 | Sonido (bote, red, público) | Diseño §13 |
 | Perfiles de Físico y Defensa propios para las estrellas de Euroliga y NBA (los de 2ª FEB, 1ª FEB y ACB ya están revisados) | v4 |
 | En Penetración (+) y Triple tras bote (−), el base nunca se encuentra con alguien más pequeño: esa ventaja y esa debilidad no se aplican | v4, entrega 1 |

@@ -1,5 +1,5 @@
 // @ts-check
-// v8 · Edad (docs/v8-edad-retiro.md): cuándo empieza la bajada, cuánto baja cada atributo y cuánto cuesta cuidarse.
+// v8 · Edad (docs/historia/v8-edad-retiro.md): cuándo empieza la bajada, cuánto baja cada atributo y cuánto cuesta cuidarse.
 // Solo números. Cambiar aquí y medir con `node tools/veteran.mjs`.
 export const AGE = {
   /** edad en la primera temporada; cada temporada es un año */

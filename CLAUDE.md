@@ -36,14 +36,13 @@ Cada dato vive en **un solo sitio**; los demás documentos enlazan a él.
 | `IDEAS.md` | Qué falta: hoja de ruta, pendientes, decisiones abiertas e ideas aparcadas |
 | `CHANGELOG.md` | Qué se hizo en cada versión y lo que se midió |
 | `README.md` | Instalar, comandos, estructura del código y publicar |
-| `docs/v8-edad-retiro.md` | Versión actual (v8): decisiones, reglas, medidas y criterios |
 | `docs/playtest-plantilla.md` | Hoja de notas para testers |
-| `docs/historia/` | Diseños cerrados (original y v1–v7). El documento de la versión actual va en `docs/` |
+| `docs/historia/` | Diseños cerrados (original y v1–v8). El documento de la versión actual va en `docs/` |
 
 ## Estado (01/12/2026)
-- **Cerradas:** v1 a v7 (la v5 se publicó por partes y su última entrega se hizo en la v6). Etiquetas: `v1.0`, `v2.0`, `v3.0`, `v4.1` (la `v4.0` apunta por error a una versión anterior), `v6.0` y `v7.0`.
-- **Publicada: v7.0, las cinco posiciones.** Cerrada el 01/12/2026: probada por un tester y aprobada por Sergi. 79 pruebas, 304 KB.
-- **En marcha: v8, edad y retiro.** Entrega 1 (edad, bajada desde los 32 y cuidarse) publicada el 01/12/2026 (falta un tester). «Cuidarse»: 8 puntos, máximo 2 por verano (elegido por Sergi). Entrega 2 (retiro y Salón de la fama) programada y **sin publicar**: falta que Sergi la pruebe. 96 pruebas, 318 KB.
+- **Cerradas:** v1 a v8 (la v5 se publicó por partes y su última entrega se hizo en la v6). Etiquetas: `v1.0`, `v2.0`, `v3.0`, `v4.1` (la `v4.0` apunta por error a una versión anterior), `v6.0`, `v7.0` y `v8.0`.
+- **Publicada: v8.0, edad y retiro.** Cerrada el 01/12/2026: probada y aprobada por Sergi. 96 pruebas, 318 KB. No hay ninguna versión en marcha.
+- **Siguiente:** elegir la v9 con Sergi y diseñarla antes de programar. No empezar ninguna sin él.
 - **Pendientes y riesgos:** en `IDEAS.md`.
 
 ## Al cerrar una sesión

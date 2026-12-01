@@ -1,6 +1,8 @@
 # v8: edad y retiro
 
-> Estado: **diseño aprobado por Sergi (01/12/2026). Entrega 1 programada, con el ajuste de «cuidarse» elegido por Sergi (8 puntos, máximo 2 atributos por verano). Publicada (01/12/2026).** La entrega 2 (retiro y Salón de la fama) está programada, sin publicar: falta que Sergi la pruebe.
+> 📦 **Documento histórico:** algunas reglas y números pueden quedar superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
+> Estado: **cerrada ✅ (etiqueta `v8.0`, 01/12/2026).** Las dos entregas están publicadas, probadas y aprobadas por Sergi («está genial»).
 > Idea de Sergi: que a partir de una edad bajen las estadísticas y se pueda elegir retirarse. Da un final a la carrera, que hoy no lo tiene.
 
 ## Decidido por Sergi (01/12/2026)
@@ -44,13 +46,13 @@ Victorias (%) por edad, las cinco posiciones juntas:
 ## Criterios para cerrar la v8
 - [x] Sin cambios de equilibrio antes de los 32.
 - [x] Desde los 32, las victorias bajan año a año (salvo azar) y las posiciones quedan a ≤10 puntos entre los 32 y los 35, con y sin cuidarse. *(sin cuidarse, se estabilizan desde los 36)*
-- [ ] Un tester entiende sin ayuda por qué baja, qué es cuidarse y cómo retirarse.
-- [ ] El tester se retira, ve su cuadro en el Salón y empieza otra carrera (o dice que le apetece).
-- [ ] Las carreras guardadas se abren sin perder nada y nadie tiene más de 30 años al actualizar. *(comprobado con pruebas; falta un tester)*
+- [x] Un tester entiende sin ayuda por qué baja, qué es cuidarse y cómo retirarse.
+- [x] El tester se retira, ve su cuadro en el Salón y empieza otra carrera (o dice que le apetece).
+- [x] Las carreras guardadas se abren sin perder nada y nadie tiene más de 30 años al actualizar. *(pruebas automáticas y confirmado por Sergi)*
 
 ## Entregas
-1. **Edad y bajada:** edad, techos de veterano, cuidarse, movimientos conservados y carreras antiguas. **Programada.**
-2. **Retiro y Salón de la fama:** retirarse, despedida, Salón y ranura libre. **Programada, sin publicar.** Se guarda primero el cuadro y después se libera la ranura. No entra: compartir el Salón, meterlo en la copia de seguridad, puntuaciones de legado ni anunciar la última temporada.
+1. **Edad y bajada:** edad, techos de veterano, cuidarse, movimientos conservados y carreras antiguas. **Publicada.**
+2. **Retiro y Salón de la fama:** retirarse, despedida, Salón y ranura libre. **Publicada.** Se guarda primero el cuadro y después se libera la ranura. No entra: compartir el Salón, meterlo en la copia de seguridad, puntuaciones de legado ni anunciar la última temporada.
 
 **Comprobado en la entrega 2:** 5 pruebas nuevas (96 en total); móvil de 360 px en claro y oscuro, y Salón en ordenador, sin errores; si el navegador no puede guardar, ni se retira ni se pierde nada. Peso: 318 KB. No toca el equilibrio.
 
