@@ -15,7 +15,7 @@ export const DIFF = {
   seseBonus: 5,
   /** Ajuste de los rivales por liga (se suma a todos sus atributos; negativo = más fáciles). */
   /** @type {Record<string, number>} */
-  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 5, nba: 7 },
+  leagueAdj: { '3feb': -2, '2feb': -1, '1feb': 2, acb: 3, euro: 5, nba: 8 },
   /** Peso de tu atributo en el acierto: (atributo − 50) × attrW. Antes 0,4; con 0,8 se nota ser especialista. */
   attrW: 0.8,
   /** Peso de la defensa rival en tu acierto: (defensa − 50) × defW. Antes 0,3: en Euroliga y NBA todo llegaba al 88 %

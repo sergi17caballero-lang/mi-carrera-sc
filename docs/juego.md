@@ -24,7 +24,7 @@ Código: `src/core/match.js` · números: `src/data/difficulty.js`.
 Los minutos simulados dependen de la fuerza del SESE, 54 + (tu media − 53,4) × 0,95 + 5, y tienen la mitad de azar para que decida tu duelo.
 
 ### Tu turno
-Llevas 4 movimientos con usos limitados y el **tiro básico**, sin límite. El acierto siempre queda **entre el 8 y el 88 %**:
+Llevas 4 movimientos con 5, 4 o 3 usos por partido y el **tiro básico**, sin límite. El acierto siempre queda **entre el 8 y el 88 %**:
 
 > base del movimiento + (tu atributo − 50) × 0,8 − (defensa rival − 50) × 0,8 + contexto
 
@@ -32,6 +32,7 @@ La defensa rival es un 60 % la del equipo y un 40 % la de su estrella. El contex
 
 | Qué | Cuánto |
 |---|---|
+| **Situación** de la posesión (v9) | Cierran la pintura, te saltan al tiro, te doblan (solo si llevas algún pase) o defensa normal: entre −18 y +18 % según si el movimiento es de dentro, de fuera o de pase. Sale en un rótulo, depende de la defensa del rival en el cuarto y el % ya la cuenta (▲▼). `src/data/situations.js` |
 | Ventaja o debilidad de **tamaño** | 3 % por cada posición de diferencia (base 1 … pívot 5), según lo interior o exterior que sea el movimiento: un triple lo nota entero y uno neutro, la mitad |
 | Ventaja o debilidad de **Físico o Defensa** | 1 % por cada punto que la estrella supere **la media de las estrellas de su liga**, como mucho 10 %. Si no la supera, 0 |
 | **«Te lo esperan»** | −7 % por uso reciente de la misma familia; la memoria baja medio uso con cada ataque tuyo |
@@ -158,7 +159,7 @@ Código: `src/core/season.js` · equipos: `src/data/teams.js`.
 - **Final de carrera:** en Euroliga y NBA, si quedas 1º o 2º o ganas el título, **todos** los rivales suben +2 o +3 cada verano, hasta +12. Tras ganar la NBA se puede seguir: la carrera acaba al retirarte.
 - **Retiro (v8):** desde la pretemporada de los 31 puedes retirarte; a los 40 es obligatorio (la última temporada posible es la 20). Tu carrera entra en el **Salón de la fama** y su ranura queda libre; no se puede deshacer.
 - **Estrellas por partido:** ★ ganar · ★★ ganar de 10 o más · ★★★ además, dejar a la estrella rival en 0 con su ataque firma. Se acumulan y pagan movimientos y detalles del aspecto.
-- **Ajuste de los rivales por liga** (`leagueAdj`): 3ª FEB −3 · 2ª FEB −2 · 1ª FEB +1 · ACB +1 · Euroliga +5 · NBA +7.
+- **Ajuste de los rivales por liga** (`leagueAdj`): 3ª FEB −2 · 2ª FEB −1 · 1ª FEB +2 · ACB +3 · Euroliga +5 · NBA +8.
 
 | Liga | Rivales (estrella) |
 |---|---|
@@ -192,6 +193,7 @@ El estilo visual («pabellón de noche, retransmisión en directo») y el contra
 | Dificultad, peso de los atributos, rivales por liga | `src/data/difficulty.js` |
 | Un movimiento (acierto, usos, ventaja, debilidad, requisito) | `src/data/attacks.js` |
 | Facetas, orden, precios y ventaja de la especialización | `src/data/tree.js` |
+| Situaciones de ataque | `src/data/situations.js` (medir con `node tools/decisions.mjs`) |
 | Maestría | `src/data/moves.js` |
 | Edad, bajada y precio de cuidarse | `src/data/age.js` (medir con `node tools/veteran.mjs`) |
 | Posiciones, papeles, perfiles y textos de la guía | `src/data/positions.js` |
@@ -202,14 +204,15 @@ El estilo visual («pabellón de noche, retransmisión en directo») y el contra
 
 Para el equilibrio: **primero se mide, luego se cambia el número y se vuelve a medir** (comandos en el [`README.md`](../README.md)).
 
-## 10. Última medición (v7, con el bot: 27/11/2026; ritmo y base en la NBA, 01/12/2026)
+## 10. Última medición (v9, entrega 1, con el bot: 01/12/2026)
 | Medida | Objetivo | Resultado |
 |---|---|---|
-| Jugador nuevo en 3ª FEB | 50–65 % y a ≤10 puntos | Base 60,5 · Escolta 61,4 · Alero 64,9 · Ala-pívot 60,2 · Pívot 57,4 |
-| Temporadas por ascenso | 1–2 | 1,3–1,6; NBA hacia la temporada 8 |
-| Al llegar a cada liga | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA 49–54 (el base, 49 con 16 carreras y 51 con 48) |
-| Veterano, de los 31 a los 35 (01/12/2026, `veteran.mjs 120`) | Bajar cada año; posiciones a ≤10 puntos | Sin cuidarse 69 · 60 · 50 · 45 · 46; cuidándose 69 · 63 · 62 · 58 · 54 |
-| Peso | 320 KB, orientativo | 318 KB (v8) |
+| Jugador nuevo en 3ª FEB | 50–65 % y a ≤10 puntos | Base 60 · Escolta 60 · Alero 62 · Ala-pívot 59 · Pívot 55 |
+| Temporadas por ascenso | 1–2 | 1,3–1,5; NBA hacia la temporada 8 |
+| Al llegar a cada liga | 50–65 % | 2ª FEB **49**–60 · 1ª FEB 55–**66** · ACB 56–65 · Euroliga 57–63 · NBA 52–59 |
+| Veterano, de los 31 a los 35 (`veteran.mjs 120`) | Bajar cada año; posiciones a ≤10 puntos | Sin cuidarse 73 · 64 · 56 · 47 · 46; cuidándose 73 · 67 · 65 · 62 · 57 |
+| Jugar bien frente a al azar (`decisions.mjs`) | ≥10 puntos | 8 · 9 · 8 · 7 · 8 · 10, de 3ª FEB a NBA |
+| Peso | 320 KB, orientativo | 320 KB |
 
 **Límites de la medición:** el bot elige siempre el ataque de más valor esperado, defiende siempre individual y no usa tiempos muertos. Sirve para comparar versiones; si es divertido o se entiende lo dicen los testers.
 

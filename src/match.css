@@ -108,6 +108,7 @@
 .ptsb{font:italic 800 12px/1 'Saira Condensed',sans-serif;letter-spacing:.05em;color:#1a0d00;background:#ff9a4d;padding:3px 7px;transform:skewX(-10deg)}
 .ptsb.p3{background:linear-gradient(135deg,#ffe27a,#f5b301)}
 .pips{display:flex;gap:2px;flex-wrap:wrap}.pips i{width:8px;height:4px;background:#2b3954;transform:skewX(-20deg)}.pips i.on{background:var(--org);box-shadow:0 0 4px #ff6a1a88}
+.sitm{font:800 12.5px/1 'Saira Condensed',sans-serif;white-space:nowrap}.sitm.up{color:#4be08f}.sitm.dn{color:#ff8089}.cards-h.sit b{color:#ffb020}
 .ac-chips{grid-area:chips;display:flex;flex-wrap:wrap;gap:4px}
 .tg{font:600 11.5px/1.25 Inter,sans-serif;padding:2px 7px;background:#ffffff0f;color:#c4cde0;border-left:2px solid #5a6a8a}
 .tg.good{background:#2fd27a1c;color:#41e08a;border-left-color:#2fd27a}

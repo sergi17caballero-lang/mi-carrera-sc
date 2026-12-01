@@ -5,6 +5,7 @@
 import { ATK } from '../data/attacks.js';
 import { PLANS } from '../data/positions.js';
 import { DIFF } from '../data/difficulty.js';
+import { SITS, SIT_ODDS } from '../data/situations.js';
 import { teamEff, unlocked, sizeD, seseStr, share, applyXP, freeFor, addCareerStats, masteryB, masteryOf, starMean, roleOf } from './career.js';
 import { recordMine } from './season.js';
 import { shop, consumeBoosts, usesFor } from './shop.js';
@@ -53,6 +54,18 @@ const fatigue = S => S.q >= 4 && !S.noFatigue ? Math.max(0, 60 - S.P.fis) * 0.3 
 
 /** @param {Attack} a @returns {'in'|'out'|null} */
 export const catOf = a => (a.sz || 0) < 0 ? 'in' : (a.sz || 0) > 0 ? 'out' : null;
+/** Tipo de movimiento para las situaciones (v9): pase, dentro, fuera o neutro (null). El tiro básico es neutro.
+ * @param {Attack} a @returns {import('../data/situations.js').MoveKind|null} */
+export const kindOf = a => a.id === 'bas' ? null : a.pass || a.read || a.split ? 'pass' : catOf(a);
+/** Lo que la situación de esta posesión suma o resta a un movimiento. @param {Match} S @param {Attack} a */
+export const sitB = (S, a) => { const k = kindOf(a); return k ? SITS[S.sit || 'norm'][k] : 0; };
+/** Elige la situación de tu próxima posesión según la defensa del rival en el cuarto. Solo te doblan si llevas algún
+ * movimiento de pase: sin él no habría forma de castigarlo. @param {Match} S */
+export function rollSit(S) {
+  const w = SIT_ODDS[S.rp], pass = S.atks.some(a => kindOf(a) === 'pass');
+  let x = rnd(); S.sit = 'norm';
+  for (const k of /** @type {const} */(['pint', 'salt', 'dobl'])) { x -= w[k]; if (x < 0) { if (k !== 'dobl' || pass) S.sit = k; break; } }
+}
 /** Bonus de versatilidad (el alero, desde su papel). @param {Match} S @param {Career} C @param {Attack} a */
 export const versB = (S, C, a) => { const c = catOf(a); return S.lastCat && c && c !== S.lastCat ? roleOf(C).vers : 0; };
 /** Racha (v7, sobre todo el escolta): + % por cada canasta tuya seguida. @param {Match} S @param {Career} C */
@@ -104,7 +117,7 @@ export function myProb(S, C, a) {
   let p = a.p + (attrVal(S, a) - 50) * DIFF.attrW - (oppDef - 50) * DIFF.defW;
   if (S.rp === 'zona') p += a.zona; if (S.rp === 'pres') p += a.pres;
   p -= readPen(S, a);
-  p += traitB(S, C, a) + masteryB(C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + hotB(S, C) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
+  p += sitB(S, a) + traitB(S, C, a) + masteryB(C, a) + (S.home ? 2.5 : 0) + S.boost + S.yourFast + (S.dreb || 0) + versB(S, C, a) + hotB(S, C) + (S.q >= 4 ? S.clutch : S.q <= 2 ? S.early : 0) - fatigue(S);
   return Math.round(clamp(p, 8, 88));
 }
 
@@ -115,7 +128,7 @@ export function startQuarter(S, C) {
   const w = T.plan; let x = rnd(), acc = 0; S.rp = 'ind';
   for (const k of /** @type {Plan[]} */(['ind', 'zona', 'pres'])) { acc += w[k]; if (x < acc) { S.rp = k; break; } }
   S.bonus = S.q >= 3 && rnd() < .5;
-  const n = S.q <= 4 ? (T.ritmo >= 5 ? 3 : 2) : 1; S.yLeft = n; S.rLeft = n;
+  const n = S.q <= 4 ? (T.ritmo >= 5 ? 3 : 2) : 1; S.yLeft = n; S.rLeft = n; rollSit(S);
   /** @type {[number,number]|null} */ let bg = null;
   if (S.q <= 4) {
     const teamBoost = S.q >= 4 ? S.teamLate : S.q <= 2 ? S.teamEarly : 0;
@@ -254,6 +267,7 @@ export function rivalTurn(S, C) {
     }
   }
   S.busy = false;
+  if (S.yLeft > 0) rollSit(S);
 }
 
 /** ¿Se han jugado todas las posesiones del cuarto? @param {Match} S */

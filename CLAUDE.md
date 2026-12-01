@@ -5,6 +5,7 @@ Responsable: Sergi. Público: amigos del club (no se publica fuera; si algún d�
 
 ## Al empezar una sesión
 1. Lee **este archivo** y **`docs/juego.md`** (cómo es el juego hoy). Con los dos basta para ponerse al día.
+   Si existe **`HANDOFF.md`**, léelo también: dice dónde se quedó la última sesión.
 2. Lee `IDEAS.md` si vais a decidir qué toca, y el documento de la versión actual si vais a tocarla.
 3. `docs/historia/` solo hace falta para saber **por qué** se decidió algo. Puede tener reglas antiguas: no te fíes de ella para saber cómo es el juego.
 
@@ -33,16 +34,18 @@ Cada dato vive en **un solo sitio**; los demás documentos enlazan a él.
 | Documento | Qué tiene |
 |---|---|
 | `docs/juego.md` | **Cómo es el juego hoy:** reglas, números, posiciones, árbol, ligas, pantallas, dónde se cambia cada cosa, glosario e ideas descartadas |
+| `HANDOFF.md` | Traspaso temporal: dónde nos quedamos, qué falta y qué no cumple. Se borra al cerrar la versión |
 | `IDEAS.md` | Qué falta: hoja de ruta, pendientes, decisiones abiertas e ideas aparcadas |
 | `CHANGELOG.md` | Qué se hizo en cada versión y lo que se midió |
 | `README.md` | Instalar, comandos, estructura del código y publicar |
+| `docs/v9-duelo.md` | Versión actual (v9): decisiones, reglas, medidas y criterios |
 | `docs/playtest-plantilla.md` | Hoja de notas para testers |
 | `docs/historia/` | Diseños cerrados (original y v1–v8). El documento de la versión actual va en `docs/` |
 
 ## Estado (01/12/2026)
 - **Cerradas:** v1 a v8 (la v5 se publicó por partes y su última entrega se hizo en la v6). Etiquetas: `v1.0`, `v2.0`, `v3.0`, `v4.1` (la `v4.0` apunta por error a una versión anterior), `v6.0`, `v7.0` y `v8.0`.
-- **Publicada: v8.0, edad y retiro.** Cerrada el 01/12/2026: probada y aprobada por Sergi. 96 pruebas, 318 KB. No hay ninguna versión en marcha.
-- **Siguiente:** elegir la v9 con Sergi y diseñarla antes de programar. No empezar ninguna sin él.
+- **Publicada: v8.0, edad y retiro.** Cerrada el 01/12/2026: probada y aprobada por Sergi. 96 pruebas, 318 KB.
+- **En marcha: v9, el duelo de verdad.** Entrega 1 (situaciones y usos) programada en la rama `v9-duelo`, **sin publicar**: falta que Sergi la pruebe (103 pruebas, 320 KB). Entrega 2 (defensa con sentido): antes de programarla, Sergi revisa la tabla de estilos de los equipos.
 - **Pendientes y riesgos:** en `IDEAS.md`.
 
 ## Al cerrar una sesión

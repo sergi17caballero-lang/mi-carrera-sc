@@ -6,6 +6,7 @@ import { findAtk } from '../data/attacks.js';
 import { sizeD } from '../core/career.js';
 import * as K from '../core/career.js';
 import { MASTERY } from '../data/moves.js';
+import { SITS } from '../data/situations.js';
 import * as M from '../core/match.js';
 import { $, esc, modal, closeModal, isModalOpen } from './dom.js';
 import { buildScene, playFx, drawPlayer, rivalKit, rivalLook, ballSVG, abbr, SESE_KIT } from './scene.js';
@@ -193,7 +194,7 @@ export function onAttack(id) {
   if (a.read) {
     const p = M.myProb(S, C, a), pp = Math.min(88, p + 4);
     modal(`<div class="mx">${head('Lectura', esc(a.name))}<p class="mx-sub">Lees la defensa. ¿Qué haces?</p><div class="dpick">
-      <button class="mopt" data-read="pass">${ring(pp)}<span><b>Pasar al que continúa</b><small>≈${pp} % · asistencia y +8 % al siguiente ataque</small></span></button>
+      <button class="mopt" data-read="pass">${ring(pp)}<span><b>Pasar al que continúa</b><small>≈${pp} % · asistencia y +${K.roleOf(C).astB} % al siguiente ataque</small></span></button>
       <button class="mopt" data-read="self">${ring(p)}<span><b>Finalizar tú</b><small>≈${p} % · puntos para ti y posible 2+1</small></span></button>
       <button class="mopt cancel" data-read="no"><span><b>Cancelar</b></span></button></div></div>`);
     pendingRead = id;
@@ -319,16 +320,17 @@ export function render() {
   acts.style.setProperty('--rows', String(Math.ceil(S.atks.length / 2)));
   const dis = !M.canAct(S);
   const status = S.over ? 'Final del partido' : S.busy ? 'Ataca el rival…' : S.yLeft <= 0 ? 'Fin del cuarto…' : 'Elige tu ataque';
-  acts.innerHTML = `<div class="cards-h"><b>Tus jugadas</b><span class="${dis ? '' : 'go'}">${status}</span></div>` + S.atks.map((a, i) => {
+  const sit = dis ? null : SITS[S.sit || 'norm'];
+  acts.innerHTML = `<div class="cards-h${sit && S.sit && S.sit !== 'norm' ? ' sit' : ''}"><b>${sit ? sit.name : 'Tus jugadas'}</b><span class="${dis ? '' : 'go'}">${status}</span></div>` + S.atks.map((a, i) => {
     const max = M.maxUses(S, a), u = a.id === 'bas' ? '∞' : S.usos[a.id] + '/' + max, none = M.usesLeft(S, a) <= 0, rp = M.readPen(S, a), vb = M.versB(S, C, a);
-    const ml = a.id === 'bas' ? 0 : K.masteryOf(C, a.id), p = M.myProb(S, C, a);
+    const ml = a.id === 'bas' ? 0 : K.masteryOf(C, a.id), p = M.myProb(S, C, a), sb = dis ? 0 : M.sitB(S, a);
     const extra = (ml ? `<b class="tg gold">${'★'.repeat(ml)} maestría +${MASTERY.bonus[ml - 1]} %</b>` : '')
       + (rp ? `<b class="tg bad">te esperan ${esc(M.familyName(a))} −${rp} %</b>` : '') + (vb ? `<b class="tg good">versátil +${vb} %</b>` : '');
     const chips = traitChips(C, S.T.star, a) + extra;
     return `<button class="acard${a.id === 'bas' && S.atks.length % 2 ? ' wide' : ''}${none ? ' empty' : ''}" data-atk="${a.id}" ${dis || none ? 'disabled' : ''}>
       <kbd>${i + 1}</kbd>${ring(p)}
       <span class="ac-main"><b class="ac-name">${esc(a.name)}</b>
-        <span class="ac-meta"><i class="ptsb p${a.pts}">${a.pts} PTS</i><span class="uses">usos ${u}</span></span>
+        <span class="ac-meta"><i class="ptsb p${a.pts}">${a.pts} PTS</i>${sb ? `<b class="sitm ${sb > 0 ? 'up' : 'dn'}" aria-label="${sb > 0 ? 'Más' : 'Menos'} ${Math.abs(sb)} por la defensa">${sb > 0 ? '▲' : '▼'}${Math.abs(sb)}</b>` : ''}<span class="uses">usos ${u}</span></span>
         ${a.id === 'bas' ? '' : pips(S.usos[a.id], max)}</span>
       ${chips ? `<span class="ac-chips">${chips}</span>` : ''}</button>`;
   }).join('') + `<button class="acard tmc wide" data-tm="1" ${dis || S.tm <= 0 ? 'disabled' : ''}><kbd>T</kbd>

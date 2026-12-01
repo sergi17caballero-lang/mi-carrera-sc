@@ -6,7 +6,7 @@ import { newCareer, spendPoint, unlocked, buyable, ownAtk, capOf } from '../src/
 import { moveCost } from '../src/data/moves.js';
 import { treeSlot, TREE, ELITE_LEVEL } from '../src/data/tree.js';
 import { newSeason, fixture, simRest, offseason, nextSeason, sea, seasonStars } from '../src/core/season.js';
-import { newMatch, autoplay, finishMatch } from '../src/core/match.js';
+import { newMatch, autoplay, finishMatch, kindOf } from '../src/core/match.js';
 import { ATK } from '../src/data/attacks.js';
 import { POS, ATTR_KEYS } from '../src/data/positions.js';
 import * as SHOP from '../src/core/shop.js';
@@ -34,6 +34,16 @@ export function autoEquip(C) {
     const best = ATK.filter(a => ownAtk(C, a) && a.req && unlocked(C, a))
       .sort((x, y) => (treeSlot(y.pos, y.id)?.level || 0) - (treeSlot(x.pos, x.id)?.level || 0)).slice(0, 4).map(a => a.id);
     C.eq = [...best, ...C.eq.filter(id => !best.includes(id) && !ATK.find(x => x.id === id)?.req)].slice(0, 4);
+    // v9: con las situaciones hace falta un plan variado. Si le falta un tipo (dentro, fuera o pase) y tiene un movimiento
+    // de ese tipo, cambia por el mejor de ellos el más flojo de un tipo repetido, como haría una persona.
+    const own = ATK.filter(a => a.id !== 'bas' && ownAtk(C, a) && unlocked(C, a)), lvl = /** @param {any} a */ a => treeSlot(a.pos, a.id)?.level || 0;
+    for (const k of ['in', 'out', 'pass']) {
+      const eq = C.eq.map(id => /** @type {any} */ (ATK.find(a => a.id === id)));
+      if (eq.some(a => kindOf(a) === k)) continue;
+      const add = own.filter(a => kindOf(a) === k).sort((x, y) => lvl(y) - lvl(x))[0]; if (!add) continue;
+      const drop = eq.filter(a => eq.filter(b => kindOf(b) === kindOf(a)).length > 1).sort((x, y) => lvl(x) - lvl(y))[0];
+      if (drop) C.eq[C.eq.indexOf(drop.id)] = add.id;
+    }
     return;
   }
   for (const a of ATK) if (wanted(C, a) && unlocked(C, a) && !C.eq.includes(a.id)) {

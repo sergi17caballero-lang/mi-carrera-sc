@@ -2,6 +2,10 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego hoy está en `docs/juego.md`, lo que falta en `IDEAS.md` y los diseños antiguos en `docs/historia/`.
 
+## [En marcha] · v9: el duelo de verdad (`docs/v9-duelo.md`)
+- **Entrega 1 (sin publicar): situaciones y usos.** En cada posesión tuya la defensa hace una cosa (cierran la pintura, te saltan al tiro, te doblan o normal), sale en un rótulo y cambia el % de tus movimientos (▲▼). Los usos bajan un 40 % (5, 4 o 3). Mismos toques. Rivales reequilibrados (3ª FEB −2 · 2ª FEB −1 · 1ª FEB +2 · ACB +3 · NBA +8) y dos movimientos del escolta mejorados (+3). Corregido el «+8 %» de la ventana de Lectura.
+- Medido: jugar bien frente a al azar, de 9 · 6 · 6 · 3 · 4 · 6 a 8 · 9 · 8 · 7 · 8 · 10 (de 3ª FEB a NBA); el movimiento más usado, del 46–57 % al 38–46 %. Fuera de objetivo por poco: escolta en 2ª FEB 49 % y ala-pívot en 1ª FEB 66 %. 7 pruebas nuevas (103); 320 KB. Herramienta `tools/decisions.mjs`.
+
 ## [v8.0] · 01/12/2026 · v8: edad y retiro (`docs/historia/v8-edad-retiro.md`)
 - **Cerrada el 01/12/2026:** probada y aprobada por Sergi («está genial»), con los criterios de tester confirmados por él.
 - **Entrega 1 (publicada el 01/12/2026): edad y bajada.** Empiezas con 20 años. Desde los 32, tu techo baja cada verano (Físico, Finalización y Defensa −3; Tiro y Pase −1). En la pretemporada ves la bajada y puedes **cuidarte**: 8 puntos libres evitan que baje un atributo, como mucho 2 por verano (Sergi; con puntos ahorrados y sin límite no se notaba la bajada los dos primeros veranos). Los movimientos comprados se conservan. La edad se ve en la portada, Inicio, Mi jugador y la pretemporada; «La edad» en Cómo se juega.

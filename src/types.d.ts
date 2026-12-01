@@ -171,6 +171,8 @@ export interface Match {
   maxUsos: Record<string, number>;
   boosts: string[]; noFatigue: boolean; firmaPen: number; clutch: number;
   early: number; teamEarly: number; teamLate: number; oppPen: number;
+  /** lo que hace la defensa rival en tu posesión (v9, src/data/situations.js); sin él, defensa normal */
+  sit?: 'pint' | 'salt' | 'dobl' | 'norm';
   /** canastas tuyas seguidas (racha del escolta, v7) */
   hot?: number;
 }

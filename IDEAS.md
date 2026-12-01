@@ -16,22 +16,34 @@
 | v6 | Salto a videojuego | ✅ Cerrada (27/11/2026), aprobada por Sergi |
 | v7 | Las cinco posiciones | ✅ Cerrada (`v7.0`, 01/12/2026): probada por un tester y aprobada por Sergi |
 | v8 | Edad, retiro y Salón de la fama | ✅ Cerrada (`v8.0`, 01/12/2026): probada y aprobada por Sergi |
-| v9 | **Por decidir** (el salto al 3D sigue como idea) | Elegir con Sergi |
+| **v9** | **El duelo de verdad** ([documento](docs/v9-duelo.md)) | **Actual.** Entrega 1 (situaciones y usos) programada, sin publicar |
 
-### Candidata a v9: salto al 3D
+### Candidatas para después de la v9 (investigadas el 01/12/2026)
+| Idea | Qué resuelve | Riesgo |
+|---|---|---|
+| **Metas de media carrera** (recomendada: Sergi nota que «se hace largo») | Desde la temporada 10, menos de 1 movimiento nuevo por temporada y ~49 puntos libres parados: en qué gastar ★ y puntos, logros, herencia al empezar otra carrera | No mejora el partido |
+| **Retos entre amigos** | Reto semanal igual para todos y resultado para pegar en WhatsApp, sin servidor ([ejemplo](https://dev.to/horushe/the-date-is-your-database-building-a-daily-puzzle-game-with-no-backend-2c56)) | Se puede hacer trampa |
+| **Vida de jugador** | Una decisión corta entre jornadas, como New Star Soccer ([reseña](https://www.148apps.com/reviews/star-soccer-review)) | Si se repite, es relleno ([crítica a Sports Story](https://Gamespot.com/reviews/sports-story-review-over-par/1900-6418016/)) |
+| **Momentos y rivalidades** | Derbis, retos del entrenador, estrellas que te recuerdan, All-Star | Muchas pantallas |
+| **Sonido y vibración** | Barato y se nota mucho | Poco |
+
+### Salto al 3D (después)
 - Origen: Sergi (misión autónoma); lo aplazó él. A favor: es lo que más impresiona y permite animaciones propias de cada recurso técnico.
 - En contra: peso, móviles modestos y choque con «sin dependencias»; ningún tester se ha quejado de los gráficos.
 - Antes de empezar: prueba de rendimiento en un móvil real y límite de peso propio.
 
 ## 2. Pendientes
 
-**Elegir y diseñar la v9** (con Sergi, antes de programar).
+**v9**
+- [ ] Sergi prueba la entrega 1 y da permiso para publicarla.
+- [ ] Sergi revisa la tabla de estilos de los equipos (entrega 2).
 
 **Equilibrio, para vigilar**
 - El base, al llegar a la NBA, está en el mínimo (50): 49 % con 16 carreras, 51 % con 48. No hace falta tocarlo; mirarlo si cambia algo.
 - Escolta: 11 de 16 carreras llegan a la NBA en el tiempo de `entry.mjs` (las demás posiciones, 15). Es la que más tarda.
 - La v7 bajó atributos de salida de escolta, alero, ala-pívot y pívot para equilibrar las cinco posiciones. El pívot nuevo pasa de 63,5 a 57,4 % en 3ª FEB: dentro del objetivo, pero ahora es el que menos gana.
 - Veteranos: sin cuidarse, desde los 36 se gana el 40–44 %, porque el SESE desciende.
+- Jugador hecho en la NBA (31 años): gana el 73 %; los rivales ya están en el tope (99) y no se puede endurecer solo con números.
 - El bot defiende siempre individual y no usa tiempos muertos: no mide si esas decisiones sirven.
 
 **Orden del proyecto**
@@ -43,11 +55,10 @@
 
 | Pregunta | Cómo se decide |
 |---|---|
-| **¿Los usos sirven de algo?** Medido en la v1: un base tenía 26 usos y hacía unos 12 ataques por partido, así que no se agotan. Lo que limita es «te lo esperan» | Notas de los testers: «¿me he quedado sin usos?» |
 | ¿Sobran movimientos que nadie usa? | Notas: «ataques que no he usado» |
 | ¿Liga o mapa de «ganar a cada equipo»? | «¿Mirabas la clasificación?» |
 | ¿Playoff a partido único o al mejor de 3? | Si los testers lo viven como injusto |
-| ¿Tiene sentido la tienda (oculta) ahora que las ★ pagan el árbol? | Al elegir la v9: activarla, rehacerla o quitarla (ahorra peso) |
+| ¿Tiene sentido la tienda (oculta) ahora que las ★ pagan el árbol? | Al elegir la siguiente versión: activarla, rehacerla o quitarla (ahorra peso) |
 
 ## 4. Ideas aparcadas
 
@@ -56,7 +67,6 @@
 | Animaciones propias de cada recurso técnico (pinoy step, fade away, step back…): ahora usan las poses comunes. Encaja con el 3D | v7 |
 | Ilustraciones dibujadas en lugar de muñecos hechos con código. Riesgo alto: hace falta un estilo coherente y pesan más | 26/11/2026 |
 | Salón de la fama: evitar duplicados al restaurar y volver a retirar una carrera; incluirlo en la copia de seguridad; compartirlo | v8 |
-| Sonido (bote, red, público) | Diseño §13 |
 | Perfiles de Físico y Defensa propios para las estrellas de Euroliga y NBA (los de 2ª FEB, 1ª FEB y ACB ya están revisados) | v4 |
 | En Penetración (+) y Triple tras bote (−), el base nunca se encuentra con alguien más pequeño: esa ventaja y esa debilidad no se aplican | v4, entrega 1 |
 | Quinteto ideal como premio | Diseño |
