@@ -12,10 +12,10 @@
 | v2 | Ventaja y debilidad, plan de partido, compra con ★ y maestría | ✅ Cerrada (26/11/2026) |
 | v3 | 2ª FEB: perfiles de las estrellas | ✅ Cerrada (26/11/2026) |
 | v4 | Árbol por facetas y especialización | ✅ Cerrada (27/11/2026) |
-| v5 | Menú principal, «Mi jugador» y personalización | ✅ Publicada (27/11/2026); la personalización se hizo en la v6. Sus criterios con testers no se marcaron |
+| v5 | Menú principal, «Mi jugador» y personalización | ✅ Publicada (27/11/2026); la personalización se hizo en la v6. El tester encuentra los menús (01/12/2026) |
 | v6 | Salto a videojuego | ✅ Cerrada (27/11/2026), aprobada por Sergi |
-| **v7** | **Las cinco posiciones** ([documento](docs/v7-posiciones.md)) | **Actual.** Publicada (27/11/2026); falta el tester |
-| v8 | **Por decidir al cerrar la v7** (decisión de Sergi, 01/12/2026) | Candidatas abajo |
+| v7 | Las cinco posiciones | ✅ Cerrada (`v7.0`, 01/12/2026): probada por un tester y aprobada por Sergi |
+| v8 | **Por decidir** | Candidatas abajo |
 
 ### Candidatas a v8
 | | Edad y retiro | Salto al 3D |
@@ -28,24 +28,16 @@
 
 ## 2. Pendientes
 
-**Para cerrar la v7**
-- [ ] Un tester juega una temporada con una posición nueva y entiende la guía.
-- [ ] Sergi revisa lo que decidió Claude en la misión autónoma (quitar las ramas, retirar dos movimientos, «swing step»): `docs/v7-posiciones.md`.
-- [ ] Etiqueta `v7.0` y pasar su documento a `docs/historia/`.
-
-**Pruebas con testers atrasadas**
-- [ ] Una temporada entera de 2ª FEB (v3).
-- [ ] ¿Se entiende la maestría? (v2)
-- [ ] ¿Encuentra sin ayuda cómo jugar, sus estadísticas y el aspecto? (v5)
+**Elegir y diseñar la v8** (con Sergi, antes de programar).
 
 **Equilibrio, para vigilar**
-- El base gana el 49 % al llegar a la NBA (mínimo, 50). Medir otra vez antes de tocar nada: puede ser azar.
+- El base, al llegar a la NBA, está en el mínimo (50): 49 % con 16 carreras, 51 % con 48. No hace falta tocarlo; mirarlo si cambia algo.
+- Escolta: 11 de 16 carreras llegan a la NBA en el tiempo de `entry.mjs` (las demás posiciones, 15). Es la que más tarda.
 - La v7 bajó atributos de salida de escolta, alero, ala-pívot y pívot para equilibrar las cinco posiciones. El pívot nuevo pasa de 63,5 a 57,4 % en 3ª FEB: dentro del objetivo, pero ahora es el que menos gana.
-- El ritmo de la v7 se midió con 12 carreras por posición; lo acordado son 20.
 - El bot defiende siempre individual y no usa tiempos muertos: no mide si esas decisiones sirven.
 
 **Orden del proyecto**
-- [ ] Etiquetas que faltan en Git: `v1.0` (afcf571), `v2.0` (1ccbf4c), `v3.0` (e4809ec) y decidir si se pone `v5.0` (cabb0c2). `v4.0` apunta por error a la versión anterior al arreglo del final de carrera: la buena es `v4.1`.
+- [ ] Decidir si se pone la etiqueta `v5.0` (cabb0c2). `v4.0` apunta por error a la versión anterior al arreglo del final de carrera: la buena es `v4.1`.
 - [ ] La prueba automática de equilibrio acepta 50–75 % y el objetivo es 50–65 %.
 - [ ] Restos en el código de las **ramas** (`branches` en `features.js`, `chooseBranch`, la regla antigua de tamaño en `match.js`) y comentarios antiguos sobre «posiciones ocultas».
 
@@ -57,7 +49,7 @@
 | ¿Sobran movimientos que nadie usa? | Notas: «ataques que no he usado» |
 | ¿Liga o mapa de «ganar a cada equipo»? | «¿Mirabas la clasificación?» |
 | ¿Playoff a partido único o al mejor de 3? | Si los testers lo viven como injusto |
-| ¿Tiene sentido la tienda (oculta) ahora que las ★ pagan el árbol? | Al acabar la v7: activarla, rehacerla o quitarla (ahorra peso) |
+| ¿Tiene sentido la tienda (oculta) ahora que las ★ pagan el árbol? | Al elegir la v8: activarla, rehacerla o quitarla (ahorra peso) |
 
 ## 4. Ideas aparcadas
 

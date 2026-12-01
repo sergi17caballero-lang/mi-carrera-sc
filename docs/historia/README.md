@@ -10,5 +10,6 @@
 | [`v4-arbol-ligas.md`](v4-arbol-ligas.md) | Árbol por facetas, élite y especialización; todo lo medido en Euroliga y NBA | Sigue vigente en lo esencial; la v7 le añade tres posiciones y ventajas de especialización |
 | [`v5-menu.md`](v5-menu.md) | Menú principal, «Mi jugador» y personalización | Rediseñado en la v6; el límite de peso es otro |
 | [`v6-videojuego.md`](v6-videojuego.md) | Dirección de arte, contrato del muñeco `drawPlayer` y enganches que no se pueden romper | **Arte y contrato siguen vigentes**; el límite de peso es otro |
+| [`v7-posiciones.md`](v7-posiciones.md) | Las cinco posiciones: papel, árboles, perfiles, guía y lo medido | Vigente |
 
-La v3 (2ª FEB) no tuvo documento propio: está en el [`CHANGELOG.md`](../../CHANGELOG.md). El diseño de la v7 sigue en [`../v7-posiciones.md`](../v7-posiciones.md) hasta cerrarla.
+La v3 (2ª FEB) no tuvo documento propio: está en el [`CHANGELOG.md`](../../CHANGELOG.md).

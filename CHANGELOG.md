@@ -7,7 +7,9 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego 
 - Decisiones de Sergi: límite de peso, 320 KB; la v8 se elige al cerrar la v7.
 - Corregido en este registro: la v5 estaba publicada, y la v6 se publicó y se cerró el 27/11/2026 (según Git), no el 28. Sin cambios en el juego.
 
-## [Publicada 27/11/2026, sin etiqueta] · v7: las cinco posiciones (`docs/v7-posiciones.md`)
+## [v7.0] · 01/12/2026 · v7: las cinco posiciones (`docs/historia/v7-posiciones.md`)
+- **Cerrada el 01/12/2026** (publicada el 27/11): un tester jugó una temporada con una posición nueva y entendió la guía («está muy bien»); Sergi aprobó las decisiones de Claude. También confirmados criterios atrasados: temporada entera de 2ª FEB (v3), maestría (v2) y encontrar los menús (v5).
+- Medido al cerrar, sin cambios: ritmo con 20 carreras, 1,3–1,6 temporadas por ascenso; base al llegar a la NBA, 49 % con 16 carreras y 51 % con 48.
 - Encargo de Sergi: más posiciones con sus recursos técnicos de finalización y de tiro; después, misión autónoma (posiciones diferenciadas y equilibradas, explicadas en el juego). El 3D, aplazado por Sergi.
 - **Escolta, alero y ala-pívot, jugables** y con árbol de 3 facetas × 6 niveles, como base y pívot. 40 movimientos nuevos con los recursos de Sergi (pull up, side step, pull back, step back, fade away, jump stop, pas perdut, fence finish, floater, pinoy step, rondo fake, entradas, eurostep/swing step, reverso, semiganchos). Las ramas antiguas desaparecen.
 - **Cada posición juega distinto:** papel en el partido leído de los datos (asistencias del base, racha del escolta, versatilidad y defensa de alas del alero, rebote para correr del ala-pívot, zona del pívot: rebotes y protección del aro). La especialización suma una ventaja propia de cada faceta.
@@ -93,7 +95,7 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego 
 - Estilos y ataques firma revisados por Sergi, sin cambios.
 - Herramienta `tools/entry.mjs`: equilibrio de quien asciende, con semilla fija.
 - Medido: quien llega a la 2ª FEB gana el 59 % (base) y el 65 % (pívot, en el límite).
-- Pendiente de tester: jugar una temporada entera de 2ª FEB.
+- Pendiente de tester: jugar una temporada entera de 2ª FEB (hecho: 01/12/2026).
 
 ## [2.0] · 26/11/2026 · v2 cerrada
 Árbol de movimientos: ventaja y debilidad contra cada rival, plan de partido, compra con estrellas y maestría. Criterios confirmados por Sergi con un tester: cambia su plan según el rival y elige qué movimiento comprar. Partidos de 5 minutos o menos; un jugador nuevo gana el 56–62 %; el árbol completo tarda 3–4 temporadas.

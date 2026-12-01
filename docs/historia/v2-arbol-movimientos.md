@@ -138,7 +138,7 @@ Después de cada entrega: pruebas, medir el % de victorias y el ritmo con el bot
 ## Estado de los criterios de la v2
 - [x] Un tester desbloquea un movimiento **eligiéndolo** él. *(Confirmado por Sergi con la entrega 2.)*
 - [x] El tester **cambia su plan según el rival** sin que se lo digan. *(Confirmado por Sergi.)*
-- [ ] El tester sabe decir qué movimiento domina más y por qué. *(Sin comprobar: la maestría se añadió al final. No bloquea el cierre; se mira en la v3.)*
+- [ ] El tester sabe decir qué movimiento domina más y por qué. *(Sin comprobar: la maestría se añadió al final. No bloquea el cierre; se mira en la v3.  Confirmado con un tester el 01/12/2026.)*
 - [x] Un partido sigue durando 5 minutos o menos. *(Testers: «rápidos».)*
 - [x] Un jugador nuevo gana el 50–65 % (bot: base 56 %, pívot 62 %).
 - [x] Tener todo el árbol cuesta 2 temporadas o más (bot: temporada 3–4).

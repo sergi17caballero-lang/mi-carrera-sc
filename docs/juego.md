@@ -1,6 +1,6 @@
 # Cómo es el juego hoy
 
-> **Documento de referencia de las reglas**, comprobado contra el código el 01/12/2026 (v7 publicada).
+> **Documento de referencia de las reglas**, comprobado contra el código el 01/12/2026 (v7.0).
 > Si otro documento dice algo distinto, vale este. Si este no coincide con el código, **vale el código** y hay que corregir este.
 > Por qué se decidió cada cosa y qué se midió: [`CHANGELOG.md`](../CHANGELOG.md) y [`historia/`](historia/README.md). Qué falta: [`IDEAS.md`](../IDEAS.md).
 
@@ -198,12 +198,12 @@ El estilo visual («pabellón de noche, retransmisión en directo») y el contra
 
 Para el equilibrio: **primero se mide, luego se cambia el número y se vuelve a medir** (comandos en el [`README.md`](../README.md)).
 
-## 10. Última medición (27/11/2026, v7, con el bot)
+## 10. Última medición (v7, con el bot: 27/11/2026; ritmo y base en la NBA, 01/12/2026)
 | Medida | Objetivo | Resultado |
 |---|---|---|
 | Jugador nuevo en 3ª FEB | 50–65 % y a ≤10 puntos | Base 60,5 · Escolta 61,4 · Alero 64,9 · Ala-pívot 60,2 · Pívot 57,4 |
-| Temporadas por ascenso | 1–2 | 1,3–1,8; NBA hacia la temporada 8 |
-| Al llegar a cada liga | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA **49**–54 |
+| Temporadas por ascenso | 1–2 | 1,3–1,6; NBA hacia la temporada 8 |
+| Al llegar a cada liga | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA 49–54 (el base, 49 con 16 carreras y 51 con 48) |
 | Peso | ≤ 320 KB | 304 KB |
 
 **Límites de la medición:** el bot elige siempre el ataque de más valor esperado, defiende siempre individual y no usa tiempos muertos. Sirve para comparar versiones; si es divertido o se entiende lo dicen los testers.

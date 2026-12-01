@@ -1,11 +1,13 @@
 # v7: las cinco posiciones
 
-> Estado: **publicada en `main` (27/11/2026) para que la prueben los testers.** Sergi la probó en local y le gustó. Falta la prueba de un tester. Las reglas completas, en [`juego.md`](juego.md).
+> 📦 **Documento histórico:** algunas reglas y números pueden quedar superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
+> Estado: **cerrada ✅ (etiqueta `v7.0`, 01/12/2026).** Publicada el 27/11/2026, probada por un tester («está muy bien») y aprobada por Sergi.
 > Encargo de Sergi: «más posiciones», con sus recursos técnicos; después, una misión autónoma: todas las posiciones diferenciadas y equilibradas, explicadas en el juego. El 3D se aplaza (decisión de Sergi).
 
 ## Decisiones
 - **Sergi:** las cinco posiciones; base y pívot conservan su árbol; **pas perdut** = finalizar con un solo paso para que el defensor no lea el tapón; **fence finish** = lo mismo, con dos pasos cortos y rápidos; el 3D, para después.
-- **Claude (con la misión autónoma), para revisar:**
+- **Claude (con la misión autónoma), aprobadas por Sergi el 01/12/2026:**
   - Las ramas antiguas desaparecen: **las cinco posiciones tienen árbol** (3 facetas × 6 niveles, élite solo en la especialización).
   - Se retiran «Triple desde muy lejos» y «Penetración con contacto» (no encajaban en el árbol; nadie los tenía porque esas posiciones estaban ocultas).
   - **Swing step** se interpreta como la variante del eurostep en la que el balón pasa por delante del cuerpo («Eurostep / swing step», alero).
@@ -73,11 +75,12 @@ Todos los recursos de Sergi están en el juego: Pull up, Side step, Pull back, S
 | Al llegar a cada liga (`entry.mjs <liga> 16 40`) | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA 49–54 |
 - Antes de la v7: escolta 69,8 % en 3ª FEB (desequilibrado); base 59,3; pívot 63,5.
 - El escolta es el que más cuesta subir (tirador: más irregular); el base en la NBA queda justo en el límite (49 %).
+- **Al cerrar (01/12/2026, sin cambios en el juego):** base al llegar a la NBA, 49 % con 16 carreras y **51 % con 48**. Ritmo con las 20 carreras acordadas: 1,3–1,6 temporadas por ascenso, NBA mediana T8, todas llegan.
 
 ## Criterios para cerrarla
 - [x] `npm run all` sin errores (79 pruebas).
 - [x] Equilibrio medido con el bot (tabla de arriba).
 - [x] Capturas en móvil y ordenador sin errores en la consola.
 - [x] Sergi la prueba en local («me gusta») y pide publicarla.
-- [ ] Un tester juega una temporada con una posición nueva y la guía se entiende.
+- [x] Un tester juega una temporada con una posición nueva y la guía se entiende (confirmado por Sergi, 01/12/2026).
 - [x] Decidir el límite de peso: 320 KB (pesa 304).
