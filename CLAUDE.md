@@ -43,7 +43,7 @@ Cada dato vive en **un solo sitio**; los demás documentos enlazan a él.
 ## Estado (01/12/2026)
 - **Cerradas:** v1 a v7 (la v5 se publicó por partes y su última entrega se hizo en la v6). Etiquetas: `v1.0`, `v2.0`, `v3.0`, `v4.1` (la `v4.0` apunta por error a una versión anterior), `v6.0` y `v7.0`.
 - **Publicada: v7.0, las cinco posiciones.** Cerrada el 01/12/2026: probada por un tester y aprobada por Sergi. 79 pruebas, 304 KB.
-- **En marcha: v8, edad y retiro.** Entrega 1 (edad, bajada desde los 32 y cuidarse) publicada el 01/12/2026 (falta un tester). «Cuidarse»: 8 puntos, máximo 2 por verano (elegido por Sergi). La entrega 2 (retiro y Salón de la fama) va después.
+- **En marcha: v8, edad y retiro.** Entrega 1 (edad, bajada desde los 32 y cuidarse) publicada el 01/12/2026 (falta un tester). «Cuidarse»: 8 puntos, máximo 2 por verano (elegido por Sergi). Entrega 2 (retiro y Salón de la fama) programada y **sin publicar**: falta que Sergi la pruebe. 96 pruebas, 318 KB.
 - **Pendientes y riesgos:** en `IDEAS.md`.
 
 ## Al cerrar una sesión

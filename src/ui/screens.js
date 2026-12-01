@@ -10,6 +10,8 @@ import * as SH from '../core/shop.js';
 import * as LK from '../core/look.js';
 import * as AG from '../core/age.js';
 import { AGE } from '../data/age.js';
+import * as HF from '../core/hall.js';
+import { futureButtons, lastPanel, farewell, hallPage } from './hallView.js';
 import { SKINS, HAIR_COLORS } from '../data/looks.js';
 import { shopTab } from './shopView.js';
 import { store } from '../storage.js';
@@ -51,14 +53,14 @@ function slotCard(c, i) {
     <div class="slot-fig">${playerFigure(c, 'stand')}</div>
     <div class="slot-info"><span class="kick">Ranura ${i + 1} · ${c.lg && LEAGUES[c.lg] ? LEAGUES[c.lg].name : '3ª FEB'}</span>
      <b class="sname">${esc(c.name)}</b><small>#${esc(c.dorsal)} · ${esc(c.pos || 'Base')} · <span class="nw">${AG.ageOf(c)} años</span></small>
-     <small>${c.sea ? `T${c.sea.n} · ` : ''}${record(c)}</small>${c.live ? '<span class="livetag">Partido a medias</span>' : ''}</div>
+     <small>${c.sea ? `Temporada ${c.sea.n} · ` : ''}<span class="nw">${c.st.w}V–${c.st.gp - c.st.w}D</span></small>${c.live ? '<span class="livetag">Partido a medias</span>' : ''}</div>
     ${ratingPlate(K.ovr(c))}
     <div class="slot-acts"><button class="btn main" data-slot="${i}">${ico('play', 'fill')} Continuar</button><button class="btn ghost${app.delAsk === i ? ' danger' : ''}" data-del="${i}">${app.delAsk === i ? '¿Seguro? Toca otra vez' : 'Borrar'}</button></div></div>`;
 }
 
 export function showSlots() {
   store.load(); app.S = null;
-  const f = app.newForm;
+  const f = app.newForm, hall = store.loadHall().length;
   modal(`<div class="title">${LOGO}
    ${f === false ? `<h2 class="sect">Partidas guardadas</h2>
    <div class="slots">${store.slots.map((c, i) => c ? slotCard(c, i)
@@ -72,7 +74,7 @@ export function showSlots() {
      <label>Aspecto</label>
      ${quickLook()}
      <button class="btn main full big" data-go="create">Crear jugador</button>
-     <button class="btn ghost wide full" data-go="slots">Cancelar</button></section>` : `<button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar una copia de seguridad</button>
+     <button class="btn ghost wide full" data-go="slots">Cancelar</button></section>` : `${hall ? `<button class="btn ghost wide full" data-go="hall">${ico('trophy')} Salón de la fama · ${hall}</button>` : ''}<button class="btn ghost wide full" data-go="import">${ico('save')} Restaurar una copia de seguridad</button>
    <section class="howto"><h2 class="sect">Cómo funciona</h2>${steps(['<b>Crea tu jugador</b> del SESE: elige entre cinco posiciones, cada una con su forma de jugar.', '<b>Juega la temporada</b>: elige tus movimientos contra cada estrella rival y gana ★.', '<b>Asciende</b> de la 3ª FEB a la NBA mejorando tus atributos y tu árbol.'])}</section>`}
    ${store.canSave ? '' : '<p class="note">Tu navegador no permite guardar partidas aquí: puedes jugar, pero el progreso no se conservará.</p>'}
    </div>`);
@@ -259,7 +261,7 @@ export function simulateRest() {
 /* ---------- Pretemporada ---------- */
 /** Panel del veterano (v8): qué baja este verano y qué atributos cuidas. @param {Career} C */
 function agePanel(C) {
-  if (!AG.declinesNext(C)) return '';
+  if (!AG.declinesNext(C) || HF.mustRetire(C)) return '';
   const P = AG.agePreview(C), full = AG.cared(C).length >= AGE.careMax;
   const row = /** @param {typeof P[number]} p */ p => `<tr><td class="l">${ANAMES[p.k]}</td>
      <td class="${p.next < p.now ? 'bad' : p.cared ? 'good' : ''}">${p.next < p.now ? `${p.now} → <b>${p.next}</b>` : `<b>${p.now}</b> ${p.cared ? '' : 'no baja'}`}</td>
@@ -268,18 +270,20 @@ function agePanel(C) {
    <p class="tight">${C.tops ? 'Un año más: tu techo vuelve a bajar.' : 'El cuerpo empieza a notarlo: desde ahora tu techo baja cada verano.'} Tus movimientos los conservas.</p>
    <table class="agetbl">${P.map(row).join('')}</table>
    <p class="note tight"><b>Cuidarse:</b> ${AGE.care} puntos libres evitan que un atributo baje este verano${AGE.careMax < 5 ? ` (máximo ${AGE.careMax} cada verano)` : ''}. Tienes <b class="hl">${C.free} punto${C.free === 1 ? '' : 's'} libre${C.free === 1 ? '' : 's'}</b>.</p>
-   ${app.hubMsg ? `<p class="note hl" role="status">${esc(app.hubMsg)}</p>` : ''}</section>`;
+   ${app.hubMsg && !app.retireErr ? `<p class="note hl" role="status">${esc(app.hubMsg)}</p>` : ''}</section>`;
 }
 /** Cuida un atributo este verano (o deja de cuidarlo). @param {import('../types').AttrKey} k */
 export function care(k) {
+  app.retireAsk = app.retireErr = false;
   app.hubMsg = AG.toggleCare(career(), k); save(); showOffseason(true); app.hubMsg = '';
   const b = /** @type {HTMLElement|null} */(document.querySelector(`[data-care="${k}"]`)); if (b) b.focus({ preventScroll: true });
 }
 /** @param {boolean} [keepScroll] */
 export function showOffseason(keepScroll = false) {
+  if (!keepScroll) app.retireAsk = app.retireErr = false;
   const C = career(), s = SE.sea(C), fresh = !s.off, o = SE.offseason(C);
   if (fresh) save();
-  const up = LEAGUES[s.lg].next === o.nlg, move = o.move.replace(/^[^\p{L}¡¿]+/u, ''); // sin el emoji del principio
+  const up = LEAGUES[s.lg].next === o.nlg, move = o.move.replace(/^[^\p{L}¡¿]+/u, '').replace(HF.mustRetire(C) ? ' Puedes seguir defendiendo el título.' : '', ''); // sin el emoji del principio
   // Ascenso: rótulo grande con luces y confeti (solo CSS)
   const fin = s.po && s.po.fres, finTxt = fin ? `Final: ${esc(K.tName(fin.h))} ${fin.hp}–${fin.ap} ${esc(K.tName(fin.a))}` : '';
   const promo = up ? `<div class="promo"><i class="confetti"></i><span class="promo-ico">${ico('trophy')}</span><b>¡Ascenso!</b><span>El SESE sube a ${LEAGUES[o.nlg].name}</span></div>` : '';
@@ -287,16 +291,30 @@ export function showOffseason(keepScroll = false) {
    <section class="panel offsum"><div class="bigrank"><b>${o.pos}º</b><small>SESE en la liga regular</small></div>
     <div><span class="kick">Campeón</span><span class="tm">${teamCrest(o.champ)}<b>${esc(K.tName(o.champ))}</b></span><p class="tight">${up ? finTxt || 'Campeones de la liga.' : esc(move)}</p></div></section>
    <section class="panel"><label>Premios</label><table><tr><td class="l">MVP</td><td>${esc(o.mvp.name)}</td></tr><tr><td class="l">Máximo anotador</td><td>${esc(o.top.name)} · ${o.top.ppg.toFixed(1).replace('.', ',')} puntos por partido</td></tr></table>
-   ${o.mvp.id === 'sese' || o.top.id === 'sese' ? '<p class="note hl">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}</section>
-   ${agePanel(C)}
-   <section class="panel"><label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight news">${esc(n)}</p>`).join('')}</section>
+   ${!HF.mustRetire(C) && (o.mvp.id === 'sese' || o.top.id === 'sese') ? '<p class="note hl">Premio para ti: puntos libres extra (+2 MVP, +1 máximo anotador).</p>' : ''}</section>
+   ${agePanel(C)}${lastPanel(C)}
+   ${HF.mustRetire(C) ? '' : `<section class="panel"><label>Mercado de fichajes</label>${o.news.map(n => `<p class="tight news">${esc(n)}</p>`).join('')}</section>`}
    ${!C.branch && FEATURES.branches ? `<label>Elige tu rama (definitiva)</label><div class="pick">
      ${(POS[C.pos].br || []).map(([n, t]) => `<button class="opt" data-branch="${esc(n)}"><b>${esc(n)}</b><small>${esc(t)}</small></button>`).join('')}</div>`
-    : `<button class="btn main wide full big" data-go="nextsea">Empezar temporada ${s.n + 1}</button>`}</div>`, { keepScroll });
+    : futureButtons(C, s.n + 1)}</div>`, { keepScroll });
 }
 /** @param {string} b */
 export function pickBranch(b) { K.chooseBranch(career(), b); save(); showOffseason(); }
-export function startNextSeason() { SE.nextSeason(career()); save(); showHub(); }
+/** Retirarse (dos toques): el cuadro entra en el Salón y la ranura queda libre. */
+export function retire() {
+  const C = career(); if (!HF.canRetire(C)) return;
+  const again = () => { showOffseason(true); app.hubMsg = ''; const b = /** @type {HTMLElement|null} */(document.querySelector('[data-go="retire"]')); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); } };
+  if (!app.retireAsk) { app.retireAsk = true; app.retireErr = false; return again(); }
+  const e = HF.hallEntry(C), i = app.cur;
+  if (!store.retire(i, e)) {
+    app.retireAsk = false; app.retireErr = true; app.hubMsg = 'Tu navegador no ha podido guardar el Salón, así que no te has retirado y no se ha perdido nada. Haz una copia de seguridad y vuelve a intentarlo.';
+    return again();
+  }
+  app.C = null; app.cur = -1; app.retireAsk = false; app.tab = 'inicio';
+  modal(farewell(e, i));
+}
+export function showHall() { modal(hallPage(store.loadHall())); }
+export function startNextSeason() { if (HF.mustRetire(career())) return; SE.nextSeason(career()); save(); showHub(); }
 
 /* ---------- Copia de seguridad ---------- */
 /** Página con barra de arriba y un icono grande (copia y restaurar). @param {string} title @param {Parameters<typeof ico>[0]} i @param {string} sub @param {string} body */

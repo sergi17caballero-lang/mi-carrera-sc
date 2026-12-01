@@ -1,6 +1,6 @@
 # v8: edad y retiro
 
-> Estado: **diseño aprobado por Sergi (01/12/2026). Entrega 1 programada, con el ajuste de «cuidarse» elegido por Sergi (8 puntos, máximo 2 atributos por verano). Publicada (01/12/2026).** La entrega 2 (retiro y Salón de la fama) no está empezada.
+> Estado: **diseño aprobado por Sergi (01/12/2026). Entrega 1 programada, con el ajuste de «cuidarse» elegido por Sergi (8 puntos, máximo 2 atributos por verano). Publicada (01/12/2026).** La entrega 2 (retiro y Salón de la fama) está programada, sin publicar: falta que Sergi la pruebe.
 > Idea de Sergi: que a partir de una edad bajen las estadísticas y se pueda elegir retirarse. Da un final a la carrera, que hoy no lo tiene.
 
 ## Decidido por Sergi (01/12/2026)
@@ -19,8 +19,8 @@
 - **Al cumplir 32** se fija un techo por atributo: el mayor entre tu atributo y el techo de tu liga (si asciendes ese verano, el de la liga nueva). Ese verano y cada uno siguiente baja: **Fís −3, Fin −3, Def −3, Tiro −1, Pase −1** (suelo: 40).
 - El atributo baja solo si queda por encima del techo nuevo. Los que estén por debajo se pueden entrenar hasta él. Cambiar de liga después ya no cambia el techo.
 - **Cuidarse:** 8 puntos por atributo, como mucho 2 atributos cada verano. La pretemporada enseña la bajada («99 → 96») antes de confirmar, y se puede deshacer hasta empezar la temporada.
-- **Pretemporada desde los 31:** «Seguir un año más» o «Retirarme» (dos toques). Al cerrar la temporada de los **39** solo se puede retirar: la última posible es la 20. *(entrega 2)*
-- La liga a la que se asciende en la última temporada cuenta en el palmarés. *(entrega 2)*
+- **Pretemporada desde los 31:** «Seguir un año más» o «Retirarme» (dos toques). Al cerrar la temporada de los **39** solo se puede retirar: la última posible es la 20.
+- La liga a la que se asciende en la última temporada cuenta en el palmarés.
 - Nada cambia antes de los 32, ni el refuerzo de rivales en Euroliga y NBA.
 
 ## Por qué baja el techo (medido)
@@ -50,8 +50,10 @@ Victorias (%) por edad, las cinco posiciones juntas:
 
 ## Entregas
 1. **Edad y bajada:** edad, techos de veterano, cuidarse, movimientos conservados y carreras antiguas. **Programada.**
-2. **Retiro y Salón de la fama:** retirarse, despedida, Salón y ranura libre. Se guarda primero el cuadro y después se libera la ranura. No entra: compartir el Salón, meterlo en la copia de seguridad, puntuaciones de legado ni anunciar la última temporada.
+2. **Retiro y Salón de la fama:** retirarse, despedida, Salón y ranura libre. **Programada, sin publicar.** Se guarda primero el cuadro y después se libera la ranura. No entra: compartir el Salón, meterlo en la copia de seguridad, puntuaciones de legado ni anunciar la última temporada.
 
-La entrega 2 no se empieza hasta que Sergi dé por buena la 1.
+**Comprobado en la entrega 2:** 5 pruebas nuevas (96 en total); móvil de 360 px en claro y oscuro, y Salón en ordenador, sin errores; si el navegador no puede guardar, ni se retira ni se pierde nada. Peso: 318 KB. No toca el equilibrio.
+
+Sergi pidió publicar la 1 y seguir con la 2 (01/12/2026). Conocido: si se restaura la copia de una carrera ya retirada y se vuelve a retirar, sale dos veces en el Salón.
 
 **Para probar sin jugar 12 temporadas:** `node tools/veteran.mjs codigo Base` da la copia de seguridad (MCSC1) de un jugador de 30 años en la NBA; se pega en Portada → Restaurar. También vale cualquier otra posición.

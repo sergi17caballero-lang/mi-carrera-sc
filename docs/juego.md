@@ -155,7 +155,8 @@ Código: `src/core/season.js` · equipos: `src/data/teams.js`.
 - **Playoff:** los 4 primeros, a partido único (1º–4º y 2º–3º). **El campeón asciende.** El último desciende, salvo en 3ª FEB.
 - **Pretemporada:** resumen, premios (MVP y máximo anotador, entre tú y las 5 estrellas), ascenso o descenso, fichajes y, desde los 31, la bajada por edad y cuidarse.
 - **Fichajes de los rivales:** cada uno mejora o empeora un poco. Si quedas 1º o 2º, los dos mejores rivales se refuerzan +1 o +2. Al cambiar de liga empiezan de cero.
-- **Final de carrera:** en Euroliga y NBA, si quedas 1º o 2º o ganas el título, **todos** los rivales suben +2 o +3 cada verano, hasta +12. Tras ganar la NBA se puede seguir: **el juego aún no tiene final** (el retiro es la entrega 2 de la v8).
+- **Final de carrera:** en Euroliga y NBA, si quedas 1º o 2º o ganas el título, **todos** los rivales suben +2 o +3 cada verano, hasta +12. Tras ganar la NBA se puede seguir: la carrera acaba al retirarte.
+- **Retiro (v8):** desde la pretemporada de los 31 puedes retirarte; a los 40 es obligatorio (la última temporada posible es la 20). Tu carrera entra en el **Salón de la fama** y su ranura queda libre; no se puede deshacer.
 - **Estrellas por partido:** ★ ganar · ★★ ganar de 10 o más · ★★★ además, dejar a la estrella rival en 0 con su ataque firma. Se acumulan y pagan movimientos y detalles del aspecto.
 - **Ajuste de los rivales por liga** (`leagueAdj`): 3ª FEB −3 · 2ª FEB −2 · 1ª FEB +1 · ACB +1 · Euroliga +5 · NBA +7.
 
@@ -169,21 +170,21 @@ Código: `src/core/season.js` · equipos: `src/data/teams.js`.
 | NBA | San Antonio Spurs (Victor Wembanyama, pívot) · Los Angeles Lakers (Luka Dončić, base) · Philadelphia 76ers (Tyrese Maxey, base) · Minnesota Timberwolves (Jaden McDaniels, alero) · Houston Rockets (Alperen Şengün, pívot) |
 
 ## 7. Pantallas
-- **Portada:** 3 partidas guardadas, nueva carrera y restaurar una copia.
+- **Portada:** 3 partidas guardadas, nueva carrera, Salón de la fama (cuando hay alguien) y restaurar una copia.
 - **Barra de abajo** (fuera del partido): **Inicio · Carrera · Jugador · Árbol · Liga**.
 - **Inicio:** tu jugador, el botón Jugar (o Continuar, o Cerrar temporada), Simular, los mosaicos y Opciones.
 - **Carrera:** el mapa de la temporada. **Liga:** la clasificación.
 - **Mi jugador:** Ficha (atributos, puntos libres, movimientos y «Tu papel»), Estadísticas, Palmarés y Aspecto.
 - **Opciones:** claro, oscuro o automático; copia de seguridad; cambiar de carrera; Cómo se juega; Guía de posiciones.
 - **Aspecto:** piel, pelo y barba, gratis. Detalles: cinta en la cabeza ★3, muñequeras ★3, manga de compresión ★4, zapatillas de color ★5. La camiseta es siempre la del SESE.
-- **Guardado:** en el navegador de cada dispositivo. El partido se guarda en cada jugada, así que recargar no repite un tiro ni borra una derrota. La **copia de seguridad** es un código de texto (`MCSC1:…`) con toda la carrera.
+- **Guardado:** en el navegador de cada dispositivo. El partido se guarda en cada jugada, así que recargar no repite un tiro ni borra una derrota. La **copia de seguridad** es un código de texto (`MCSC1:…`) con toda la carrera. El Salón se guarda aparte, en el navegador, y no va en la copia.
 - **Teclas en ordenador:** 1–9 atacar · T tiempo muerto · Esc cancelar.
 
 El estilo visual («pabellón de noche, retransmisión en directo») y el contrato del muñeco `drawPlayer` están en [`historia/v6-videojuego.md`](historia/v6-videojuego.md) y siguen valiendo.
 
 ## 8. Lo que está oculto y lo que no existe
 - **Oculto** (`src/data/features.js`): la **tienda** (mejoras de partido, entrenador, puntos libres…), que está programada y con pruebas, y la elección de **rama**, un resto antiguo: las ramas ya no existen, las sustituyó el árbol.
-- **No existe:** compañeros con atributos, fichajes propios, faltas personales, sonido, retiro (v8, entrega 2), niveles de dificultad, catalán y 3D.
+- **No existe:** compañeros con atributos, fichajes propios, faltas personales, sonido, niveles de dificultad, catalán y 3D.
 
 ## 9. Dónde se cambia cada cosa
 | Quiero cambiar… | Archivo |
@@ -207,7 +208,7 @@ Para el equilibrio: **primero se mide, luego se cambia el número y se vuelve a 
 | Jugador nuevo en 3ª FEB | 50–65 % y a ≤10 puntos | Base 60,5 · Escolta 61,4 · Alero 64,9 · Ala-pívot 60,2 · Pívot 57,4 |
 | Temporadas por ascenso | 1–2 | 1,3–1,6; NBA hacia la temporada 8 |
 | Al llegar a cada liga | 50–65 % | 2ª FEB 54–59 · 1ª FEB 53–63 · ACB 59–65 · Euroliga 51–55 · NBA 49–54 (el base, 49 con 16 carreras y 51 con 48) |
-| Peso | 320 KB, orientativo | 304 KB (v8, entrega 1: 310) |
+| Peso | 320 KB, orientativo | 304 KB (v8: 318) |
 
 **Límites de la medición:** el bot elige siempre el ataque de más valor esperado, defiende siempre individual y no usa tiempos muertos. Sirve para comparar versiones; si es divertido o se entiende lo dicen los testers.
 

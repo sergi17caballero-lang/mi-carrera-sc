@@ -3,7 +3,7 @@
 import { LEAGUES, findTeam } from '../data/teams.js';
 import { DIFF } from '../data/difficulty.js';
 import { emptySeasonStats } from './record.js';
-import { applyXP, freeFor, addCareerStats, seseStr, share, pav, teamEff, tstr, tName } from './career.js';
+import { applyXP, freeFor, addCareerStats, seseStr, share, pav, ovr, teamEff, tstr, tName } from './career.js';
 import { growOld } from './age.js';
 import { clamp, gauss, rnd } from './rng.js';
 
@@ -208,7 +208,7 @@ export function offseason(C) {
   else if (pos === last && L.prev) { nlg = L.prev; move = `⬇️ Último clasificado: el SESE desciende a ${LEAGUES[nlg].name}.`; }
   else move = pos === last ? 'Último clasificado, pero en 3ª FEB no hay descenso.' : `Sin ascenso esta temporada (campeón: ${tName(champ)}).`;
   /** @type {string[]} */ const news = [];
-  if (nlg !== lg) { LEAGUES[nlg].teams.forEach(x => C.mods[x.id] = 0); news.push(`Nueva categoría: ${LEAGUES[nlg].name}. Los rivales son más fuertes que en tu liga anterior.`); }
+  if (nlg !== lg) { LEAGUES[nlg].teams.forEach(x => C.mods[x.id] = 0); news.push(`Nueva categoría: ${LEAGUES[nlg].name}. Los rivales son más ${nlg === L.next ? 'fuertes' : 'flojos'} que en tu liga anterior.`); }
   else {
     const rk = t.filter(x => x.id !== 'sese').map(x => x.id), dom = pos <= 2 || champ === 'sese';
     // Fin de carrera: en Euroliga y NBA, si dominas, todos los rivales se refuerzan cada verano.
@@ -230,4 +230,4 @@ export function offseason(C) {
   return s.off;
 }
 /** Empieza la temporada siguiente: pasa un año (v8: desde los 32, baja) y cambias de liga si toca. @param {Career} C */
-export function nextSeason(C) { growOld(C); const o = sea(C).off; if (o) C.lg = o.nlg; newSeason(C); }
+export function nextSeason(C) { C.peak = Math.max(C.peak || 0, Math.round(ovr(C))); growOld(C); const o = sea(C).off; if (o) C.lg = o.nlg; newSeason(C); }

@@ -17,6 +17,8 @@ const GO = {
   sim: SC.simulateMine,
   rest: SC.simulateRest,
   nextsea: SC.startNextSeason,
+  retire: SC.retire,
+  hall: SC.showHall,
   slots: () => { app.newForm = false; applyTheme();
 SC.showSlots(); },
   backup: () => SC.showBackup(),

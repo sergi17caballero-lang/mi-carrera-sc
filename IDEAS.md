@@ -15,7 +15,7 @@
 | v5 | Menú principal, «Mi jugador» y personalización | ✅ Publicada (27/11/2026); la personalización se hizo en la v6. El tester encuentra los menús (01/12/2026) |
 | v6 | Salto a videojuego | ✅ Cerrada (27/11/2026), aprobada por Sergi |
 | v7 | Las cinco posiciones | ✅ Cerrada (`v7.0`, 01/12/2026): probada por un tester y aprobada por Sergi |
-| **v8** | **Edad y retiro** ([documento](docs/v8-edad-retiro.md)) | **Actual.** Entrega 1 (edad y bajada) publicada; la 2 (retiro y Salón de la fama), en marcha |
+| **v8** | **Edad y retiro** ([documento](docs/v8-edad-retiro.md)) | **Actual.** Entrega 1 (edad y bajada) publicada; la 2 (retiro y Salón de la fama) programada, sin publicar |
 | v9 (idea) | Salto al 3D | Aplazado por Sergi |
 
 ### Candidatas a v8 (Sergi eligió edad y retiro el 01/12/2026)
@@ -29,7 +29,8 @@
 
 ## 2. Pendientes
 
-**v8 · entrega 1**
+**v8**
+- [ ] Sergi prueba la entrega 2 y da permiso para publicarla.
 - [x] Sergi elige el ajuste de «cuidarse»: 8 puntos, máximo 2 por verano.
 - [ ] Que la pruebe un tester con el código de un jugador de 30 años.
 

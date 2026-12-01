@@ -71,6 +71,7 @@ src/
     career.js         carrera, atributos, experiencia, árbol, papel, migraciones
     match.js          partido: aciertos, tus ataques, turno rival, cuartos
     age.js            edad, techos de veterano y cuidarse
+    hall.js           retiro y cuadro del Salón de la fama
     live.js           partido a medias
     season.js         calendario, clasificación, playoff, pretemporada, estrellas
     record.js         estadísticas y palmarés
@@ -87,9 +88,10 @@ src/
     guideView.js      Guía de posiciones
     matchView.js      plan de partido y partido
     scene.js          pista, muñecos (drawPlayer) y animaciones
+    hallView.js       retiro, despedida y Salón de la fama
     shopView.js       tienda (oculta)
   main.js             conecta clics y teclado
-  storage.js          guardado en el navegador (3 partidas)
+  storage.js          guardado en el navegador (3 partidas y Salón)
   styles.css, match.css
 tests/                pruebas (node --test)
 tools/                servidor, construcción y medición con el bot

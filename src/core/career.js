@@ -46,6 +46,8 @@ export function migrate(C) {
   C.moves.owned = C.moves.owned.filter(id => ATK.some(a => a.id === id));
   // v8: edad. Sale de las temporadas jugadas, sin pasar de 30 años al actualizar.
   if (C.age0 === undefined) C.age0 = firstAge(C);
+  // Mejor media: antes de la v8 no se bajaba nunca, así que es la de ahora.
+  C.peak = Math.max(C.peak || 0, Math.round(ovr(C)));
   return C;
 }
 

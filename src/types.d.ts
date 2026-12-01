@@ -111,6 +111,8 @@ export interface Career {
   hist: HistEntry[];
   /** edad en la temporada 1 (v8) */
   age0?: number;
+  /** mejor media de la carta en toda la carrera (v8) */
+  peak?: number;
   /** techo de veterano de cada atributo, desde los 32 (v8) */
   tops?: Attrs;
   /** récord de puntos en un partido jugado (v5) */
@@ -126,6 +128,15 @@ export interface Career {
   look?: Partial<Look>;
   /** detalles de la equipación comprados con estrellas (v6): 'band' | 'wrist' | 'sleeve' | 'shoes' */
   lookOwned?: string[];
+}
+
+/** Cuadro de una carrera en el Salón de la fama (v8). */
+export interface HallEntry {
+  v: number; name: string; dorsal: number; pos: PosName; look: Partial<Look>; spec: string;
+  age: number; seasons: number; gp: number; w: number; pts: number;
+  ppg: number | null; apg: number | null; rpg: number | null;
+  titles: { lg: string; n: number }[]; promotions: number; mvp: number; top: number; highest: string;
+  best: { pts: number; opp: string } | null; peak: number; stars: number;
 }
 
 /** Aspecto del jugador (v6): las claves que entiende drawPlayer. Colores en hexadecimal. */

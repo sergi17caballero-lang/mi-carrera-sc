@@ -13,6 +13,7 @@ export const app = {
   /** posición abierta en la Guía (v7; '' = la tuya) */ gPos: /** @type {import('../types').PosName|''} */(''),
   /** aspecto elegido rápido al crear la carrera (v6) */ newLook: { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14' },
   /** confirmaciones de dos toques (borrar / sobrescribir) */ delAsk: -1, bkAsk: -1,
+  /** retirarse: primer toque dado, y si falló el guardado (v8) */ retireAsk: false, retireErr: false,
   /** aviso para la ficha */ hubMsg: '',
   /** sección de la ficha (v5: se abre en el Inicio) */ tab: /** @type {Tab} */('inicio'),
   /** mejoras elegidas para el próximo partido @type {string[]} */ boosts: [],

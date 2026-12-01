@@ -4,6 +4,7 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego 
 
 ## [En marcha] · v8: edad y retiro (`docs/v8-edad-retiro.md`)
 - **Entrega 1 (publicada el 01/12/2026): edad y bajada.** Empiezas con 20 años. Desde los 32, tu techo baja cada verano (Físico, Finalización y Defensa −3; Tiro y Pase −1). En la pretemporada ves la bajada y puedes **cuidarte**: 8 puntos libres evitan que baje un atributo, como mucho 2 por verano (Sergi; con puntos ahorrados y sin límite no se notaba la bajada los dos primeros veranos). Los movimientos comprados se conservan. La edad se ve en la portada, Inicio, Mi jugador y la pretemporada; «La edad» en Cómo se juega.
+- **Entrega 2 (sin publicar): retiro y Salón de la fama.** Desde la pretemporada de los 31 puedes retirarte (dos toques); a los 40 es obligatorio. Despedida con tu carrera, Salón en la portada y ranura libre. Primero se guarda el cuadro y después se libera la ranura. Corregido un texto antiguo: al descender decía que los rivales eran más fuertes. 5 pruebas nuevas (96); 318 KB.
 - Carreras antiguas: edad por temporadas, como mucho 30.
 - Medido: antes de los 32, `entry.mjs` idéntico en las cinco ligas; desde los 31, sin cuidarse se gana el 69 · 60 · 50 · 45 · 46 % y cuidándose el 69 · 63 · 62 · 58 · 54 % (tabla completa en el documento). 12 pruebas nuevas (91). Herramienta `tools/veteran.mjs`.
 
