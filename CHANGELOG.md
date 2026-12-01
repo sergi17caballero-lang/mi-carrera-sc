@@ -1,6 +1,11 @@
 # Registro de cambios
 
-Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `docs/plan-v1.md` y las ideas aparcadas en `IDEAS.md`.
+Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego hoy está en `docs/juego.md`, lo que falta en `IDEAS.md` y los diseños antiguos en `docs/historia/`.
+
+## Documentación · 01/12/2026
+- Reorganizada por encargo de Sergi: `docs/juego.md` explica el juego tal como es hoy (comprobado contra el código); los diseños cerrados pasan a `docs/historia/`; `CLAUDE.md`, `README.md` e `IDEAS.md`, al día. Se borra `docs/resumen-para-ia.md` (sin subir y desfasado).
+- Decisiones de Sergi: límite de peso, 320 KB; la v8 se elige al cerrar la v7.
+- Corregido en este registro: la v5 estaba publicada, y la v6 se publicó y se cerró el 27/11/2026 (según Git), no el 28. Sin cambios en el juego.
 
 ## [Publicada 27/11/2026, sin etiqueta] · v7: las cinco posiciones (`docs/v7-posiciones.md`)
 - Encargo de Sergi: más posiciones con sus recursos técnicos de finalización y de tiro; después, misión autónoma (posiciones diferenciadas y equilibradas, explicadas en el juego). El 3D, aplazado por Sergi.
@@ -8,10 +13,10 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - **Cada posición juega distinto:** papel en el partido leído de los datos (asistencias del base, racha del escolta, versatilidad y defensa de alas del alero, rebote para correr del ala-pívot, zona del pívot: rebotes y protección del aro). La especialización suma una ventaja propia de cada faceta.
 - **Perfiles** al crear la carrera (3 por posición) y **media por posición** en la carta.
 - **Guía de posiciones** (Inicio, Opciones, Cómo se juega), ficha de la posición al crearla, «Tu papel» en Mi jugador y rótulos del papel en el partido.
-- Medido: jugador nuevo 57–65 % en 3ª FEB (antes, escolta 69,8 %); 1,3–1,8 temporadas por ascenso; al llegar a cada liga, 49–65 %. 79 pruebas. 304 KB (por encima del límite de 290: pendiente de decidir).
+- Medido: jugador nuevo 57–65 % en 3ª FEB (antes, escolta 69,8 %); 1,3–1,8 temporadas por ascenso; al llegar a cada liga, 49–65 %. 79 pruebas. 304 KB (por encima del límite de 290; el 01/12/2026 Sergi lo subió a 320).
 - Herramientas: `tools/entry.mjs` mide las cinco posiciones (o las de `POS=…`).
 
-## [v6.0] · 28/11/2026 · v6: salto a videojuego (`docs/v6-videojuego.md`)
+## [v6.0] · 27/11/2026 · v6: salto a videojuego (`docs/historia/v6-videojuego.md`)
 - Encargo de Sergi (27/11/2026): «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K». Inspirado en la sensación de un juego de consola, sin copiar marcas ni pantallas.
 - Trabajo por equipos de agentes (Interfaz, Arte de pista, Personalización) y un revisor de calidad; Claude como ingeniero jefe.
 - **Interfaz:** portada con logo y partidas guardadas, menú principal con el jugador grande, placa de media por niveles y botón JUGAR con el escudo del rival, mosaicos, barra inferior de consola, carta de jugador tipo cromo, Liga y Temporada con estética de retransmisión.
@@ -20,10 +25,10 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
 - **Construcción:** la versión publicada va sin comentarios ni sangrías (204 → 162 KB antes del rediseño; 257 KB con todo).
 - Sin cambios de reglas: jugador nuevo, base 57,1 % y pívot 63,5 %. 75 pruebas.
 - **Rondas de calidad** (revisor independiente): ronda 1, notas de 6,5 a 8,5 y 7 fallos (todos arreglados); ronda 2, casi todo en 8–8,5 y Aspecto e Inicio en ordenador en 9; ronda 3 (postura atlética, partido a pantalla completa en ordenador, final con estadísticas, portada y copias con guía, tablas de retransmisión), publicada sin puntuar. 76 pruebas; 275 KB (límite subido a 290 KB).
-- Publicada en `main` el 28/11/2026 a petición de Sergi, antes de la última revisión.
-- **Cerrada el 28/11/2026:** Sergi la probó y la aprobó; la ronda 3 no se llegó a puntuar y la página «antes y después» se descartó. Etiqueta `v6.0`.
+- Publicada en `main` el 27/11/2026 a petición de Sergi, antes de la última revisión.
+- **Cerrada el 27/11/2026:** Sergi la probó y la aprobó; la ronda 3 no se llegó a puntuar y la página «antes y después» se descartó. Etiqueta `v6.0`.
 
-## [Sin publicar] · v5: menú principal, «Mi jugador» y personalización (`docs/v5-menu.md`)
+## [Publicada 27/11/2026, sin etiqueta] · v5: menú principal, «Mi jugador» y personalización (`docs/historia/v5-menu.md`)
 - 27/11/2026: diseño aprobado por Sergi. Personalización dentro de la v5; equipación siempre del SESE; piel, pelo y barba gratis, y los detalles por ★3–5.
 - **Entrega 1 (27/11/2026):**
   - Al abrir una carrera se llega al **Inicio**: carta del jugador, botón grande «▶ Jugar» (o «Continuar el partido», o «Cerrar temporada»), «Simular», tarjetas hacia Modo carrera, Mi jugador, Árbol y Liga, y Opciones.
@@ -41,7 +46,7 @@ Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). El plan está en `
   - Comprobado: 67 pruebas; 17 pantallas en un móvil de 360 px, en claro y en oscuro, sin moverse de lado. Sin cambios de reglas: jugador nuevo, base 57,6 % y pívot 63,8 %; quien llega a la NBA, 49 / 53 %.
   - El juego pesa 203 KB, por encima del objetivo de 200 KB del diseño, y aún falta la personalización.
 
-## [4.0] · 27/11/2026 · v4 cerrada: árbol por facetas y especialización (`docs/v4-arbol-ligas.md`)
+## [4.0] · 27/11/2026 · v4 cerrada: árbol por facetas y especialización (`docs/historia/v4-arbol-ligas.md`)
 - 27/11/2026: diseño y tabla de movimientos aprobados por Sergi. La entrega 1 incluye también «Tiro tras bloqueo» (base) y «Palmeo» (pívot) para que los niveles 1–2 no tengan huecos.
 - Herramientas: `balance`, `entry` y `career` no mostraban nada en Windows (la comprobación de «lo he lanzado directamente» fallaba). Corregido; en Linux funciona igual.
 - Medido antes de la entrega 1: un jugador nuevo en 3ª FEB gana base 55,6 % y pívot 61,3 %; 1,1–1,3 temporadas por ascenso, NBA mediana T7; quien llega gana en 3ª FEB base 55 % y pívot 63 %, en 2ª FEB base 59 % y pívot 65 %.

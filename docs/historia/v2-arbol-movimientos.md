@@ -1,5 +1,7 @@
 # v2: árbol de movimientos y maestría
 
+> 📦 **Documento histórico:** algunas reglas y números están superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
 > Estado: **v2 cerrada el 26/11/2026.** Las 3 entregas están programadas y Sergi confirmó los criterios con un tester. La 2ª FEB es la v3.
 > Idea de Sergi (26/11/2026): desbloquear recursos técnicos (p. ej. «parar y cruzar pierna») con nivel y estrellas, y masterizarlos usándolos.
 

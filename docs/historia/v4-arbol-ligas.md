@@ -1,5 +1,7 @@
 # v4: árbol por facetas y especialización
 
+> 📦 **Documento histórico:** algunas reglas y números están superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
 > Estado: **diseño y tabla de movimientos aprobados por Sergi (27/11/2026).** Entrega 1 publicada y probada por un tester (todo bien, el árbol se entiende). **v4 cerrada (27/11/2026).** Entregas 1–3 hechas y probadas; además, el fin de carrera se reequilibró tras la prueba de Sergi.
 > Ideas de Sergi (26/11/2026):
 > - una pestaña con todo el árbol a la vista;

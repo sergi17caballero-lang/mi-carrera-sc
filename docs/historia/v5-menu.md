@@ -1,6 +1,8 @@
 # v5: menú principal, «Mi jugador» y personalización
 
-> Estado: **diseño aprobado por Sergi (27/11/2026).** Entregas 1 (publicada) y 2 (Mi jugador) hechas. Falta la entrega 3 (personalización).
+> 📦 **Documento histórico:** algunas reglas y números están superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
+> Estado: **diseño aprobado por Sergi (27/11/2026).** Publicada: entregas 1 y 2 en la v5; la 3 (personalización), dentro de la v6. Los criterios con testers no se llegaron a marcar (pendientes en `IDEAS.md`).
 > Ideas de Sergi (27/11/2026):
 > - un menú principal desde el que ir al modo carrera o a «Mi jugador», con sus estadísticas y todo;
 > - personalizar el jugador (piel, pelo, equipación).

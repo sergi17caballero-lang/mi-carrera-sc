@@ -35,7 +35,7 @@ function colorDist(a, b) { const A = rgb(a), B = rgb(b); return Math.hypot(...A.
 
 /* ---------- El muñeco ---------- */
 
-/** Aspecto por defecto del jugador (contrato con la personalización; ver docs/v6-videojuego.md). */
+/** Aspecto por defecto del jugador (contrato con la personalización; ver docs/historia/v6-videojuego.md). */
 export const DEFAULT_LOOK = { skin: '#f1c9a5', hair: 'short', hairColor: '#2a1d14', beard: false, band: false, wrist: false, sleeve: false, shoes: '#f4f1ea' };
 
 /** Brazos de cada postura (hombro, codo, mano), en coordenadas del tronco; c = cuánto se agacha; lift = salto.

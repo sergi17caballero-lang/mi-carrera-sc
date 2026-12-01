@@ -1,5 +1,5 @@
 // @ts-check
-// Árbol por facetas (v4, docs/v4-arbol-ligas.md): 3 facetas por posición × 6 niveles, uno por liga.
+// Árbol por facetas (v4, docs/historia/v4-arbol-ligas.md): 3 facetas por posición × 6 niveles, uno por liga.
 // Cada nivel es el id de un movimiento de attacks.js o, si aún no está programado, solo su nombre.
 // Completo desde la entrega 3. Los niveles 5–6 (élite) solo se pueden tener en una faceta: tu especialización.
 

@@ -1,6 +1,8 @@
 # v6: salto a videojuego (dirección de arte y plan)
 
-> Estado: **cerrada ✅ (etiqueta `v6.0`, 28/11/2026).** Sergi la probó y la dio por buena («está perfecta», «trabajo excelente»). Encargo original (encargo de Sergi, 27/11/2026: «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K»).
+> 📦 **Documento histórico:** algunas reglas y números están superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
+> Estado: **cerrada ✅ (etiqueta `v6.0`, 27/11/2026).** Sergi la probó y la dio por buena («está perfecta», «trabajo excelente»). Encargo original (de Sergi, 27/11/2026: «hazle el salto a videojuego: mejores gráficos, menú con sentido, mucha más calidad; que se asemeje al NBA 2K»).
 > No se publica hasta que Sergi vea el antes y el después. Las reglas del partido no cambian: el bot debe medir lo mismo que en la v5.
 > **Inspirado en, no copia de:** se toma la *sensación* de un videojuego de baloncesto moderno (retransmisión de televisión, cartas de jugador con su media, menú principal de consola). No se copian logos, nombres, pantallas ni el aspecto concreto de ningún juego comercial.
 
@@ -76,8 +78,8 @@ Que al abrirlo parezca **un videojuego de baloncesto** y no una web: pantalla de
 - **Equilibrio:** el bot mide lo mismo que en la v5 (`npm run balance` y `node tools/entry.mjs nba 16 40`).
 - **Calidad:** el revisor puntúa cada pantalla; el objetivo es 9 o más en todas.
 
-## Estado al cerrar la sesión del 27–28/11/2026
+## Estado al cerrar la sesión del 27/11/2026
 - 3 rondas de trabajo y revisión. La ronda 3 se publicó sin la nota del revisor porque se acababa el uso disponible.
-- **Cierre (28/11/2026):** Sergi probó la v6 y la aprobó. Decidió cerrarla sin la nota del revisor a la ronda 3 y sin la página «antes y después» («no hace falta»). Etiqueta `v6.0`.
+- **Cierre (27/11/2026):** Sergi probó la v6 y la aprobó. Decidió cerrarla sin la nota del revisor a la ronda 3 y sin la página «antes y después» («no hace falta»). Etiqueta `v6.0`.
 - **Criterios:** pruebas y construcción sin errores ✅ · equilibrio sin cambios (base ~57–59 %, pívot ~63,5 %) ✅ · peso por debajo del límite (275 de 290 KB) ✅ · prueba con tester (Sergi) ✅ · nota del revisor ≥ 9 en la ronda 3: no se midió; Sergi la sustituyó por su aprobación.
 - Notas de la ronda 2 por pantalla (para comparar): Portada 8,5 · Nueva carrera 8,5 · Inicio móvil 8,5 / ordenador 9 · Mapa 8 · Ficha 8,5 · Estadísticas y Palmarés 8,5 · Aspecto 9 · Árbol 8,5 · Liga 8 · Plan 8,5 · Salto inicial 8,5 · Partido 8 · Fin de partido 8,5 · Simulado 8 · Pretemporada 8,5 · Opciones y Cómo se juega 8 · Copia y Restaurar 7,5 · Modo claro 8.

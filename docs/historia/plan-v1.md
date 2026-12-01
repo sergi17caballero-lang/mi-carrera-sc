@@ -1,5 +1,7 @@
 # Replanificación de «Mi carrera SC»: hacia una v1 cerrada
 
+> 📦 **Documento histórico:** algunas reglas y números están superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
 ## Contexto
 
 El proyecto ha crecido sin un objetivo escrito: 6 ligas, 5 posiciones con ramas, tienda, mapa y estrellas. Ningún humano ha jugado una temporada completa y todo el equilibrio está medido con un bot. Además hay dos versiones distintas (la publicada y la del .zip local) y no hay Git.

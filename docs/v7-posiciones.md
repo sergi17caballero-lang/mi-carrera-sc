@@ -1,6 +1,6 @@
 # v7: las cinco posiciones
 
-> Estado: **publicada en `main` (27/11/2026) para que la prueben los testers.** Sergi la probó en local y le gustó. Falta la prueba de un tester y decidir el límite de peso.
+> Estado: **publicada en `main` (27/11/2026) para que la prueben los testers.** Sergi la probó en local y le gustó. Falta la prueba de un tester. Las reglas completas, en [`juego.md`](juego.md).
 > Encargo de Sergi: «más posiciones», con sus recursos técnicos; después, una misión autónoma: todas las posiciones diferenciadas y equilibradas, explicadas en el juego. El 3D se aplaza (decisión de Sergi).
 
 ## Decisiones
@@ -9,7 +9,7 @@
   - Las ramas antiguas desaparecen: **las cinco posiciones tienen árbol** (3 facetas × 6 niveles, élite solo en la especialización).
   - Se retiran «Triple desde muy lejos» y «Penetración con contacto» (no encajaban en el árbol; nadie los tenía porque esas posiciones estaban ocultas).
   - **Swing step** se interpreta como la variante del eurostep en la que el balón pasa por delante del cuerpo («Eurostep / swing step», alero).
-  - El límite de peso de 290 KB se supera: **304 KB** (los 54 movimientos con su texto). Sergi decide si se sube el límite.
+  - El límite de peso de 290 KB se supera: **304 KB** (los 54 movimientos con su texto). **Decidido por Sergi (01/12/2026): el límite sube a 320 KB.**
 
 ## Cada posición juega distinto (papel en el partido)
 El motor ya no pregunta «¿eres pívot?»: lee el papel de la posición (`role` en `src/data/positions.js`) y, si ya tienes especialización, le suma su ventaja (`perk` en `src/data/tree.js`).
@@ -80,4 +80,4 @@ Todos los recursos de Sergi están en el juego: Pull up, Side step, Pull back, S
 - [x] Capturas en móvil y ordenador sin errores en la consola.
 - [x] Sergi la prueba en local («me gusta») y pide publicarla.
 - [ ] Un tester juega una temporada con una posición nueva y la guía se entiende.
-- [ ] Decidir el límite de peso (304 KB).
+- [x] Decidir el límite de peso: 320 KB (pesa 304).

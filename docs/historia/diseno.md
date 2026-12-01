@@ -1,5 +1,7 @@
 # Mi carrera SC: documento de diseño y plan
 
+> 📦 **Documento histórico:** algunas reglas y números están superados. El juego de hoy está en [`../juego.md`](../juego.md).
+
 *RPG de baloncesto por turnos: un jugador del SESE que sube de 3ª FEB a la NBA.*
 
 > Documento único y ordenado. Sustituye a las versiones anteriores. Estado a **26/11/2026**.
