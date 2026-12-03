@@ -2,6 +2,13 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego hoy está en `docs/juego.md`, lo que falta en `IDEAS.md` y los diseños antiguos en `docs/historia/`.
 
+## Arte · 03/12/2026 · Nuevo muñeco «cabezón»
+- Encargo de Sergi: el dibujo del jugador le parecía «muy cutre». Se le enseñaron tres propuestas sobre las pantallas reales (atlético, plano estilizado y cabezón) y eligió **cabezón**.
+- **Qué cambia al jugar:** cabeza grande con ojos expresivos (se reconoce la cara en el móvil), brazos y piernas con músculo en vez de tubos con bolas en las articulaciones, manos con forma de mano, pantalón largo y ancho, contornos del color de cada pieza. De pie ya no está «en jarras». Al tirar y al machacar sube más los brazos para no taparse la cara.
+- Mismo contrato de `drawPlayer` (camiseta, dorsal, aspecto, postura, balón) y mismos detalles de pago: no cambia nada del guardado ni de las reglas. Los peinados del selector se ven con el nuevo encuadre.
+- **Seguridad:** el dorsal se escapa al pintarlo en el muñeco (antes, un código de copia manipulado podía meter HTML).
+- 96 pruebas; 322 KB (antes 318; por encima de los 320 orientativos).
+
 ## [v8.0] · 01/12/2026 · v8: edad y retiro (`docs/historia/v8-edad-retiro.md`)
 - **Cerrada el 01/12/2026:** probada y aprobada por Sergi («está genial»), con los criterios de tester confirmados por él.
 - **Entrega 1 (publicada el 01/12/2026): edad y bajada.** Empiezas con 20 años. Desde los 32, tu techo baja cada verano (Físico, Finalización y Defensa −3; Tiro y Pase −1). En la pretemporada ves la bajada y puedes **cuidarte**: 8 puntos libres evitan que baje un atributo, como mucho 2 por verano (Sergi; con puntos ahorrados y sin límite no se notaba la bajada los dos primeros veranos). Los movimientos comprados se conservan. La edad se ve en la portada, Inicio, Mi jugador y la pretemporada; «La edad» en Cómo se juega.

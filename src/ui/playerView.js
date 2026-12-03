@@ -139,7 +139,7 @@ export const swatchRow = (hook, key, list, cur, label) => `<div class="lk-sw" ro
   `<button class="sw" data-${hook}="${key}:${o.id}" aria-pressed="${o.id === cur}" title="${esc(o.name)}" aria-label="${esc(o.name)}"><i style="background:${o.id}"></i></button>`).join('')}</div>`;
 /** Mosaicos de peinado, cada uno con la cabeza de tu jugador con ese peinado. @param {string} hook @param {Partial<import('../types').Look>} look @param {string} [cls] */
 export const hairTiles = (hook, look, cls = '') => `<div class="lk-hair ${cls}" role="group" aria-label="Peinado">${HAIRS.map(h =>
-  `<button class="lk-ht" data-${hook}="hair:${h.id}" aria-pressed="${h.id === (look.hair || 'short')}"><svg viewBox="-12 -97 24 27" aria-hidden="true">${drawPlayer({ kit: SESE_KIT, num: '', look: { ...look, hair: h.id, band: false } })}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>`;
+  `<button class="lk-ht" data-${hook}="hair:${h.id}" aria-pressed="${h.id === (look.hair || 'short')}"><svg viewBox="-14 -94 28 37" aria-hidden="true">${drawPlayer({ kit: SESE_KIT, num: '', look: { ...look, hair: h.id, band: false } })}</svg><span>${esc(h.name)}</span></button>`).join('')}</div>`;
 const swatches = /** @param {string} key @param {{id:string, name:string}[]} list @param {string} cur @param {string} label */ (key, list, cur, label) => swatchRow('look', key, list, cur, label);
 
 /** Aspecto: vista previa en directo y lo que puedes elegir. @param {Career} C */
