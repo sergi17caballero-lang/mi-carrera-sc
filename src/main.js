@@ -45,6 +45,7 @@ document.addEventListener('click', e => {
   if (d.tnode) return SC.selectTreeNode(d.tnode);
   if (d.plan) return MV.choosePlan(/** @type {Plan} */(d.plan));
   if (d.plan2) return MV.changePlan(/** @type {Plan} */(d.plan2));
+  if (d.qplan) return MV.quarterPlan(/** @type {Plan} */(d.qplan));
   if (d.atk) return MV.onAttack(d.atk);
   if (d.read) return MV.onRead(d.read);
   if (d.tm) return MV.timeoutMenu();

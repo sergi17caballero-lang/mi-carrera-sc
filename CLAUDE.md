@@ -39,10 +39,10 @@ Cada dato vive en **un solo sitio**; los demás documentos enlazan a él.
 | `docs/playtest-plantilla.md` | Hoja de notas para testers |
 | `docs/historia/` | Diseños cerrados (original y v1–v8). El documento de la versión actual va en `docs/` |
 
-## Estado (01/12/2026)
+## Estado (03/12/2026)
 - **Cerradas:** v1 a v8 (la v5 se publicó por partes y su última entrega se hizo en la v6). Etiquetas: `v1.0`, `v2.0`, `v3.0`, `v4.1` (la `v4.0` apunta por error a una versión anterior), `v6.0`, `v7.0` y `v8.0`.
-- **Publicada: v8.0, edad y retiro.** Cerrada el 01/12/2026: probada y aprobada por Sergi. 96 pruebas, 318 KB. No hay ninguna versión en marcha.
-- **Siguiente:** elegir la v9 con Sergi y diseñarla antes de programar. No empezar ninguna sin él.
+- **Publicada: v8.0, edad y retiro.** Cerrada el 01/12/2026: probada y aprobada por Sergi.
+- **En marcha: v9, decisiones que cuentan** (`docs/v9-decisiones.md`, diseño aprobado por Sergi el 03/12/2026). Entrega 1 (defensa con foco) hecha: 96 pruebas, 322 KB. Faltan la entrega 2 (peso del duelo; Sergi acepta un marcador más bajo) y la 3 (pista y quitar el %).
 - **Pendientes y riesgos:** en `IDEAS.md`.
 
 ## Al cerrar una sesión

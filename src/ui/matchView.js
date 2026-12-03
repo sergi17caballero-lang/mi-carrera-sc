@@ -62,9 +62,12 @@ function defIcon(k, col = '#2f6bff') {
     : k === 'pres' ? '<path d="M3,2H37" stroke="#ff4d5e" stroke-width="1.2" stroke-dasharray="2 2"/>' : P.map(([x, y]) => `<path d="M${x + 3},${y - 4}l2,-2m0,2l-2,-2" stroke="#ff4d5e" stroke-width="1"/>`).join('');
   return `<svg class="dico" viewBox="0 0 40 30" aria-hidden="true"><path d="M2,29V2H38V29" stroke="currentColor" stroke-opacity=".35" fill="none"/><path d="M12,29A8,8 0 0 1 28,29" stroke="currentColor" stroke-opacity=".35" fill="none"/>${extra}${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${col}" stroke="#fff" stroke-width=".8"/>`).join('')}</svg>`;
 }
-/** Selector de defensa como cartas (data-plan o data-plan2). @param {string} attr */
-const defPick = attr => `<div class="dpick">${/** @type {Plan[]} */(['ind', 'zona', 'pres']).map(k =>
-  `<button class="mopt" data-${attr}="${k}">${defIcon(k)}<span><b>${PLANS[k]}</b><small>${PLAN_TXT[k]}</small></span></button>`).join('')}</div>`;
+/** Selector de defensa como cartas (data-plan, data-plan2 o data-qplan). La actual, si la hay, se marca.
+ * @param {string} attr @param {Plan} [now] */
+const defPick = (attr, now) => `<div class="dpick">${/** @type {Plan[]} */(['ind', 'zona', 'pres']).map(k =>
+  `<button class="mopt${k === now ? ' now' : ''}" data-${attr}="${k}">${defIcon(k)}<span><b>${PLANS[k]}${k === now ? ' · la de ahora' : ''}</b><small>${PLAN_TXT[k]}</small></span></button>`).join('')}</div>`;
+/** Etiqueta del ataque rival (v9), como la ves en la previa. @param {Team} T */
+const tagHTML = T => `Su equipo <b>${esc(M.TAG_TXT[M.rivalTag(T)])}</b>`;
 
 /** Cabecera de rótulo de televisión. @param {string} kick @param {string} title */
 const head = (kick, title) => `<div class="mx-head"><span class="kick">${kick}</span><h2>${title}</h2></div>`;
@@ -118,6 +121,7 @@ export function showPlan(teamId, home) {
      <p class="pv-who"><b>${esc(st.name)}</b> · ${esc(sizeTxt(C, st.pos))}. ${esc(tipBody(T))}</p>
      ${statBar('Físico', Math.round(st.fis ?? 50), Math.round(K.starMean(C, 'fis')))}
      ${statBar('Defensa', Math.round(st.def), Math.round(K.starMean(C, 'def')))}
+     <p class="pv-who">${tagHTML(T)}. Elige bien tu defensa: si no frenas lo que mejor les funciona, sus minutos os harán daño.</p>
      <p class="pv-tip">Su equipo suele defender <b>${esc(often || 'individual')}</b>.</p>
    </div>
    <div class="mx-lbl"><b>Tu plan · elige 4 movimientos</b><span>llevas ${C.eq.length}/4 · <span class="gold">★ ${wallet(C)}</span></span></div>
@@ -143,7 +147,7 @@ export function kickOff() {
 export function startMatch(teamId, home, boosts = []) {
   const C = career(), S = app.S = M.newMatch(C, teamId, home, boosts), T = S.T;
   buildScene(S, C);
-  const { n, bg } = M.startQuarter(S, C);
+  const { n } = M.startQuarter(S, C);
   persist(S); // desde aquí el partido existe: cerrar la pestaña no lo borra (ni devuelve las mejoras)
   const ctx = { ind: 'El rival defiende <b>individual</b>.', zona: 'El rival defiende en <b>zona</b>: tus triples valen más, penetrar cuesta más.', pres: 'El rival hace <b>presión a toda pista</b>: más riesgo de pérdida; el pase es clave.' }[S.rp];
   const kit = rivalKit(T), rc = kit[0] === '#f4f1ea' ? T.col[0] : kit[0];
@@ -152,9 +156,9 @@ export function startMatch(teamId, home, boosts = []) {
   modal(`<div class="mx tipoff">
     ${head(`Salto inicial · ${quarterLabel(1)}`, `SESE <i>vs</i> ${esc(T.name)}`)}
     <div class="to-g" style="--yc:${SESE_KIT[0]};--rc:${rc}">
-      ${side(SESE_KIT, 'SESE', bg ? bg[0] : null)}${TIPOFF}${side(T.col, T.short || T.name, bg ? bg[1] : null)}
+      ${side(SESE_KIT, 'SESE', null)}${TIPOFF}${side(T.col, T.short || T.name, null)}
     </div>
-    ${bg ? '<p class="mx-bg">Primeros minutos: juega el equipo. Ahora entras tú en las posesiones clave.</p>' : ''}
+    <p class="mx-bg">Cada cuarto empieza con unos minutos del equipo, en los que cuenta tu defensa. Después entras tú en las posesiones clave.</p>
     <div class="to-facts">
       <div><small>Posesiones clave</small><b>${n}</b><small>por cuarto</small></div>
       <div><small>Su estrella</small><b>${esc(T.star.name)}</b><small>${esc(T.star.pos)} · ${sizeTxt(C, T.star.pos)}</small></div>
@@ -162,8 +166,9 @@ export function startMatch(teamId, home, boosts = []) {
     </div>
     <div class="to-def">${defIcon(S.rp, rc)}<p>${ctx}</p></div>
     ${S.boosts.length ? `<p class="mx-bg">Mejoras activas: ${S.boosts.map(id => { const b = BOOSTS.find(x => x.id === id); return b ? `<b>${b.icon} ${esc(b.name)}</b>` : ''; }).join(' · ')}.</p>` : ''}
-    <div class="mx-lbl"><b>Elige tu defensa para todo el partido</b></div>
-    ${defPick('plan')}</div>`);
+    <div class="mx-lbl"><b>Elige tu defensa</b><span>${tagHTML(T)}</span></div>
+    ${defPick('plan')}
+    <p class="mx-note">Al acabar cada cuarto verás qué os hace daño y podrás cambiarla gratis.</p></div>`);
   render();
 }
 
@@ -177,12 +182,25 @@ export function resumeMatch() {
   M.say(S, 'Continúas el partido donde lo dejaste.');
   persist(S); render();
   if (!S.planSet) modal(`<div class="mx">${head(`${esc(S.T.name)} · ${quarterLabel(S.q)} · ${S.y}–${S.r}`, 'Partido a medias')}
-    <div class="mx-lbl"><b>Elige tu defensa para todo el partido</b></div>${defPick('plan')}</div>`);
+    <div class="mx-lbl"><b>Elige tu defensa</b><span>${tagHTML(S.T)}</span></div>${defPick('plan')}</div>`);
+  else if (S.bgPend) showQuarter();
   return true;
 }
 
 /** @param {Plan} k */
-export function choosePlan(k) { const S = match(); M.choosePlan(S, k); persist(S); closeModal(); render(); }
+export function choosePlan(k) { const S = match(); M.choosePlan(S, k); M.settleBg(S); persist(S); closeModal(); render(); }
+/** Defensa para el cuarto que empieza (v9). @param {Plan} k */
+export function quarterPlan(k) { const S = match(); if (!M.quarterPlan(S, k)) return; M.settleBg(S); persist(S); closeModal(); render(); }
+
+/** Entre cuartos (v9): qué pasó en los minutos del equipo y la defensa para el siguiente (gratis). */
+function showQuarter() {
+  const S = match(), prev = quarterLabel(S.q - 1), [a, b] = S.lastPrev || [0, 0];
+  const msg = !S.seen ? '' : S.seen === 'ok' ? 'Los tenéis frenados: lo que mejor les funciona no os hace daño.' : M.SEEN_TXT[S.seen];
+  modal(`<div class="mx qend">${head(`Fin del ${prev} · ${S.y}–${S.r}`, `Empieza el ${quarterLabel(S.q)}`)}
+    ${S.seen ? `<div class="to-def ${S.seen === 'ok' ? 'ok' : 'warn'}"><p><b>${esc(msg)}</b><br><small>En sus minutos del ${prev}: SESE +${a}, ${esc(S.T.short || S.T.name)} +${b}.</small></p></div>` : ''}
+    <div class="mx-lbl"><b>Tu defensa para este cuarto</b><span>${tagHTML(S.T)}</span></div>
+    ${defPick('qplan', S.plan)}</div>`);
+}
 /** @param {Plan} k */
 export function changePlan(k) { const S = match(); if (M.changePlan(S, k)) { persist(S); closeModal(); render(); } }
 
@@ -217,7 +235,8 @@ function play(id, mode) {
     M.rivalTurn(S, C); persist(S); render(); playFx(S);
     if (M.quarterDone(S)) setTimeout(() => {
       if (app.S !== S) return;
-      if (M.endQuarter(S, C) === 'over') endGame(); else { persist(S); render(); }
+      const prev = /** @type {[number, number]} */([...S.lastBg]);
+      if (M.endQuarter(S, C) === 'over') endGame(); else { S.lastPrev = prev; persist(S); render(); showQuarter(); }
     }, pause('quarter'));
   }, pause('rival'));
 }
@@ -236,7 +255,7 @@ export function timeoutMenu() {
 /** @param {string} k uso | cut | def | no */
 export function onTimeout(k) {
   if (k === 'no') return closeModal();
-  if (k === 'def') return modal(`<div class="mx">${head('Tiempo muerto', 'Cambiar de defensa')}<p class="mx-sub">Gasta el tiempo muerto. Se mantiene hasta el final.</p>${defPick('plan2')}</div>`);
+  if (k === 'def') return modal(`<div class="mx">${head('Tiempo muerto', 'Cambiar de defensa')}<p class="mx-sub">Gasta el tiempo muerto. Vale desde ya, también contra sus minutos del próximo cuarto si no la cambias.</p>${defPick('plan2')}</div>`);
   const S = match();
   if (M.timeout(S, k === 'uso' ? 'uso' : 'cut')) { persist(S); closeModal(); render(); }
 }
@@ -304,7 +323,7 @@ export function render() {
   $('rbB').style.width = (S.firma / T.star.usos * 100) + '%';
   $('rbS').innerHTML = `<span>${T.sn !== '' ? '#' + esc(T.sn) + ' · ' : ''}${esc(T.star.pos)} ★</span><em>firma ${S.firma}/${T.star.usos}</em>`;
   // Rótulos de contexto (los de ventaja, en naranja)
-  const c = [`Vs ${T.star.name} (${T.star.pos.toLowerCase()})`, `Rival: ${PLANS[S.rp].toLowerCase()}`, `Tu defensa: ${PLANS[S.plan].toLowerCase()}`, S.home ? 'En casa' : 'Fuera'];
+  const c = [`Vs ${T.star.name} (${T.star.pos.toLowerCase()})`, `Rival: ${PLANS[S.rp].toLowerCase()}`, `Tu defensa: ${PLANS[S.plan].toLowerCase()}`, `Su equipo ${M.TAG_TXT[M.rivalTag(T)]}`, S.home ? 'En casa' : 'Fuera'];
   for (const id of S.boosts) { const b = BOOSTS.find(x => x.id === id); if (b) c.push(`${b.icon} ${b.name}`); }
   const role = K.roleOf(C), hb = M.hotB(S, C);
   if (S.bonus) c.push('Bonus'); if (S.q >= 4) c.push('Cansancio'); if (S.boost) c.push(`Asistencia: +${S.boost} %`); if (S.yourFast) c.push('Contraataque +10 %');

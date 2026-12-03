@@ -108,15 +108,16 @@ export function myProb(S, C, a) {
   return Math.round(clamp(p, 8, 88));
 }
 
-/** Empieza el cuarto: defensa rival, minutos de fondo del equipo y posesiones clave.
- * @param {Match} S @param {Career} C @returns {{n:number, bg:[number,number]|null}} */
+/** Empieza el cuarto: defensa rival y posesiones clave. Los minutos simulados de los dos equipos se calculan
+ * pero no se suman hasta settleBg, cuando ya has elegido tu defensa para este cuarto (v9).
+ * @param {Match} S @param {Career} C @returns {{n:number}} */
 export function startQuarter(S, C) {
   const T = S.T;
   const w = T.plan; let x = rnd(), acc = 0; S.rp = 'ind';
   for (const k of /** @type {Plan[]} */(['ind', 'zona', 'pres'])) { acc += w[k]; if (x < acc) { S.rp = k; break; } }
   S.bonus = S.q >= 3 && rnd() < .5;
   const n = S.q <= 4 ? (T.ritmo >= 5 ? 3 : 2) : 1; S.yLeft = n; S.rLeft = n;
-  /** @type {[number,number]|null} */ let bg = null;
+  S.lastBg = [0, 0];
   if (S.q <= 4) {
     const teamBoost = S.q >= 4 ? S.teamLate : S.q <= 2 ? S.teamEarly : 0;
     const k = 14 + (T.ritmo - 4) * 2 - (T.ritmo >= 5 ? 1 : 0), avg = (T.tiro + T.pase + T.fin + T.fis + T.def) / 5; let by = 0, br = 0;
@@ -127,21 +128,63 @@ export function startQuarter(S, C) {
     }
     // Menos lotería: cada equipo anota cerca de lo que le toca por su nivel (DIFF.bgLuck = parte del azar que queda).
     const ey = k * py / 100 * 2.25, er = k * pr / 100 * 2.3;
-    by = Math.max(0, Math.round(ey + (by - ey) * DIFF.bgLuck)); br = Math.max(0, Math.round(er + (br - er) * DIFF.bgLuck));
-    S.y += by; S.r += br; S.lastBg = bg = [by, br]; S.st.bg = (S.st.bg || 0) + Math.round(by * share(C));
+    by = Math.max(0, Math.round(ey + (by - ey) * DIFF.bgLuck));
+    S.bgPend = { by, k, pr, luck: (br - er) * DIFF.bgLuck, share: share(C) };
   }
   if (S.q > 1) {
-    if (S.plan === 'pres') S.presUsed++;
+    adaptFoco(S);
     const c = [`${qName(S.q)} · ${S.y}–${S.r}`];
-    if (S.q <= 4) c.push(`primeros minutos: SESE +${S.lastBg[0]}, ${T.name} +${S.lastBg[1]}`);
     c.push({ ind: 'el rival defiende individual', zona: 'el rival defiende en zona', pres: 'el rival presiona a toda pista' }[S.rp]);
     if (S.bonus) c.push('bonus'); if (S.q >= 4) c.push('cansancio');
     say(S, c.join(' · ') + '.');
   }
-  return { n, bg };
+  return { n };
+}
+
+/** Cuánto frena cada defensa el ataque del rival (v9): la individual cierra a los tiradores, la zona cierra dentro
+ * y la presión castiga a los que pasan mal. Positivo = le frena. @param {import('../types').Team} T */
+export function defFit(T) {
+  const lean = T.tiro - T.fin + (T.star.near ? -DIFF.foco.starLean : DIFF.foco.starLean);
+  return { ind: lean, zona: -lean, pres: (T.tiro + T.fin) / 2 - T.pase };
+}
+/** Las defensas de la que más le frena a la que menos. @param {import('../types').Team} T @returns {Plan[]} */
+const fitOrder = T => { const F = defFit(T); return /** @type {Plan[]} */(['ind', 'zona', 'pres']).sort((a, b) => F[b] - F[a]); };
+/** Etiqueta del ataque rival que se ve en la previa: la defensa que más le frena (v9). @param {import('../types').Team} T */
+export const rivalTag = T => fitOrder(T)[0];
+/** Cómo se lee cada etiqueta en pantalla. */
+export const TAG_TXT = { ind: 'tira mucho de fuera', zona: 'juega dentro', pres: 'pierde balones' };
+/** Lo que se ve al acabar un cuarto en que no frenaste su foco. */
+export const SEEN_TXT = { ind: 'Os están haciendo daño desde fuera.', zona: 'Os están haciendo daño por dentro.', pres: 'Mueven el balón a placer: no les forzáis pérdidas.' };
+/** Foco oculto del rival en este partido: el de su etiqueta en DIFF.foco.tag % de los partidos. @param {import('../types').Team} T @returns {Plan} */
+function pickFoco(T) {
+  const o = fitOrder(T), x = rnd(), t = DIFF.foco.tag;
+  return x < t ? o[0] : x < t + (100 - t) * .7 ? o[1] : o[2];
+}
+/** Suma los minutos simulados del cuarto con tu defensa ya elegida. Si no frenas su foco, el rival acierta
+ * DIFF.foco.miss puntos más. Deja en S.seen lo que verás al acabar el cuarto. @param {Match} S */
+export function settleBg(S) {
+  const b = S.bgPend; if (!b) return; S.bgPend = null;
+  if (!S.foco) S.foco = pickFoco(S.T);
+  const hit = S.plan === S.foco, pr = b.pr + (hit ? 0 : DIFF.foco.miss);
+  const br = Math.max(0, Math.round(b.k * pr / 100 * 2.3 + b.luck));
+  if (S.plan === 'pres') S.presUsed++;
+  S.y += b.by; S.r += br; S.lastBg = [b.by, br]; S.st.bg = (S.st.bg || 0) + Math.round(b.by * b.share);
+  S.seen = hit ? 'ok' : S.foco; S.held = hit ? (S.held || 0) + 1 : 0;
+  say(S, `Primeros minutos: SESE +${b.by}, ${S.T.name} +${br}.`);
+}
+/** Al empezar un cuarto: si llevas frenado su foco, el rival puede cambiarlo, sin avisar (DIFF.foco.adapt). @param {Match} S */
+function adaptFoco(S) {
+  if (!S.foco || !S.held || rnd() >= DIFF.foco.adapt) return;
+  S.foco = fitOrder(S.T).filter(k => k !== S.foco)[0]; S.held = 0;
+}
+/** Defensa para el cuarto que empieza (gratis, antes de sus minutos simulados). @param {Match} S @param {Plan} k */
+export function quarterPlan(S, k) {
+  if (!S.bgPend || S.over) return false;
+  if (k !== S.plan) say(S, `Cambiáis a defensa ${PLANS[k].toLowerCase()}.`);
+  S.plan = k; return true;
 }
 /** Defensa elegida al empezar. @param {Match} S @param {Plan} k */
-export function choosePlan(S, k) { S.plan = k; S.planSet = true; if (k === 'pres') S.presUsed++; say(S, `Defendéis en ${PLANS[k].toLowerCase()} todo el partido.`); }
+export function choosePlan(S, k) { S.plan = k; S.planSet = true; say(S, `Empezáis defendiendo en ${PLANS[k].toLowerCase()}.`); }
 
 /** ¿Puedes atacar ahora? @param {Match} S */
 export const canAct = S => !S.busy && !S.over && S.yLeft > 0;
@@ -154,6 +197,7 @@ export const usesLeft = (S, a) => a.id === 'bas' ? Infinity : S.usos[a.id];
  * Después hay que llamar a rivalTurn. @param {Match} S @param {Career} C @param {Attack} a @param {string} [mode] */
 export function shoot(S, C, a, mode) {
   if (!canAct(S)) return false;
+  settleBg(S);
   if (a.id !== 'bas' && S.usos[a.id] <= 0) return false;
   if (a.id !== 'bas') { S.usos[a.id]--; S.used = S.used || {}; S.used[a.id] = (S.used[a.id] || 0) + 1; }
   S.busy = true; S.yLeft--; S.fx = { s: 'y', v0: S.y, to: false };
@@ -207,6 +251,7 @@ function offReb(S, C) {
  * @param {Match} S @param {Career} C */
 export function rivalTurn(S, C) {
   if (S.over) return;
+  settleBg(S);
   const T = S.T, late = S.q >= 4 && S.rLeft <= 2, diff = S.r - S.y;
   /** @type {Record<string, number>} */
   const w = { triple: T.tiro, pen: T.fin, poste: T.fis * .6 + T.fin * .4, bas: 20, firma: S.firma > 0 ? 38 : 0 };
@@ -261,6 +306,7 @@ export const quarterDone = S => S.yLeft <= 0 && S.rLeft <= 0;
 /** Cierra el cuarto. Devuelve 'over' si el partido ha terminado; si no, empieza el siguiente.
  * @param {Match} S @param {Career} C @returns {'over'|'next'} */
 export function endQuarter(S, C) {
+  settleBg(S);
   if (S.q >= 4 && S.y !== S.r) { S.over = true; return 'over'; }
   S.q++; startQuarter(S, C); return 'next';
 }
@@ -308,12 +354,14 @@ export function finishMatch(S, C) {
 export function autoPick(S, C) {
   return S.atks.filter(a => usesLeft(S, a) > 0).sort((x, y) => myProb(S, C, y) * y.pts - myProb(S, C, x) * x.pts)[0];
 }
-/** Juega un partido entero sin interfaz (pruebas y equilibrio). @param {Match} S @param {Career} C @param {Plan} [plan] */
-export function autoplay(S, C, plan = 'ind') {
-  startQuarter(S, C); choosePlan(S, plan);
+/** Juega un partido entero sin interfaz (pruebas y equilibrio). Sin plan, defiende como un jugador atento (v9):
+ * empieza con la defensa que pide la etiqueta del rival y, si el resumen del cuarto dice qué os hace daño, cambia.
+ * Con plan, mantiene esa defensa todo el partido. @param {Match} S @param {Career} C @param {Plan} [plan] */
+export function autoplay(S, C, plan) {
+  startQuarter(S, C); choosePlan(S, plan || rivalTag(S.T));
   for (let it = 0; it < 400 && !S.over; it++) {
     if (canAct(S)) { shoot(S, C, autoPick(S, C), 'pass'); rivalTurn(S, C); }
-    else if (quarterDone(S)) endQuarter(S, C);
+    else if (quarterDone(S)) { if (endQuarter(S, C) === 'next' && !plan && S.seen && S.seen !== 'ok') quarterPlan(S, S.seen); }
     else if (S.rLeft > 0) rivalTurn(S, C);
   }
   return S;

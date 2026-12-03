@@ -173,4 +173,14 @@ export interface Match {
   early: number; teamEarly: number; teamLate: number; oppPen: number;
   /** canastas tuyas seguidas (racha del escolta, v7) */
   hot?: number;
+  /** v9: minutos simulados del cuarto, pendientes de sumar hasta que eliges defensa */
+  bgPend?: { by: number; k: number; pr: number; luck: number; share: number } | null;
+  /** v9: foco oculto del rival (la defensa que le frena) */
+  foco?: Plan;
+  /** v9: lo que se vio en los minutos del cuarto: 'ok' si lo frenasteis, o la defensa que le habría frenado */
+  seen?: Plan | 'ok';
+  /** v9: cuartos seguidos frenando su foco */
+  held?: number;
+  /** v9: minutos simulados del cuarto anterior [SESE, rival], para el resumen entre cuartos */
+  lastPrev?: [number, number];
 }
