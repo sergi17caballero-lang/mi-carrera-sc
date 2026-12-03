@@ -180,7 +180,7 @@ Código: `src/core/season.js` · equipos: `src/data/teams.js`.
 - **Guardado:** en el navegador de cada dispositivo. El partido se guarda en cada jugada, así que recargar no repite un tiro ni borra una derrota. La **copia de seguridad** es un código de texto (`MCSC1:…`) con toda la carrera. El Salón se guarda aparte, en el navegador, y no va en la copia.
 - **Teclas en ordenador:** 1–9 atacar · T tiempo muerto · Esc cancelar.
 
-El estilo visual («pabellón de noche, retransmisión en directo») y el contrato del muñeco `drawPlayer` están en [`historia/v6-videojuego.md`](historia/v6-videojuego.md) y siguen valiendo.
+El estilo visual («pabellón de noche, retransmisión en directo») y el contrato del muñeco `drawPlayer` están en [`historia/v6-videojuego.md`](historia/v6-videojuego.md) y siguen valiendo. Desde el 03/12/2026 el muñeco es «cabezón» (cabeza grande, cuerpo compacto con músculo): las proporciones son `K`, `HEAD` y `W` al principio del muñeco en `src/ui/scene.js`.
 
 ## 8. Lo que está oculto y lo que no existe
 - **Oculto** (`src/data/features.js`): la **tienda** (mejoras de partido, entrenador, puntos libres…), que está programada y con pruebas, y la elección de **rama**, un resto antiguo: las ramas ya no existen, las sustituyó el árbol.
