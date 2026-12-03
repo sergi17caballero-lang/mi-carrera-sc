@@ -15,7 +15,7 @@ export const DIFF = {
   seseBonus: 5,
   /** Ajuste de los rivales por liga (se suma a todos sus atributos; negativo = más fáciles). */
   /** @type {Record<string, number>} */
-  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 5, nba: 7 },
+  leagueAdj: { '3feb': -3, '2feb': -2, '1feb': 1, acb: 1, euro: 4, nba: 5 },
   /** Peso de tu atributo en el acierto: (atributo − 50) × attrW. Antes 0,4; con 0,8 se nota ser especialista. */
   attrW: 0.8,
   /** Peso de la defensa rival en tu acierto: (defensa − 50) × defW. Antes 0,3: en Euroliga y NBA todo llegaba al 88 %
@@ -37,4 +37,10 @@ export const DIFF = {
   lateGrowth: { leagues: ['euro', 'nba'], min: 2, max: 3, cap: 12 },
   /** Fuerza que pierdes al simular tu propio partido (simular no debe ser más fácil que jugar). */
   simPen: 2,
+  /** v9 · el foco del rival. Cada rival tiene un foco oculto en cada partido (lo que le funciona): coincide con la
+   *  etiqueta de la previa en tag % de los partidos. Si tu defensa no lo frena, sus minutos simulados aciertan
+   *  miss puntos más. Si lo frenas, al empezar cada cuarto lo cambia con probabilidad adapt.
+   *  starLean: cuánto inclina la etiqueta el ataque firma de su estrella (de fuera o cerca del aro).
+   *  Medido con el bot (03/12/2026): ver CHANGELOG. */
+  foco: { tag: 70, miss: 4, adapt: 0.3, starLean: 6 },
 };

@@ -16,16 +16,18 @@
 | v6 | Salto a videojuego | ✅ Cerrada (27/11/2026), aprobada por Sergi |
 | v7 | Las cinco posiciones | ✅ Cerrada (`v7.0`, 01/12/2026): probada por un tester y aprobada por Sergi |
 | v8 | Edad, retiro y Salón de la fama | ✅ Cerrada (`v8.0`, 01/12/2026): probada y aprobada por Sergi |
-| v9 | **Por decidir** (el salto al 3D sigue como idea) | Elegir con Sergi |
+| v9 | Decisiones que cuentan (`docs/v9-decisiones.md`) | 🔨 En marcha: entrega 1 (defensa con foco) hecha el 03/12/2026; faltan la 2 (peso del duelo) y la 3 (pista y quitar el %) |
 
-### Candidata a v9: salto al 3D
+### Idea aparcada: salto al 3D
 - Origen: Sergi (misión autónoma); lo aplazó él. A favor: es lo que más impresiona y permite animaciones propias de cada recurso técnico.
 - En contra: peso, móviles modestos y choque con «sin dependencias»; ningún tester se ha quejado de los gráficos.
 - Antes de empezar: prueba de rendimiento en un móvil real y límite de peso propio.
 
 ## 2. Pendientes
 
-**Elegir y diseñar la v9** (con Sergi, antes de programar).
+**v9:** que un tester pruebe la entrega 1; después, entregas 2 y 3 (`docs/v9-decisiones.md`).
+- «Pierde balones» (presión) solo sale en 3ª y 2ª FEB: en las demás ligas la presión nunca es la defensa buena. Mirar si algún equipo debería tener esa etiqueta.
+- Seguridad: un código de copia manipulado puede meter código en la página (el dorsal no se escapa). Lo arregla otro trabajo, aparte de la v9.
 
 **Equilibrio, para vigilar**
 - El base, al llegar a la NBA, está en el mínimo (50): 49 % con 16 carreras, 51 % con 48. No hace falta tocarlo; mirarlo si cambia algo.

@@ -111,4 +111,4 @@ export const ATTR_USE = /** @type {Record<import('../types').AttrKey, string>} *
 /** @type {Record<Plan, string>} */
 export const PLANS={ind:'Individual',zona:'Zona',pres:'Presión'};
 /** @type {Record<Plan, string>} */
-export const PLAN_TXT={ind:'Pesa más tu duelo con la estrella. Sin efectos especiales.',zona:'Baja su acierto cerca del aro, pero sube en triples.',pres:'Fuerza más pérdidas; si la supera, acierta más. Te desgasta para el 4º cuarto.'};
+export const PLAN_TXT={ind:'Frena a los tiradores y pesa más tu duelo con la estrella.',zona:'Frena a los que juegan dentro: baja su acierto cerca del aro, pero sube en triples.',pres:'Frena a los que pierden balones: fuerza pérdidas, pero si la superan aciertan más. Te desgasta para el 4º cuarto.'};

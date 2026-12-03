@@ -155,6 +155,7 @@
 .to-facts b{display:block;font:italic 800 19px/1.15 'Saira Condensed',sans-serif;text-transform:uppercase}
 .to-def{display:flex;align-items:center;gap:12px;background:var(--card2);padding:8px 12px;border-left:3px solid var(--ball)}
 .to-def p{margin:0;font-size:14px}
+.to-def.ok{border-left-color:var(--ok)}.to-def.warn{border-left-color:var(--ko)}.to-def small{color:var(--soft);font-size:12.5px}
 .mx{display:flex;flex-direction:column;gap:10px}
 .mx-head .kick{color:var(--ball);margin-bottom:2px}
 .mx-head h2{margin:0}.mx-head h2 i{font-size:.65em;color:var(--soft);margin:0 .15em}
@@ -182,6 +183,7 @@
 .mopt b{display:block;font:italic 800 18px/1.1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .mopt small{display:block;font-size:13px;color:var(--soft);line-height:1.35;margin-top:2px}
 .mopt.cancel{border-left-color:var(--line);justify-content:center;min-height:46px}.mopt.cancel b{font-size:15px;color:var(--soft)}
+.mopt.now{border-color:var(--sese);box-shadow:inset 0 0 0 1px var(--sese)}
 .mopt .ring{flex:none}.mopt .ring::after{background:var(--card)}.mopt .ring b{color:var(--ink)}
 .dico{flex:none;width:44px;height:33px;color:var(--ink)}
 

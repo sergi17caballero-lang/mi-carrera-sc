@@ -2,6 +2,12 @@
 
 Cada versión cerrada se etiqueta en Git (`v1.0`, `v2.0`…). Cómo es el juego hoy está en `docs/juego.md`, lo que falta en `IDEAS.md` y los diseños antiguos en `docs/historia/`.
 
+## v9 · en marcha · decisiones que cuentan (`docs/v9-decisiones.md`)
+- **Investigación (03/12/2026), a petición de Sergi:** medido con un banco de pruebas (bot al azar, bot «informado» sin ver %, bot óptimo), elegir bien ganaba solo 5,7–6,6 puntos más que elegir al azar, y acertar la defensa 2–3. Se probaron tres familias con agentes (defensa, peso del duelo, lectura sin %) y una combinación. Sergi aprobó el plan en 3 entregas y aceptar un marcador más bajo cuando llegue la entrega 2.
+- **Entrega 1 (03/12/2026): la defensa con foco.** El rival tiene un foco oculto (tira de fuera / juega dentro / pierde balones) que coincide con su etiqueta visible el 70 % de las veces. Tu defensa cuenta ya en sus minutos simulados: si no lo frena, +4 a su acierto. Entre cuartos ves qué os hace daño y cambias de defensa gratis; si lo frenáis, puede cambiar de foco (30 %). La defensa se elige antes de los minutos simulados del 1er cuarto.
+- Medido: brecha de habilidad 17,1 / 16,3 (3ª FEB / ACB) y brecha de defensa 14,7 / 15,3. Jugador nuevo 55,5–61,1 %. 1,4–1,6 temporadas por ascenso y NBA mediana T8 (94 %). Al llegar: 2ª 52–59 · 1ª 54–65 · ACB 54–64 · Euroliga 51–56 · NBA 49–53.
+- Ajustes: Euroliga +5 → +4 y NBA +7 → +5 (sin ellos, quien llegaba a la NBA ganaba el 42–47 %). `autoplay` defiende como un jugador atento (etiqueta y resumen del cuarto). La prueba de equilibrio entre posiciones pasa de 400 a 800 partidos por posición: con 400, el azar movía la diferencia ±4 puntos. 322 KB.
+
 ## [v8.0] · 01/12/2026 · v8: edad y retiro (`docs/historia/v8-edad-retiro.md`)
 - **Cerrada el 01/12/2026:** probada y aprobada por Sergi («está genial»), con los criterios de tester confirmados por él.
 - **Entrega 1 (publicada el 01/12/2026): edad y bajada.** Empiezas con 20 años. Desde los 32, tu techo baja cada verano (Físico, Finalización y Defensa −3; Tiro y Pase −1). En la pretemporada ves la bajada y puedes **cuidarte**: 8 puntos libres evitan que baje un atributo, como mucho 2 por verano (Sergi; con puntos ahorrados y sin límite no se notaba la bajada los dos primeros veranos). Los movimientos comprados se conservan. La edad se ve en la portada, Inicio, Mi jugador y la pretemporada; «La edad» en Cómo se juega.
